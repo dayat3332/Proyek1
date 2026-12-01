@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Sekarang — Katalog Mangga UGM Gajah Madu</title>
+
+  <!-- CSS Design System -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/catalog-grid.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/ecommerce.css" />
+  <link rel="stylesheet" href="../css/wa-cs.css" />
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <!-- Logo -->
+      <a href="../beranda/index.html" class="navbar-logo">
+        <img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:46px;width:auto;object-fit:contain;flex-shrink:0;" />
+      </a>
+
+      <!-- Search Bar -->
+      <div class="navbar-search">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Cari varian mangga, grade panen, atau nomor box..." />
+      </div>
+
+      <!-- Nav Links -->
+      <ul class="navbar-links">
+        <li><a href="../beranda/index.html">Beranda</a></li>
+        <li><a href="index.html" class="active">Katalog Mangga</a></li>
+        <li><a href="../hubungi-kami/index.html">Kontak Kami</a></li>
+      </ul>
+
+      <!-- CTA Actions + Shopping Cart -->
+      <div class="navbar-actions">
+        <button type="button" class="btn-cart-nav" id="openCartDrawerBtn" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="cart-badge-count" id="navCartCount">0</span>
+        </button>
+        <a href="../auth/register.html" class="btn btn-outline btn-sm navbar-cta-daftar">Daftar</a>
+        <a href="../auth/login.html" class="btn btn-primary btn-sm navbar-cta">Masuk</a>
+      </div>
+
+      <!-- Mobile toggle -->
+      <button class="navbar-toggle" id="navbarToggle" aria-label="Buka Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="navbar-mobile" id="navbarMobile">
+      <ul>
+        <li><a href="../beranda/index.html">Beranda</a></li>
+        <li><a href="index.html" class="active">Katalog Mangga</a></li>
+        <li><a href="../hubungi-kami/index.html">Kontak Kami</a></li>
+      </ul>
+      <div class="navbar-mobile-actions">
+        <button type="button" class="btn btn-outline js-open-cart">Keranjang (<span class="cart-badge-count">0</span>)</button>
+        <a href="../auth/login.html" class="btn btn-primary navbar-cta">Masuk</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== BREADCRUMB ========== -->
+  <div class="ecom-breadcrumb-bar">
+    <div class="container">
+      <nav class="ecom-breadcrumbs" aria-label="Breadcrumb">
+        <a href="../beranda/index.html">Beranda</a>
+        <span class="sep">/</span>
+        <a href="index.html">Katalog Mangga</a>
+        <span class="sep">/</span>
+        <span class="current" id="bcProductName">Mangga Gedong Gincu Super Grade A</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ========== MAIN E-COMMERCE PRODUCT DETAIL SECTION ========== -->
+  <section class="ecom-product-section" id="ecomProductDetailRoot">
+    <div class="container">
+      <div class="ecom-product-grid">
+
+        <!-- LEFT COLUMN: PRODUCT GALLERY & SELLER INFO -->
+        <div class="ecom-gallery-card">
+          <div class="ecom-main-img-wrap">
+            <div class="ecom-img-badges">
+              <span class="ecom-badge-pill">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="detailGradeBadge">Grade A</span>
+              </span>
+              <span class="ecom-badge-pill verified">
+                ✓ Lolos Uji QC &amp; Brix
+              </span>
+            </div>
+            <img id="detailMainImage" src="../gallery/c497e83b-ffaf-40d5-8c89-ca39a0c70a8f.jpeg" alt="Produk Mangga UGM" />
+          </div>
+
+          <!-- 4 Thumbnail Images -->
+          <div class="ecom-thumbs-row" id="detailThumbsRow"></div>
+
+          <!-- Kebun Binaan / Official Hub Info -->
+          <div class="ecom-seller-box">
+            <div class="ecom-seller-left">
+              <div class="ecom-seller-avatar">UGM</div>
+              <div>
+                <div class="ecom-seller-name">
+                  Sentra Kebun Binaan UGM Gajah Madu
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="#16a34a" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <div class="ecom-seller-meta">Official Agri-Hub • Indramayu, Probolinggo &amp; Situbondo</div>
+              </div>
+            </div>
+            <span class="badge badge-green">Stok Langsung Petani</span>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PRODUCT DETAILS, QUANTITY, CART & 2 CTAs -->
+        <div class="ecom-info-col">
+          <div class="ecom-category-tag">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span id="detailGradeTag">Grade A (Supermarket &amp; Ekspor)</span>
+          </div>
+
+          <h1 class="ecom-title" id="detailTitle">Mangga Gedong Gincu Super Grade A</h1>
+
+          <!-- Rating, Reviews, Sold, Stock -->
+          <div class="ecom-stats-row">
+            <span class="ecom-rating-badge">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span id="detailRating">4.9</span>
+            </span>
+            <span id="detailReviewsCount">142 Ulasan Terverifikasi</span>
+            <span class="ecom-stat-dot">•</span>
+            <span id="detailSoldCount">640+ Peti Terjual</span>
+            <span class="ecom-stat-dot">•</span>
+            <span class="ecom-stock-pill">
+              <span style="width:8px; height:8px; border-radius:50%; background:#16a34a; display:inline-block;"></span>
+              <span id="detailStockText">Stok Siap Kirim: 185 Peti</span>
+            </span>
+          </div>
+
+          <!-- Price Box -->
+          <div class="ecom-price-box">
+            <div class="ecom-price-main-row">
+              <span class="ecom-price-value" id="detailPriceValue">Rp 320.000</span>
+              <span class="ecom-price-unit" id="detailPriceUnit">/ Peti Kayu Kokoh (10 Kg)</span>
+              <span class="ecom-price-strike" id="detailPriceStrike">Rp 355.000</span>
+            </div>
+            <div class="ecom-wholesale-note">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span>Promo Grosir Otomatis: Beli &ge; 5 Peti hemat tambahan <strong>Rp 15.000 / Peti</strong></span>
+            </div>
+          </div>
+
+          <!-- 4 Quick Commodity Specs -->
+          <div class="ecom-quick-specs">
+            <div class="ecom-spec-item">
+              <span class="ecom-spec-label">Asal Sentra</span>
+              <span class="ecom-spec-val" id="detailOrigin">Majalengka &amp; Indramayu</span>
+            </div>
+            <div class="ecom-spec-item">
+              <span class="ecom-spec-label">Kadar Manis</span>
+              <span class="ecom-spec-val" id="detailBrix">16° – 18° Brix</span>
+            </div>
+            <div class="ecom-spec-item">
+              <span class="ecom-spec-label">Kaliber Ukuran</span>
+              <span class="ecom-spec-val" id="detailCaliber">4 – 5 Buah / Kg</span>
+            </div>
+            <div class="ecom-spec-item">
+              <span class="ecom-spec-label">Batch Panen</span>
+              <span class="ecom-spec-val" id="detailBatch">Panen Pagi Harian</span>
+            </div>
+          </div>
+
+          <!-- Variant / Kemasan Selector -->
+          <div class="ecom-control-group">
+            <label class="ecom-control-label">1. Pilih Jenis Kemasan Pengiriman:</label>
+            <div class="ecom-variant-options" id="detailVariantOptions"></div>
+          </div>
+
+          <!-- Quantity Selector & Live Subtotal -->
+          <div class="ecom-control-group">
+            <label class="ecom-control-label">2. Atur Jumlah Pesanan:</label>
+            <div class="ecom-qty-row">
+              <div class="ecom-qty-left">
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" id="detailQtyMinus" aria-label="Kurangi Jumlah">−</button>
+                  <input type="number" class="qty-input" id="detailQtyInput" value="1" min="1" max="500" />
+                  <button type="button" class="qty-btn" id="detailQtyPlus" aria-label="Tambah Jumlah">+</button>
+                </div>
+                <span class="ecom-qty-weight" id="detailWeightTotal">Total Berat: 10 Kg</span>
+              </div>
+              <div class="ecom-subtotal-wrap">
+                <span class="ecom-subtotal-label">Subtotal Estimasi</span>
+                <span class="ecom-subtotal-val" id="detailSubtotalValue">Rp 320.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 E-COMMERCE CTA BUTTONS: KERANJANG, BELI/PESAN SEKARANG (KE TRANSAKSI), & BOOKING (KE WA) -->
+          <div class="ecom-cta-group">
+            <!-- Fitur Tambah ke Keranjang -->
+            <button type="button" class="btn btn-ecom-cart" id="btnAddToCartDetail">
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
+              + Keranjang
+            </button>
+
+            <!-- CTA 1: Beli / Pesan Sekarang -> Ke Halaman Transaksi -->
+            <button type="button" class="btn btn-ecom-buy" id="btnBuyNowDetail">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              Beli / Pesan Sekarang
+            </button>
+
+            <!-- CTA 2: Pre-Order (PO) -> Otomatis ke Bot CS WhatsApp -->
+            <button type="button" class="btn btn-ecom-booking" id="btnBookingWaDetail">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Pre-Order / PO (via Bot CS)
+            </button>
+          </div>
+
+          <!-- Trust Badges Strip -->
+          <div class="ecom-trust-strip">
+            <div class="ecom-trust-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Garansi 100% Segar &amp; Sesuai Spek</span>
+            </div>
+            <div class="ecom-trust-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="16" height="13" x="1" y="6" rx="2"/><polygon points="17 8 20 8 23 11 23 16 17 16 17 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              <span>Armada Cold-Chain 10°C–13°C</span>
+            </div>
+            <div class="ecom-trust-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Sertifikat QC GAP &amp; Faktur Resmi</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========== PRODUCT TABS: DESKRIPSI, SPESIFIKASI & ULASAN ========== -->
+      <div class="ecom-detail-tabs-card">
+        <div class="ecom-tabs-header">
+          <button type="button" class="ecom-tab-btn active" data-tab="tabSpec">Deskripsi &amp; Spesifikasi Produk</button>
+          <button type="button" class="ecom-tab-btn" data-tab="tabShipping">Standar Pengemasan &amp; Ekspedisi</button>
+          <button type="button" class="ecom-tab-btn" data-tab="tabReviews">Ulasan Pembeli &amp; Mitra (4.9 ★)</button>
+        </div>
+
+        <!-- Tab 1: Deskripsi & Spesifikasi -->
+        <div class="ecom-tab-content active" id="tabSpec">
+          <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:0.65rem;">Keterangan Lengkap Komoditas</h3>
+          <p id="detailDescription" style="color:var(--text-secondary); font-size:0.925rem; line-height:1.75; margin-bottom:1.25rem;"></p>
+
+          <table class="ecom-spec-table">
+            <tbody>
+              <tr>
+                <th>Nama Komoditas</th>
+                <td id="specTableName">Mangga Gedong Gincu Super Grade A</td>
+              </tr>
+              <tr>
+                <th>Klasifikasi Mutu</th>
+                <td id="specTableGrade">Grade A (Supermarket &amp; Ekspor)</td>
+              </tr>
+              <tr>
+                <th>Sentra Perkebunan</th>
+                <td id="specTableOrigin">Sentra Majalengka &amp; Indramayu</td>
+              </tr>
+              <tr>
+                <th>Tingkat Kemanisan (Brix)</th>
+                <td id="specTableBrix">16° – 18° Brix</td>
+              </tr>
+              <tr>
+                <th>Kaliber Ukuran Buah</th>
+                <td id="specTableCaliber">4 – 5 Buah / Kg</td>
+              </tr>
+              <tr>
+                <th>Daya Simpan (Shelf Life)</th>
+                <td id="specTableShelfLife">7 – 10 Hari (Suhu Ruang) / 21 Hari (Cold-Chain)</td>
+              </tr>
+              <tr>
+                <th>Sistem Antrean Gudang</th>
+                <td id="specTableBatch">Panen Pagi Harian (FIFO)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tab 2: Pengemasan & Ekspedisi -->
+        <div class="ecom-tab-content" id="tabShipping">
+          <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:0.65rem;">Protokol Pengemasan &amp; Rantai Dingin</h3>
+          <p style="color:var(--text-secondary); font-size:0.925rem; line-height:1.75; margin-bottom:1rem;">
+            Setiap buah mangga dilindungi jaring busa (<em>foam net</em>) individual dan disusun berlapis kertas penyerap kelembapan di dalam peti kayu berventilasi atau Master Box Karton tebal.
+          </p>
+          <ul style="display:grid; gap:0.5rem; font-size:0.9rem; color:var(--text);">
+            <li>✓ <strong>UGM Cold-Chain Reefer Truck:</strong> Pengiriman suhu terjaga 10°C–13°C, tiba 1 hari kerja.</li>
+            <li>✓ <strong>KALOG Express &amp; JNE Trucking (JTR):</strong> Pengiriman kargo terjadwal ke seluruh kota Pulau Jawa &amp; luar Jawa.</li>
+            <li>✓ <strong>Garansi Klaim 1x24 Jam:</strong> Penggantian penuh apabila terdapat buah rusak melebihi toleransi 2%.</li>
+          </ul>
+        </div>
+
+        <!-- Tab 3: Ulasan -->
+        <div class="ecom-tab-content" id="tabReviews">
+          <div style="display:grid; gap:1rem;">
+            <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--gray-50);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
+                <strong>Budi Santoso — Toko Buah Segar Jaya (Jakarta)</strong>
+                <span style="color:#eab308; font-weight:700;">★★★★★ 5.0</span>
+              </div>
+              <p style="font-size:0.875rem; color:var(--text-secondary);">"Kualitas sortirannya sangat rapi, ukuran buah seragam dan tingkat kematangannya pas saat tiba di toko kami."</p>
+            </div>
+            <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--gray-50);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
+                <strong>Sari Dewi — Distributor Horeca (Surabaya)</strong>
+                <span style="color:#eab308; font-weight:700;">★★★★★ 5.0</span>
+              </div>
+              <p style="font-size:0.875rem; color:var(--text-secondary);">"Peti kayunya kokoh dan buah tidak ada yang memar. Kadar manis sesuai klaim lab UGM."</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== RELATED PRODUCTS ========== -->
+      <div style="margin-top:3.5rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
+          <h2 style="font-size:1.35rem; font-weight:800; color:var(--text);">Varian Pasokan Mangga Lainnya</h2>
+          <a href="index.html" style="font-size:0.875rem; font-weight:700; color:var(--primary);">Lihat Semua Katalog →</a>
+        </div>
+        <div class="products-catalog-grid" id="relatedProductsGrid"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none; padding:1.5rem 0;">
+        <p>Copyright &copy; 2026 PT UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/ecommerce.js"></script>
+  <script src="js/main.js"></script>
+  <script src="../js/wa-cs.js"></script>
+</body>
+</html>

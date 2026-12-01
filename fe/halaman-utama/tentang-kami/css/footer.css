@@ -1,0 +1,181 @@
+/* ========================================
+   Footer — Modern Brand Green (#065F35)
+   Pure Vanilla CSS (4-Column Responsive Grid)
+   ======================================== */
+
+.footer {
+  background-color: #065F35;
+  color: #ffffff;
+  padding-top: 64px;
+  font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+/* 4-Column Grid on Desktop, 1-Column Stack on Mobile */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+}
+
+@media (min-width: 960px) {
+  .footer-grid {
+    grid-template-columns: 1.35fr 0.85fr 0.85fr 1.15fr;
+    gap: 40px;
+  }
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Column 1: Brand, Description & GAP-SNI Badge */
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 16px;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.footer-logo svg {
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.footer-about {
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0 0 20px 0;
+}
+
+.footer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #ffffff;
+  color: #065F35;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  line-height: 1.3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Column Headings (Columns 2, 3, 4) */
+.footer-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 20px 0;
+  line-height: 1.4;
+}
+
+/* Lists (Columns 2, 3, 4) */
+.footer-links,
+.footer-social,
+.footer-contact {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.footer-links li,
+.footer-social li {
+  margin-bottom: 12px;
+}
+
+.footer-links li:last-child,
+.footer-social li:last-child,
+.footer-contact li:last-child {
+  margin-bottom: 0;
+}
+
+/* Column 2: Quick Navigation Links */
+.footer-links a {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  line-height: 1.5;
+  transition: color 0.2s ease;
+  display: inline-block;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+}
+
+/* Column 3: Social Media Links with SVG Icons (Flexbox) */
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  line-height: 1.5;
+  transition: color 0.2s ease;
+}
+
+.footer-social a svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.footer-social a:hover {
+  color: #ffffff;
+}
+
+.footer-social a:hover svg {
+  transform: translateY(-1px);
+}
+
+/* Column 4: Contact & Address */
+.footer-contact li {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+
+.footer-contact strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.footer-contact a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-contact a:hover {
+  color: #ffffff;
+}
+
+/* Bottom Bar (Copyright) */
+.footer-bottom {
+  margin-top: 52px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 24px 0;
+}
+
+.footer-bottom p {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  line-height: 1.6;
+}

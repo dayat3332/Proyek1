@@ -1,0 +1,151 @@
+/* ========================================
+   Components: Buttons, Badges, Cards & Icons
+   (Consistent with Design System)
+   ======================================== */
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  outline: none;
+  text-decoration: none;
+  user-select: none;
+  font-family: var(--font-sans);
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.3);
+}
+
+/* Button Sizes */
+.btn-sm {
+  height: 2.25rem;
+  padding: 0 1rem;
+  font-size: 0.8125rem;
+}
+
+.btn-md {
+  height: 2.5rem;
+  padding: 0 1.25rem;
+}
+
+.btn-lg {
+  height: 2.875rem;
+  padding: 0 1.75rem;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-lg);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Button Variants */
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background-color: var(--white);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-outline:hover {
+  background-color: var(--gray-50);
+  border-color: var(--gray-300);
+  transform: translateY(-1px);
+}
+
+.btn-whatsapp {
+  background-color: var(--white);
+  color: var(--green-700);
+  border-color: var(--white);
+  font-size: 0.9375rem;
+  height: 3rem;
+  padding: 0 2rem;
+  border-radius: 9999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.btn-whatsapp:hover {
+  background-color: var(--green-50);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Badges --- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.badge-green {
+  background-color: var(--green-100);
+  color: var(--green-800);
+}
+
+.badge-yellow {
+  background-color: var(--yellow-100);
+  color: var(--yellow-700);
+}
+
+.badge-gray {
+  background-color: var(--gray-100);
+  color: var(--gray-700);
+}
+
+/* --- Icon Wrappers --- */
+.icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+}
+
+.icon-box-green {
+  background-color: var(--green-100);
+  color: var(--green-700);
+}
+
+.icon-box-amber {
+  background-color: var(--yellow-100);
+  color: var(--yellow-700);
+}
+
+.icon-box-blue {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.icon-box-purple {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+}

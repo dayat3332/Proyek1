@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UGM Gajah Madu — Pasokan Mangga Grosir</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/hero.css" />
+  <link rel="stylesheet" href="css/products.css" />
+  <link rel="stylesheet" href="css/news.css" />
+  <link rel="stylesheet" href="css/cta.css" />
+  <link rel="stylesheet" href="css/testimonials.css" />
+  <link rel="stylesheet" href="css/faq.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="../css/wa-cs.css" />
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <!-- Logo -->
+      <a href="#" class="navbar-logo">
+        <img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:46px;width:auto;object-fit:contain;flex-shrink:0;" />
+      </a>
+
+      <!-- Search Bar -->
+      <div class="navbar-search">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Cari mangga, pasokan, mitra grosir..." />
+      </div>
+
+      <!-- Nav Links -->
+      <ul class="navbar-links">
+        <li><a href="#" class="active">Beranda</a></li>
+        <li><a href="../katalog/index.html">Katalog Mangga</a></li>
+        <li><a href="../hubungi-kami/index.html">Kontak Kami</a></li>
+      </ul>
+
+      <!-- CTA Actions -->
+      <div class="navbar-actions">
+        <a href="../auth/register.html" class="btn btn-outline btn-sm navbar-cta-daftar">Daftar</a>
+        <a href="../auth/login.html" class="btn btn-primary btn-sm navbar-cta">Masuk</a>
+      </div>
+
+      <!-- Mobile toggle -->
+      <button class="navbar-toggle" id="navbarToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="navbar-mobile" id="navbarMobile">
+      <div class="navbar-search navbar-search-mobile">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Cari mangga, pasokan, mitra grosir..." />
+      </div>
+      <ul>
+        <li><a href="#" class="active">Beranda</a></li>
+        <li><a href="../katalog/index.html">Katalog Mangga</a></li>
+        <li><a href="../hubungi-kami/index.html">Kontak Kami</a></li>
+      </ul>
+      <div class="navbar-mobile-actions">
+        <a href="../auth/register.html" class="btn btn-outline navbar-cta-daftar">Daftar</a>
+        <a href="../auth/login.html" class="btn btn-primary navbar-cta">Masuk</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section" id="hero">
+    <div class="hero-container">
+      <!-- Left Column: Text Content -->
+      <div class="hero-text animate-in">
+        <h1 class="hero-title">
+          Siap Transformasi &amp; Pasokan Mangga Bisnis Anda?
+        </h1>
+        <p class="hero-subtitle">
+          Akses pasokan grosir mangga Grade A standar ekspor langsung dari perkebunan binaan UGM. Tonase stabil mingguan, kemasan peti kayu kokoh, dan jaminan kesegaran dingin terpadu.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-hero-white btn-lg" onclick="window.location.href='../auth/register.html'">
+            Daftar Mitra Grosir
+          </button>
+          <button class="btn btn-hero-outline btn-lg" onclick="window.location.href='../katalog/index.html'">
+            Lihat Stok &amp; Harga
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Image Collage -->
+      <div class="hero-images">
+        <!-- Decorative floating shapes -->
+        <div class="floating-shape shape-circle shape-blue"></div>
+        <div class="floating-shape shape-square shape-purple"></div>
+
+        <!-- Images -->
+        <div class="hero-image image-top animate-image">
+          <img
+            src="../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg"
+            alt="Peti Kayu Mangga Harum Manis Pilihan"
+          />
+        </div>
+        <div class="hero-image image-right animate-image">
+          <img
+            src="../gallery/c497e83b-ffaf-40d5-8c89-ca39a0c70a8f.jpeg"
+            alt="Mangga Gedong Gincu Segar Grade A"
+          />
+        </div>
+        <div class="hero-image image-bottom animate-image">
+          <img
+            src="../gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg"
+            alt="Mangga Matang Berkualitas Pasokan Grosir"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PRODUK ========== -->
+  <section class="section products" id="produk">
+    <div class="container">
+      <div class="section-header animate-up">
+        <h2 class="section-title">Rekomendasi Produk Grosir &amp; Pasokan Musim Ini</h2>
+        <p class="section-subtitle">Temukan varietas terbaik dan pilihan varietas grosir yang pasti dari mitra kami.</p>
+      </div>
+      <div class="products-grid">
+        <!-- Product 1 -->
+        <div class="product-card animate-up">
+          <div class="product-img">
+            <span class="badge badge-green">Tersedia</span>
+            <img src="../gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg" alt="Mangga Harum Manis" />
+          </div>
+          <div class="product-body">
+            <h3 class="product-name">Mangga Harum Manis (Arumanis) Grade A</h3>
+            <p class="product-price">Rp320.000 <span class="product-unit">/kg /peti</span></p>
+            <p class="product-stock">Stok: Tersedia (Min. 1 Peti)</p>
+            <a href="../katalog/pesan-sekarang.html?id=harum-manis" class="btn btn-primary btn-block">Pesan Sekarang</a>
+          </div>
+        </div>
+        <!-- Product 2 -->
+        <div class="product-card animate-up">
+          <div class="product-img">
+            <span class="badge badge-green">Tersedia</span>
+            <img src="../gallery/ba3b43f8-af15-4ec6-a00d-ca59af7fa1c1.jpeg" alt="Mangga Indramayu" />
+          </div>
+          <div class="product-body">
+            <h3 class="product-name">Mangga Indramayu Manis Premium Segar</h3>
+            <p class="product-price">Rp375.000 <span class="product-unit">/kg /peti</span></p>
+            <p class="product-stock">Stok: Tersedia (Min. 2 Peti)</p>
+            <a href="../katalog/pesan-sekarang.html?id=cengkir" class="btn btn-primary btn-block">Pesan Sekarang</a>
+          </div>
+        </div>
+        <!-- Product 3 -->
+        <div class="product-card animate-up">
+          <div class="product-img">
+            <span class="badge badge-yellow">Pre-Order</span>
+            <img src="../gallery/e6e502d3-eb47-4ee3-a547-6f963b644a94.jpeg" alt="Mangga Manalagi" />
+          </div>
+          <div class="product-body">
+            <h3 class="product-name">Mangga Manalagi Batu Grade AB Segar</h3>
+            <p class="product-price">Rp240.000 <span class="product-unit">/kg /peti</span></p>
+            <p class="product-stock">Stok: Pre-order (Kirim H+3)</p>
+            <a href="../katalog/pesan-sekarang.html?id=manalagi" class="btn btn-primary btn-block">Pesan Sekarang</a>
+          </div>
+        </div>
+        <!-- Product 4 -->
+        <div class="product-card animate-up">
+          <div class="product-img">
+            <span class="badge badge-green">Tersedia</span>
+            <img src="../gallery/c497e83b-ffaf-40d5-8c89-ca39a0c70a8f.jpeg" alt="Mangga Gedong" />
+          </div>
+          <div class="product-body">
+            <h3 class="product-name">Mangga Gedong Gincu Indramayu Pilihan</h3>
+            <p class="product-price">Rp210.000 <span class="product-unit">/kg /box</span></p>
+            <p class="product-stock">Stok: Tersedia (Min. 1 Box)</p>
+            <a href="../katalog/pesan-sekarang.html?id=gedong-gincu" class="btn btn-primary btn-block">Pesan Sekarang</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BERITA ========== -->
+  <section class="section news" id="berita">
+    <div class="container">
+      <div class="section-header animate-up">
+        <h2 class="section-title">Berita dan Insight Terkini</h2>
+        <p class="section-subtitle">Temukan berbagai artikel terbaru dan informasi seputar agri-food dan industri mangga.</p>
+      </div>
+      <div class="news-grid">
+        <!-- News 1 -->
+        <article class="news-card animate-up">
+          <a href="berita.html?id=1" class="news-img" style="display:block;">
+            <img src="../gallery/54591518-3ed9-41a6-9c0e-b2daa8a0015e.jpeg" alt="Berita pertanian" />
+          </a>
+          <div class="news-body">
+            <div class="news-meta">
+              <span class="news-date">10 Oktober 2026</span>
+              <span class="news-tag">Pertanian</span>
+            </div>
+            <h3 class="news-title"><a href="berita.html?id=1" style="color:inherit;text-decoration:none;">5 Alasan Mengapa Mitra Grosir Kini Beralih Menggunakan Platform UGM ini...</a></h3>
+            <p class="news-excerpt">Mengenal tren baru grosir buah mangga lewat teknologi digital. Temukan kenapa mitra grosir memilih UGM...</p>
+            <a href="berita.html?id=1" class="news-link">Lihat Berita →</a>
+          </div>
+        </article>
+        <!-- News 2 -->
+        <article class="news-card animate-up">
+          <a href="berita.html?id=2" class="news-img" style="display:block;">
+            <img src="../gallery/c7f7e269-877e-4410-8eae-02e731899d81.jpeg" alt="Ekspor mangga" />
+          </a>
+          <div class="news-body">
+            <div class="news-meta">
+              <span class="news-date">5 Oktober 2026</span>
+              <span class="news-tag">Pasar Ekspor</span>
+            </div>
+            <h3 class="news-title"><a href="berita.html?id=2" style="color:inherit;text-decoration:none;">Data Terkini Ekspor Mangga dari Indonesia: Target Baru Negara Asia Tenggara</a></h3>
+            <p class="news-excerpt">Peluang besar ekspor mangga Indonesia ke negara-negara ASEAN dan strategi meningkatkan daya saing...</p>
+            <a href="berita.html?id=2" class="news-link">Lihat Berita →</a>
+          </div>
+        </article>
+        <!-- News 3 -->
+        <article class="news-card animate-up">
+          <a href="berita.html?id=3" class="news-img" style="display:block;">
+            <img src="../gallery/639658a9-8c35-4090-8936-ffee545fb471.jpeg" alt="Industri mangga" />
+          </a>
+          <div class="news-body">
+            <div class="news-meta">
+              <span class="news-date">28 September 2026</span>
+              <span class="news-tag">Tips Bisnis</span>
+            </div>
+            <h3 class="news-title"><a href="berita.html?id=3" style="color:inherit;text-decoration:none;">Mulai Bisnis Mangga? Tips Membangun Rantai Pasok yang Efisien dan Profitable</a></h3>
+            <p class="news-excerpt">Pelajari cara efektif menjaga kesegaran mangga dari petani hingga sampai di tangan konsumen akhir...</p>
+            <a href="berita.html?id=3" class="news-link">Lihat Berita →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CTA BANNER ========== -->
+  <section class="cta-section" id="cta">
+    <div class="container">
+      <div class="cta-card animate-up">
+        <h2 class="cta-title">Mulai Tumbuhkan Bisnis Bersama UGM Gajah Madu.</h2>
+        <p class="cta-text">Dapatkan akses eksklusif ke pasokan mangga berkualitas tinggi untuk kebutuhan bisnis grosir Anda. Hubungi kami sekarang dan mulai kemitraan yang menguntungkan.</p>
+        <a href="https://wa.me/6281234567890" class="btn btn-whatsapp" target="_blank" rel="noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Hubungi via WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TESTIMONI ========== -->
+  <section class="section testimonials" id="testimoni">
+    <div class="container">
+      <div class="section-header animate-up">
+        <h2 class="section-title">Testimoni</h2>
+        <p class="section-subtitle">Dengarkan langsung dari mitra bisnis dan pelanggan setia kami yang telah merasakan manfaat bermitra.</p>
+      </div>
+      <div class="testimonials-grid" id="publicTestimonialsGrid">
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card animate-up">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Kualitas mangga dari UGM Gajah Madu selalu konsisten dan harga grosirnya sangat bersaing. Pengiriman cepat, mangga selalu fresh sampai di toko kami."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="Budi Santoso" />
+            </div>
+            <div>
+              <p class="testimonial-name">Budi Santoso</p>
+              <p class="testimonial-role">Pemilik Toko Buah, Jakarta</p>
+            </div>
+          </div>
+        </div>
+        <!-- Testimonial 2 -->
+        <div class="testimonial-card animate-up">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Sejak bermitra dengan UGM, omzet toko kami naik 40%. Sistem pemesanannya mudah dan customer service-nya sangat responsif. Highly recommended!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face" alt="Sari Dewi" />
+            </div>
+            <div>
+              <p class="testimonial-name">Sari Dewi</p>
+              <p class="testimonial-role">Distributor Buah, Surabaya</p>
+            </div>
+          </div>
+        </div>
+        <!-- Testimonial 3 -->
+        <div class="testimonial-card animate-up">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Platform yang sangat membantu untuk bisnis grosir buah. Varietas mangganya lengkap dari Harum Manis hingga Gedong Gincu. Sangat puas dengan pelayanannya."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="Hendra Wijaya" />
+            </div>
+            <div>
+              <p class="testimonial-name">Hendra Wijaya</p>
+              <p class="testimonial-role">Supplier Horeca, Bandung</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FAQ ========== -->
+  <section class="section faq" id="faq">
+    <div class="container">
+      <div class="section-header animate-up">
+        <h2 class="section-title">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+        <p class="section-subtitle">Temukan jawaban untuk pertanyaan umum seputar kemitraan dan layanan UGM Gajah Madu.</p>
+      </div>
+      <div class="faq-list animate-up">
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>Bagaimana cara mendaftar sebagai mitra grosir di UGM Gajah Madu?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            <p>Anda dapat mendaftar melalui halaman "Daftar Mitra Grosir" di website kami. Isi formulir pendaftaran dengan data bisnis Anda, dan tim kami akan menghubungi dalam 1x24 jam untuk proses verifikasi.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>Apakah ada minimum order untuk pembelian grosir?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            <p>Ya, minimum order bervariasi tergantung jenis mangga. Umumnya minimal 1 peti (sekitar 10-15kg) untuk pembelian grosir. Detail minimum order tertera di setiap halaman produk.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>Berapa lama estimasi waktu pengiriman pesanan saya?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            <p>Untuk area Pulau Jawa, pengiriman memakan waktu 1-2 hari kerja. Untuk luar Pulau Jawa, estimasi 2-4 hari kerja. Kami menggunakan armada berpendingin untuk menjaga kesegaran mangga.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>Bagaimana jika barang yang saya terima tidak sesuai dengan pesanan?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            <p>Kami memiliki garansi kualitas. Jika barang yang diterima tidak sesuai, silakan hubungi customer service kami dalam 1x24 jam sejak barang diterima dengan menyertakan foto bukti. Kami akan segera memproses penggantian atau refund.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Kolom 1: Brand & Deskripsi -->
+        <div class="footer-col">
+          <a href="#" class="footer-logo">
+            <img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:48px;width:auto;object-fit:contain;flex-shrink:0;" />
+          </a>
+          <p class="footer-about">
+            Pusat perdagangan pasokan mangga terverifikasi B2B di Indonesia. Menghubungkan perkebunan binaan terpadu langsung ke pasar ritel modern dan eksportir nasional.
+          </p>
+          <span class="footer-badge">✓ Terdaftar &amp; Teruji Standar GAP-SNI</span>
+        </div>
+
+        <!-- Kolom 2: Navigasi Cepat -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Navigasi Cepat</h4>
+          <ul class="footer-links">
+            <li><a href="#">Beranda</a></li>
+            <li><a href="../katalog/index.html">Katalog Pasokan</a></li>
+            <li><a href="../auth/register.html">Syarat Kemitraan</a></li>
+            <li><a href="#faq">Bantuan &amp; FAQ</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 3: Media Sosial -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Media Sosial</h4>
+          <ul class="footer-social">
+            <li>
+              <a href="https://instagram.com" target="_blank" rel="noopener">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                <span>Instagram</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://facebook.com" target="_blank" rel="noopener">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                <span>Facebook</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://linkedin.com" target="_blank" rel="noopener">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                <span>LinkedIn</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://wa.me/6281234567890" target="_blank" rel="noopener">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>WhatsApp</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Kolom 4: Kontak & Alamat -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Hubungi Kami</h4>
+          <ul class="footer-contact">
+            <li>
+              <strong>Hub Indramayu:</strong> Jl. Raya Cisantana Blok 04, Pasekan, Indramayu, Jawa Barat.
+            </li>
+            <li>
+              <strong>Email:</strong> <a href="mailto:info@ugmgajahmadu.co.id">info@ugmgajahmadu.co.id</a>
+            </li>
+            <li>
+              <strong>No. Telepon:</strong> <a href="tel:+6281234567890">+62 812-3456-7890</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>Copyright &copy; 2026 PT UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="js/main.js"></script>
+  <script src="../js/wa-cs.js"></script>
+</body>
+</html>

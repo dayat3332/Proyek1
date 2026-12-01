@@ -1,0 +1,111 @@
+/* ========================================
+   Reusable Components: Buttons, Badges
+   ======================================== */
+
+/* --- Buttons --- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+  outline: none;
+  text-decoration: none;
+  user-select: none;
+  font-family: var(--font-sans);
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.3);
+}
+
+/* Sizes */
+.btn-sm {
+  height: 2.25rem;
+  padding: 0 1rem;
+  font-size: 0.8125rem;
+}
+
+.btn-md {
+  height: 2.5rem;
+  padding: 0 1.25rem;
+}
+
+.btn-lg {
+  height: 2.875rem;
+  padding: 0 1.75rem;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-lg);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Primary */
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+/* Outline */
+.btn-outline {
+  background-color: var(--white);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-outline:hover {
+  background-color: var(--gray-50);
+  border-color: var(--gray-300);
+}
+
+/* WhatsApp */
+.btn-whatsapp {
+  background-color: var(--white);
+  color: var(--green-700);
+  border-color: var(--white);
+  font-size: 0.9375rem;
+  height: 3rem;
+  padding: 0 2rem;
+  border-radius: var(--radius-xl);
+}
+
+.btn-whatsapp:hover {
+  background-color: var(--green-50);
+}
+
+/* --- Badges --- */
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.badge-green {
+  background-color: var(--green-100);
+  color: var(--green-800);
+}
+
+.badge-yellow {
+  background-color: var(--yellow-100);
+  color: var(--yellow-700);
+}

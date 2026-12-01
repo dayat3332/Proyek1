@@ -1,0 +1,167 @@
+/* Tampilan sederhana untuk semua halaman CRUD */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+    margin-top: 10px;
+    color: #e67e22;
+}
+
+a {
+    color: #2c7be5;
+    text-decoration: none;
+}
+
+/* ---------- Tombol ---------- */
+.tombol,
+button {
+    display: inline-block;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 5px;
+    background: #e67e22;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tombol:hover,
+button:hover {
+    opacity: 0.85;
+}
+
+.tombol-kecil {
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+.edit {
+    background: #2c7be5;
+}
+
+.hapus {
+    background: #e74c3c;
+}
+
+.abu {
+    background: #7f8c8d;
+}
+
+/* ---------- Tabel ---------- */
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th,
+td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #fdf2e9;
+}
+
+tr:nth-child(even) td {
+    background: #fafafa;
+}
+
+.form-hapus {
+    display: inline;
+}
+
+/* ---------- Form ---------- */
+.form-group {
+    margin-bottom: 14px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+small {
+    color: #777;
+}
+
+/* ---------- Pesan ---------- */
+.pesan {
+    margin: 15px 0;
+    padding: 10px 14px;
+    border-radius: 5px;
+}
+
+.sukses {
+    background: #e8f8ef;
+    color: #1e8449;
+}
+
+.gagal {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+/* ---------- Menu dashboard ---------- */
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.kartu {
+    flex: 1 1 220px;
+    padding: 20px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: #fffaf5;
+    color: #222;
+}
+
+.kartu:hover {
+    border-color: #e67e22;
+}
+
+.kartu h3 {
+    margin: 0 0 8px;
+    color: #e67e22;
+}
+
+.kartu p {
+    margin: 0;
+    color: #555;
+}

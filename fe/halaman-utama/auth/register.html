@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar — UGM Gajah Madu | B2B Grosir Mangga</title>
+
+  <!-- Design System CSS -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+
+  <div class="auth-wrapper">
+    <div class="auth-container">
+      <!-- Left Column: Visual Mango Harvest Crate Frame -->
+      <div class="auth-visual-col">
+        <!-- Back Link -->
+        <a href="../beranda/index.html" class="auth-back-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Kembali ke Beranda
+        </a>
+
+        <div class="auth-image-frame">
+          <img
+            src="../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg"
+            alt="Pendaftaran Mitra Pasokan Mangga UGM Gajah Madu"
+          />
+          <!-- Floating Credibility Badge -->
+          <div class="auth-visual-badge">
+            <div class="auth-badge-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <p class="auth-badge-title">Mitra Resmi Grosir &amp; Retail Nasional</p>
+              <p class="auth-badge-sub">Dapatkan Akses Harga Khusus Petani &amp; Kuota Tonase</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Register Form Panel -->
+      <div class="auth-form-col">
+        <!-- Brand Header -->
+        <div class="auth-header">
+          <a href="../beranda/index.html" class="auth-brand">
+            <div class="auth-brand-logo" style="background:transparent;box-shadow:none;width:auto;height:auto;">
+              <img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:56px;width:auto;object-fit:contain;" />
+            </div>
+          </a>
+
+          <h1 class="auth-title">Daftar Di UMKM GAJAH MADU</h1>
+          <p class="auth-desc">Pilih jenis kemitraan dan daftarkan usaha Anda untuk menikmati harga grosir eksklusif.</p>
+        </div>
+
+        <!-- Alert Message Container -->
+        <div id="authAlert" class="auth-alert"></div>
+
+        <!-- Role Selector (Pelanggan / Mitra Grosir) -->
+        <div class="role-selector">
+          <!-- Role 1: Pelanggan -->
+          <div class="role-card active" data-role="pelanggan" id="rolePelanggan">
+            <div class="role-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <span class="role-name">Pelanggan</span>
+          </div>
+
+          <!-- Role 2: Mitra Grosir -->
+          <div class="role-card" data-role="mitra-grosir" id="roleMitraGrosir">
+            <div class="role-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <span class="role-name">Mitra Grosir</span>
+          </div>
+        </div>
+
+        <!-- Hidden input to store chosen role -->
+        <input type="hidden" id="selectedRole" value="pelanggan" />
+
+        <!-- Register Form -->
+        <form id="registerForm" class="auth-form">
+          <!-- Field 1: Nama Lengkap -->
+          <div class="auth-field">
+            <label class="auth-label" for="regFullName">Nama Lengkap</label>
+            <div class="auth-input-wrap">
+              <input
+                type="text"
+                id="regFullName"
+                class="auth-input"
+                placeholder="Nama Lengkap"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Field 2: Email Aktif -->
+          <div class="auth-field">
+            <label class="auth-label" for="regEmail">Alamat Email Aktif <span style="color:#dc2626;">*</span></label>
+            <div class="auth-input-wrap">
+              <input
+                type="email"
+                id="regEmail"
+                class="auth-input"
+                placeholder="Contoh: nama@email.com"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Field 3: Nomor HP / WhatsApp Aktif -->
+          <div class="auth-field">
+            <label class="auth-label" for="regPhone">Nomor HP / WhatsApp Aktif <span style="color:#dc2626;">*</span></label>
+            <div class="auth-input-wrap">
+              <input
+                type="tel"
+                id="regPhone"
+                class="auth-input"
+                placeholder="Contoh: 081234567890"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Field 3: Password -->
+          <div class="auth-field">
+            <label class="auth-label" for="regPassword">Buat Password</label>
+            <div class="auth-input-wrap">
+              <input
+                type="password"
+                id="regPassword"
+                class="auth-input"
+                placeholder="Minimal 6 karakter"
+                value="123456"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- ========== KHUSUS MITRA GROSIR (MUNCUL SETELAH SETUJU POP-UP PERSYARATAN & KLIK NEXT) ========== -->
+          <div id="mitraStep2Container" style="display:none; background:#f0fdf4; border:1.5px solid #86efac; border-radius:0.85rem; padding:1rem 1.1rem; margin-bottom:0.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.65rem;">
+              <span style="font-size:0.82rem; font-weight:800; color:#14532d;">✅ Persyaratan Mitra Disetujui • Langkah 2: Upload KTP / NIB</span>
+              <button type="button" id="btnReopenMitraTerms" style="background:none; border:none; color:#15803d; font-size:0.75rem; font-weight:700; text-decoration:underline; cursor:pointer;">Lihat Syarat</button>
+            </div>
+
+            <div class="auth-field" style="margin-bottom:0.75rem;">
+              <label class="auth-label" for="regCompanyName">Nama Usaha / Toko Reseller <span style="color:#dc2626;">*</span></label>
+              <div class="auth-input-wrap">
+                <input type="text" id="regCompanyName" class="auth-input" placeholder="Contoh: Toko Buah Segar Jaya / CV Berkah Mangga" />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-bottom:0.75rem;">
+              <div class="auth-field" style="margin-bottom:0;">
+                <label class="auth-label" for="regDocType">Jenis Dokumen <span style="color:#dc2626;">*</span></label>
+                <div class="auth-input-wrap">
+                  <select id="regDocType" class="auth-input" style="background:#fff;">
+                    <option value="KTP">Foto KTP (NIK)</option>
+                    <option value="NIB">Dokumen / Foto NIB</option>
+                  </select>
+                </div>
+              </div>
+              <div class="auth-field" style="margin-bottom:0;">
+                <label class="auth-label" for="regDocNumber">Nomor NIK KTP / NIB <span style="color:#dc2626;">*</span></label>
+                <div class="auth-input-wrap">
+                  <input type="text" id="regDocNumber" class="auth-input" placeholder="16 digit NIK / No. NIB" />
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-field" style="margin-bottom:0;">
+              <label class="auth-label" for="regKtpNibFile">Upload Foto KTP atau NIB (JPG / PNG) <span style="color:#dc2626;">*</span></label>
+              <input type="file" id="regKtpNibFile" accept="image/jpeg,image/png,image/webp" class="auth-input" style="padding:0.45rem; background:#fff;" />
+              <div id="regKtpNibPreviewWrap" style="display:none; margin-top:0.55rem; text-align:center; background:#fff; padding:0.5rem; border-radius:0.55rem; border:1px dashed #86efac;">
+                <img id="regKtpNibPreviewImg" src="" alt="Preview KTP/NIB" style="max-height:130px; max-width:100%; border-radius:0.4rem; object-fit:contain;" />
+                <div id="regKtpNibFileName" style="font-size:0.73rem; color:#15803d; font-weight:700; margin-top:0.25rem;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Already have account link row -->
+          <div class="auth-row-sub" style="justify-content: flex-start; margin-top: -0.25rem;">
+            <span style="font-size: 0.8125rem; color: var(--text-secondary);">
+              Sudah punya akun? <a href="login.html" class="auth-switch-link" style="font-weight: 700;">Login</a>
+            </span>
+          </div>
+
+          <!-- Agreement Checkbox -->
+          <label class="auth-checkbox-label">
+            <input type="checkbox" id="regTerms" required checked />
+            <span>Dengan mendaftar, saya menyetujui <a href="../tentang-kami/index.html#onboarding">Syarat dan Ketentuan</a> serta <a href="../tentang-kami/index.html">Kebijakan Privasi</a></span>
+          </label>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-auth-submit">
+            Daftar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== POP-UP MODAL PERSYARATAN MITRA GROSIR / RESELLER ========== -->
+  <div id="mitraTermsModal" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:#ffffff; width:100%; max-width:520px; border-radius:1rem; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#15803d,#16a34a); color:#fff; padding:1.15rem 1.35rem; display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; opacity:0.9; font-weight:700;">Langkah 1 dari 2 • Pendaftaran Reseller / Mitra</div>
+          <h3 style="font-size:1.05rem; font-weight:800; margin:0.15rem 0 0;">Persyaratan Kemitraan Grosir UGM Gajah Madu</h3>
+        </div>
+        <button type="button" id="btnCloseMitraTermsModal" style="background:none; border:none; color:#fff; font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+
+      <div style="padding:1.25rem 1.35rem; max-height:70vh; overflow-y:auto;">
+        <p style="font-size:0.84rem; color:#475569; line-height:1.55; margin-bottom:0.9rem;">
+          Sebagai <strong>Mitra Grosir / Reseller</strong>, Anda berhak mendapatkan <strong>Harga Khusus Grosir (Hemat hingga Rp 60.000/Peti)</strong>. Centang seluruh persyaratan di bawah ini untuk melanjutkan ke tahap <strong>Upload Foto KTP / NIB</strong>:
+        </p>
+
+        <div style="display:grid; gap:0.7rem; margin-bottom:1rem;">
+          <label style="display:flex; align-items:flex-start; gap:0.65rem; padding:0.75rem; border:1.5px solid #e2e8f0; border-radius:0.65rem; cursor:pointer; background:#f8fafc; font-size:0.82rem; color:#1e293b; line-height:1.45;">
+            <input type="checkbox" class="js-mitra-req-check" style="margin-top:0.2rem; width:17px; height:17px; accent-color:#16a34a; flex-shrink:0;" />
+            <span><strong>1. Komitmen Kuota Minimal Grosir (&ge; 20 Kg / 2 Peti):</strong> Bersedia memenuhi batas pemesanan minimal 20 Kg per transaksi untuk menikmati skema harga khusus Reseller/Mitra.</span>
+          </label>
+
+          <label style="display:flex; align-items:flex-start; gap:0.65rem; padding:0.75rem; border:1.5px solid #e2e8f0; border-radius:0.65rem; cursor:pointer; background:#f8fafc; font-size:0.82rem; color:#1e293b; line-height:1.45;">
+            <input type="checkbox" class="js-mitra-req-check" style="margin-top:0.2rem; width:17px; height:17px; accent-color:#16a34a; flex-shrink:0;" />
+            <span><strong>2. Verifikasi Identitas Resmi (KTP atau NIB):</strong> Bersedia mengunggah foto <strong>KTP Penanggung Jawab</strong> atau <strong>Nomor Induk Berusaha (NIB)</strong> yang asli dan masih berlaku pada langkah berikutnya.</span>
+          </label>
+
+          <label style="display:flex; align-items:flex-start; gap:0.65rem; padding:0.75rem; border:1.5px solid #e2e8f0; border-radius:0.65rem; cursor:pointer; background:#f8fafc; font-size:0.82rem; color:#1e293b; line-height:1.45;">
+            <input type="checkbox" class="js-mitra-req-check" style="margin-top:0.2rem; width:17px; height:17px; accent-color:#16a34a; flex-shrink:0;" />
+            <span><strong>3. Standar Mutu &amp; Distribusi:</strong> Menyetujui standar penanganan buah segar serta prosedur pembayaran &amp; ekspedisi resmi PT UGM Gajah Madu Indonesia.</span>
+          </label>
+        </div>
+
+        <div id="mitraTermsWarn" style="display:none; font-size:0.78rem; color:#dc2626; font-weight:600; margin-bottom:0.65rem;">
+          ⚠️ Harap centang ketiga persyaratan kemitraan di atas terlebih dahulu.
+        </div>
+      </div>
+
+      <div style="padding:0.9rem 1.35rem; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; gap:0.75rem;">
+        <button type="button" id="btnCancelMitraTerms" style="padding:0.6rem 1rem; border:1px solid #cbd5e1; border-radius:0.55rem; background:#fff; color:#475569; font-size:0.82rem; font-weight:600; cursor:pointer;">
+          Batal (Daftar Pelanggan Biasa)
+        </button>
+        <button type="button" id="btnNextMitraTerms" style="padding:0.6rem 1.25rem; border:none; border-radius:0.55rem; background:#16a34a; color:#fff; font-size:0.84rem; font-weight:700; cursor:pointer;">
+          Setuju &amp; Next (Upload KTP/NIB) &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+</body>
+</html>

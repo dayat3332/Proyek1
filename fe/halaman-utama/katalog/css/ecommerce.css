@@ -1,0 +1,1699 @@
+/* ========================================================
+   E-Commerce Product Page, Cart Drawer & Checkout Styles
+   (UGM Gajah Madu B2B & Retail E-Commerce Design System)
+   ======================================================== */
+
+/* --- Navbar Cart Button (Compact Icon Only) --- */
+.btn-cart-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  padding: 0;
+  border-radius: 0.5rem;
+  border: 1.5px solid var(--border);
+  background-color: var(--gray-50);
+  color: var(--gray-800);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-cart-nav:hover {
+  border-color: var(--primary);
+  background-color: var(--green-50);
+  color: var(--green-800);
+}
+
+.cart-badge-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.28rem;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  color: var(--white);
+  font-size: 0.675rem;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid var(--white);
+}
+
+/* --- Catalog Card Action Row --- */
+.catalog-card-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.catalog-card-actions .btn-booking {
+  flex: 1;
+  margin-top: 0;
+}
+
+.btn-add-cart-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--green-200);
+  background-color: var(--green-50);
+  color: var(--green-700);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.btn-add-cart-icon:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+  transform: translateY(-1px);
+}
+
+/* --- Breadcrumbs --- */
+.ecom-breadcrumb-bar {
+  background-color: var(--gray-50);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 0;
+}
+
+.ecom-breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.825rem;
+  color: var(--text-muted);
+}
+
+.ecom-breadcrumbs a {
+  color: var(--text-secondary);
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.ecom-breadcrumbs a:hover {
+  color: var(--primary);
+}
+
+.ecom-breadcrumbs .sep {
+  color: var(--gray-400);
+}
+
+.ecom-breadcrumbs .current {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ========================================================
+   PAGE 1: HALAMAN PESAN SEKARANG (E-COMMERCE PRODUCT DETAIL)
+   ======================================================== */
+
+.ecom-product-section {
+  padding: 2.5rem 0 4rem;
+  background-color: var(--bg);
+}
+
+.ecom-product-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .ecom-product-grid {
+    grid-template-columns: 460px 1fr;
+    gap: 3rem;
+  }
+}
+
+/* Left: Product Gallery */
+.ecom-gallery-card {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.ecom-main-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: var(--gray-100);
+  margin-bottom: 0.875rem;
+  box-shadow: var(--shadow-md);
+}
+
+.ecom-main-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.ecom-main-img-wrap:hover img {
+  transform: scale(1.04);
+}
+
+.ecom-img-badges {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ecom-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: rgba(255, 255, 255, 0.95);
+  color: var(--gray-900);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.ecom-badge-pill.verified {
+  background-color: rgba(22, 163, 74, 0.95);
+  color: var(--white);
+}
+
+.ecom-thumbs-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.ecom-thumb-btn {
+  height: 82px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+  background: var(--gray-100);
+  transition: all 0.2s ease;
+}
+
+.ecom-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ecom-thumb-btn:hover,
+.ecom-thumb-btn.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+/* Seller / Kebun Mitra Info Strip under Gallery */
+.ecom-seller-box {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--gray-50);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ecom-seller-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ecom-seller-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: var(--green-600);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.ecom-seller-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ecom-seller-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Right: Product Info & Order Controls */
+.ecom-info-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.ecom-category-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--green-700);
+  background-color: var(--green-50);
+  border: 1px solid var(--green-200);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  width: fit-content;
+  margin-bottom: 0.65rem;
+}
+
+.ecom-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .ecom-title {
+    font-size: 1.9rem;
+  }
+}
+
+.ecom-stats-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ecom-rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.ecom-rating-badge svg {
+  color: #eab308;
+  fill: #eab308;
+}
+
+.ecom-stat-dot {
+  color: var(--gray-300);
+}
+
+.ecom-stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--green-700);
+  font-weight: 600;
+}
+
+/* Price Panel */
+.ecom-price-box {
+  background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+  border: 1px solid var(--green-200);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.ecom-price-main-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.ecom-price-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--green-700);
+  letter-spacing: -0.02em;
+}
+
+.ecom-price-unit {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ecom-price-strike {
+  font-size: 0.875rem;
+  color: var(--gray-400);
+  text-decoration: line-through;
+  margin-left: 0.25rem;
+}
+
+.ecom-wholesale-note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--green-800);
+  font-weight: 600;
+}
+
+/* Spec Highlights Grid (4 mini cards) */
+.ecom-quick-specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .ecom-quick-specs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.ecom-spec-item {
+  background-color: var(--gray-50);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.7rem 0.85rem;
+}
+
+.ecom-spec-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.ecom-spec-val {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Variant / Packaging Selector */
+.ecom-control-group {
+  margin-bottom: 1.35rem;
+}
+
+.ecom-control-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.55rem;
+}
+
+.ecom-variant-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ecom-variant-btn {
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  background-color: var(--white);
+  color: var(--text-secondary);
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.ecom-variant-btn:hover {
+  border-color: var(--gray-400);
+  color: var(--text);
+}
+
+.ecom-variant-btn.active {
+  border-color: var(--primary);
+  background-color: var(--green-50);
+  color: var(--green-800);
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
+}
+
+/* Quantity & Subtotal Box */
+.ecom-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--white);
+  margin-bottom: 1.5rem;
+}
+
+.ecom-qty-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--white);
+}
+
+.qty-btn {
+  width: 2.35rem;
+  height: 2.35rem;
+  border: none;
+  background-color: var(--gray-50);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.qty-btn:hover {
+  background-color: var(--green-100);
+  color: var(--green-800);
+}
+
+.qty-input {
+  width: 3.25rem;
+  height: 2.35rem;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--font-sans);
+  outline: none;
+}
+
+.ecom-qty-weight {
+  font-size: 0.825rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.ecom-subtotal-wrap {
+  text-align: right;
+}
+
+.ecom-subtotal-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.ecom-subtotal-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--green-700);
+}
+
+/* 3 E-Commerce Action Buttons: Keranjang, Beli/Pesan Sekarang, Booking WA */
+.ecom-cta-group {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .ecom-cta-group {
+    grid-template-columns: auto 1fr 1fr;
+  }
+}
+
+.btn-ecom-cart {
+  height: 3.1rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--primary);
+  background-color: var(--white);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.btn-ecom-cart:hover {
+  background-color: var(--green-50);
+  transform: translateY(-1px);
+}
+
+.btn-ecom-buy {
+  height: 3.1rem;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--primary);
+  border: 2px solid var(--primary);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.925rem;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+
+.btn-ecom-buy:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-ecom-booking {
+  height: 3.1rem;
+  padding: 0 1.35rem;
+  border-radius: var(--radius-lg);
+  background-color: #0f172a;
+  border: 2px solid #0f172a;
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.btn-ecom-booking:hover {
+  background-color: #1e293b;
+  border-color: #1e293b;
+  transform: translateY(-1px);
+}
+
+/* Guarantee Mini Strip inside Product Detail */
+.ecom-trust-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.ecom-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.775rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.ecom-trust-item svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* Product Description & Tabs Card */
+.ecom-detail-tabs-card {
+  margin-top: 3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--white);
+  overflow: hidden;
+}
+
+.ecom-tabs-header {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--gray-50);
+  overflow-x: auto;
+}
+
+.ecom-tab-btn {
+  padding: 1rem 1.5rem;
+  border: none;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+}
+
+.ecom-tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background-color: var(--white);
+}
+
+.ecom-tab-content {
+  padding: 1.75rem;
+  display: none;
+}
+
+.ecom-tab-content.active {
+  display: block;
+}
+
+.ecom-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.ecom-spec-table th,
+.ecom-spec-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.ecom-spec-table th {
+  width: 35%;
+  color: var(--text-muted);
+  font-weight: 600;
+  background-color: var(--gray-50);
+}
+
+.ecom-spec-table td {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ========================================================
+   PAGE 2: HALAMAN TRANSAKSI (CHECKOUT: LEFT DATA/PAYMENT/EXPEDITION, RIGHT PRODUCT INFO)
+   ======================================================== */
+
+.checkout-section {
+  padding: 2.25rem 0 5rem;
+  background-color: var(--gray-50);
+  min-height: 80vh;
+}
+
+.checkout-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.checkout-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.checkout-step.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.checkout-step.done {
+  color: var(--gray-700);
+}
+
+.step-num {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--gray-200);
+  color: var(--gray-600);
+}
+
+.checkout-step.active .step-num {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.checkout-step.done .step-num {
+  background-color: var(--green-100);
+  color: var(--green-800);
+}
+
+/* 2-Column Layout: Left = Data, Ekspedisi, Pembayaran; Right = Keterangan Produk */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .checkout-grid {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 2rem;
+  }
+}
+
+.checkout-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.checkout-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.checkout-card-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius);
+  background-color: var(--green-50);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.checkout-card-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.checkout-card-subtitle {
+  font-size: 0.775rem;
+  color: var(--text-muted);
+}
+
+/* Form Grid inside Left Column */
+.checkout-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .checkout-form-grid.two-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.form-field label .req {
+  color: #dc2626;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  color: var(--text);
+  background-color: var(--white);
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+/* Radio Selection Cards (Ekspedisi & Metode Pembayaran) */
+.option-cards-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.option-radio-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--white);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.option-radio-card:hover {
+  border-color: var(--gray-400);
+  background-color: var(--gray-50);
+}
+
+.option-radio-card.selected {
+  border-color: var(--primary);
+  background-color: var(--green-50);
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.12);
+}
+
+.option-radio-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.option-radio-left input[type="radio"] {
+  accent-color: var(--primary);
+  width: 1.1rem;
+  height: 1.1rem;
+  cursor: pointer;
+}
+
+.option-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.option-desc {
+  font-size: 0.775rem;
+  color: var(--text-muted);
+}
+
+.option-price-tag {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--green-700);
+  white-space: nowrap;
+}
+
+/* Right Column: Product Description & Order Summary */
+.checkout-summary-sticky {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.checkout-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.checkout-product-item {
+  display: flex;
+  gap: 1rem;
+  padding: 0.95rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--gray-50);
+  border: 1px solid var(--border);
+}
+
+.checkout-product-img {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.checkout-product-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkout-product-name {
+  font-size: 0.925rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 0.25rem;
+}
+
+.checkout-product-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.checkout-meta-pill {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.checkout-product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.checkout-item-price {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--green-700);
+}
+
+.checkout-mini-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.checkout-mini-btn {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  background: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkout-mini-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Product Spec Box on Right Side of Transaction Page */
+.checkout-prod-spec-box {
+  background-color: var(--green-50);
+  border: 1px solid var(--green-200);
+  border-radius: var(--radius-lg);
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 1.25rem;
+}
+
+.checkout-prod-spec-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--green-900);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.checkout-prod-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem 1rem;
+  font-size: 0.775rem;
+  color: var(--green-900);
+}
+
+/* Cost Summary Lines */
+.checkout-cost-rows {
+  border-top: 1px dashed var(--border);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.checkout-cost-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.checkout-cost-row.discount {
+  color: var(--green-700);
+  font-weight: 600;
+}
+
+.checkout-cost-row.total {
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+  margin-top: 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.checkout-cost-row.total span:last-child {
+  color: var(--green-700);
+}
+
+/* ========================================================
+   SLIDE-OVER SHOPPING CART DRAWER & TOAST
+   ======================================================== */
+
+.cart-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.cart-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--white);
+  z-index: 1000;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cart-drawer.is-open {
+  transform: translateX(0);
+}
+
+.cart-drawer-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-drawer-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cart-drawer-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: var(--radius);
+}
+
+.cart-drawer-close:hover {
+  background-color: var(--gray-100);
+  color: var(--text);
+}
+
+.cart-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cart-empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+
+.cart-item-card {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--gray-50);
+}
+
+.cart-item-img {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cart-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.15rem;
+}
+
+.cart-item-pack {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-item-price {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--green-700);
+}
+
+.cart-remove-btn {
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cart-drawer-footer {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--gray-50);
+}
+
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.cart-total-row span:last-child {
+  color: var(--green-700);
+  font-size: 1.2rem;
+}
+
+.cart-footer-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+/* Toast Notification */
+.ecom-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1100;
+  background-color: #0f172a;
+  color: var(--white);
+  padding: 0.9rem 1.25rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(120%);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ecom-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Success Modal & Picker Pop-up Modals on Checkout */
+.trx-modal-backdrop,
+.picker-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.trx-modal-backdrop.is-open,
+.picker-modal-backdrop.is-open {
+  display: flex;
+}
+
+.trx-modal-card {
+  background-color: var(--white);
+  border-radius: var(--radius-2xl);
+  max-width: 540px;
+  width: 100%;
+  padding: 2rem;
+  box-shadow: var(--shadow-xl);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.picker-modal-card {
+  background-color: var(--white);
+  border-radius: var(--radius-2xl);
+  max-width: 580px;
+  width: 100%;
+  box-shadow: var(--shadow-xl);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalFadeUp 0.22s ease-out;
+}
+
+@keyframes modalFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.picker-modal-header {
+  padding: 1.15rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--gray-50);
+}
+
+.picker-modal-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.picker-modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: var(--radius);
+}
+
+.picker-modal-close:hover {
+  background-color: var(--gray-200);
+  color: var(--text);
+}
+
+.picker-modal-body {
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.picker-modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--gray-50);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Header with "Lihat Semua" Button */
+.checkout-card-header.space-between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.checkout-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--green-200);
+  background-color: var(--green-50);
+  color: var(--green-700);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.btn-see-all:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+/* Dropshipper Option Box */
+.dropship-box {
+  margin-top: 1.15rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--border);
+  background-color: var(--gray-50);
+  transition: all 0.2s ease;
+}
+
+.dropship-box.active {
+  border-style: solid;
+  border-color: var(--primary);
+  background-color: var(--green-50);
+}
+
+.dropship-toggle-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dropship-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.dropship-toggle-left input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.dropship-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dropship-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.dropship-fields {
+  display: none;
+  margin-top: 0.95rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgba(22, 163, 74, 0.2);
+}
+
+.dropship-box.active .dropship-fields {
+  display: grid;
+}
+
+/* Category Pills in Checkout */
+.checkout-category-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+@media (min-width: 640px) {
+  .checkout-category-chips {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.checkout-cat-btn {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  background-color: var(--white);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.checkout-cat-btn:hover {
+  border-color: var(--gray-400);
+  color: var(--text);
+}
+
+.checkout-cat-btn.active {
+  border-color: var(--primary);
+  background-color: var(--green-50);
+  color: var(--green-800);
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.14);
+}
+
+/* ========================================================
+   STRUK KASIR MINIMARKET 58MM (GAYA ALFAMART / POS THERMAL)
+   ======================================================== */
+.alfa-receipt-preview-wrap {
+  display: flex;
+  justify-content: center;
+  background: #e2e8f0;
+  padding: 1rem 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid #cbd5e1;
+}
+
+.alfa-receipt-paper {
+  width: 58mm;
+  min-width: 245px;
+  max-width: 270px;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11.5px;
+  line-height: 1.35;
+  padding: 12px 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  border-top: 3px dashed #94a3b8;
+  border-bottom: 3px dashed #94a3b8;
+  box-sizing: border-box;
+}
+
+.alfa-header {
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.alfa-logo {
+  display: block;
+  max-width: 170px;
+  width: 80%;
+  height: auto;
+  margin: 0 auto 5px auto;
+  object-fit: contain;
+}
+
+.alfa-brand {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.alfa-sub {
+  font-size: 10.5px;
+}
+
+.alfa-divider-double,
+.alfa-divider-single {
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  margin: 4px 0;
+  text-align: center;
+}
+
+.alfa-meta,
+.alfa-footer-meta {
+  font-size: 11px;
+}
+
+.alfa-meta-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alfa-item {
+  margin: 4px 0;
+}
+
+.alfa-item-name {
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.alfa-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.alfa-bold {
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.alfa-footer {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.invoice-print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 58mm auto;
+    margin: 0mm;
+  }
+
+  html,
+  body {
+    width: 58mm !important;
+    max-width: 58mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 9pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Sembunyikan seluruh elemen halaman belakang, navbar, form, modal overlay, dan tombol */
+  .navbar,
+  .ecom-breadcrumb-bar,
+  .checkout-section,
+  .picker-modal-backdrop,
+  .trx-modal-backdrop,
+  .cart-drawer-backdrop,
+  .cart-drawer,
+  .ecom-toast,
+  .footer,
+  .wa-cs,
+  .wa-cs-toggle,
+  .wa-cs-panel,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Tampilkan hanya lembar struk 58mm */
+  .invoice-print-sheet {
+    display: block !important;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .invoice-print-sheet .alfa-receipt-paper {
+    width: 58mm !important;
+    min-width: 0 !important;
+    max-width: 58mm !important;
+    margin: 0 !important;
+    padding: 2mm 2.5mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    font-size: 8.5pt !important;
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**",
+    ".git/**",
+    "**/*.db",
+    "**/*.db-wal",
+    "**/*.db-shm",
+    "**/*.sqlite*",
+    "**/node_modules/**",
+    "WA-AKG-business/**",
+    "storage/**"
+  ],
+  "liveServer.settings.wait": 400
+}

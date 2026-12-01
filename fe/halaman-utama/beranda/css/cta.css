@@ -1,0 +1,76 @@
+/* ========================================
+   CTA Banner Section
+   ======================================== */
+
+.cta-section {
+  padding: 3rem 0;
+  background-color: var(--bg);
+}
+
+.cta-card {
+  background: linear-gradient(135deg, var(--green-700), var(--green-600));
+  border-radius: var(--radius-xl);
+  padding: 3.5rem 2rem;
+  text-align: center;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative background pattern */
+.cta-card::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.cta-card::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  left: -5%;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
+.cta-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 640px) {
+  .cta-title {
+    font-size: 2.25rem;
+  }
+
+  .cta-card {
+    padding: 4rem 3rem;
+  }
+}
+
+.cta-text {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+  opacity: 0.9;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-section .btn-whatsapp {
+  position: relative;
+  z-index: 1;
+}

@@ -1,0 +1,77 @@
+/* ========================================
+   CTA Banner Section
+   (Matching UGM Gajah Madu Design System)
+   ======================================== */
+
+.cta-section {
+  padding: 4rem 0;
+  background-color: var(--bg);
+}
+
+.cta-card {
+  background: linear-gradient(135deg, var(--green-700), var(--green-600));
+  border-radius: var(--radius-2xl);
+  padding: 3.5rem 2rem;
+  text-align: center;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 35px -10px rgba(22, 163, 74, 0.35);
+}
+
+.cta-card::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.cta-card::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  left: -5%;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.cta-title {
+  font-size: 1.875rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 1;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 640px) {
+  .cta-title {
+    font-size: 2.35rem;
+  }
+  .cta-card {
+    padding: 4.5rem 3.5rem;
+  }
+}
+
+.cta-text {
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 38rem;
+  margin: 0 auto 2.25rem;
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-section .btn-whatsapp {
+  position: relative;
+  z-index: 1;
+}

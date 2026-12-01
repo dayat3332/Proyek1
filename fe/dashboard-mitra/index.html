@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Mitra Grosir (CRUD) — UGM Gajah Madu</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/mitra.css" />
+  <link rel="stylesheet" href="../halaman-utama/css/soft-dashboard.css" />
+  <link rel="stylesheet" href="../halaman-utama/css/wa-cs.css" />
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- ========== SIDEBAR MITRA ========== -->
+    <aside class="admin-sidebar" id="mitraSidebar">
+      <div class="sidebar-brand">
+        <a href="../halaman-utama/beranda/index.html" class="sidebar-logo">
+          <img src="../halaman-utama/gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" class="sidebar-logo-img" style="height:50px;width:auto;object-fit:contain;flex-shrink:0;" />
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup Menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Status Kemitraan -->
+      <div class="sidebar-auto-status">
+        <span class="pulse-dot"></span>
+        <div class="auto-status-info">
+          <span class="auto-status-title">Mitra Terverifikasi Resmi</span>
+          <span class="auto-status-desc" id="sidebarCompanyLabel">PT Segar Retailindo Utama</span>
+        </div>
+      </div>
+
+      <!-- Navigasi -->
+      <nav class="sidebar-nav">
+        <div>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item-btn active" data-view="all">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  Dashboard
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="nav-group-label">Kelola Mitra</p>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item-btn" data-view="pasokan">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                  Stok Pasokan
+                </span>
+                <span class="nav-count count-green" id="navCountStok">0</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="kontrak">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                  Kontrak PO
+                </span>
+                <span class="nav-count" id="navCountPO">0</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="printer">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                  Transaksi &amp; Invoice
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="lacak">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                  Perjalanan Paket
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="profil">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  Profil Mitra
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="nav-group-label">Pintasan</p>
+          <ul class="nav-list">
+            <li>
+              <a href="../halaman-utama/katalog/index.html" class="nav-item-btn">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                  Katalog
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="resetMitraDemoBtn" style="display:none;"></button>
+        <a href="../halaman-utama/auth/login.html" class="btn-sidebar-logout" onclick="localStorage.removeItem('ugm_logged_user');localStorage.removeItem('ugm_logged_profile');">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          LOGOUT
+        </a>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka Menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <div class="soft-breadcrumb">Pages / <span id="softBreadcrumbCurrent">Dashboard</span></div>
+            <h1 id="topbarViewTitle">Dashboard</h1>
+            <p class="topbar-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <input type="text" id="globalSearchInput" />
+          </div>
+          <button type="button" id="openAddStokBtn" style="display:none;"></button>
+          <span class="soft-role-pill">MITRA</span>
+          <a href="../halaman-utama/auth/login.html" class="soft-top-link" onclick="localStorage.removeItem('ugm_logged_user');localStorage.removeItem('ugm_logged_profile');">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            Logout
+          </a>
+          <a href="/be-php/mitra/index.php" class="soft-top-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4"/></svg>
+            Settings
+          </a>
+          <div class="admin-profile-pill">
+            <span id="topMitraPicName">Hendra Wijaya</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+
+        <!-- Enterprise Overview Banner Mitra (Hanya di Ringkasan Mitra) -->
+        <section class="automation-banner overview-only">
+          <div class="automation-banner-left">
+            <div class="automation-icon-box">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <h2 class="automation-banner-title">
+                Portal Distribusi &amp; Inventori Mitra Grosir
+                <span class="live-pill">Mitra Terverifikasi</span>
+              </h2>
+              <p class="automation-banner-desc">
+                Kelola ketersediaan stok peti mangga dari kebun binaan, perbarui harga grosir harian, dan pantau jadwal pengiriman armada berpendingin secara terpusat.
+              </p>
+            </div>
+          </div>
+          <div class="automation-banner-actions">
+            <button class="btn btn-banner-white btn-sm" onclick="document.getElementById('openAddStokBtn').click()">
+              + Tambah Batch Pasokan
+            </button>
+            <button class="btn btn-banner-glass btn-sm" onclick="document.getElementById('openAddPOBtn').click()">
+              + Buat Kontrak PO
+            </button>
+          </div>
+        </section>
+
+        <!-- KPI Summary Cards (4 Kolom - Hanya di Ringkasan Mitra) -->
+        <section class="kpi-grid overview-only" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Stok Pasokan Tersedia</span>
+              <div class="kpi-icon green">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiTotalStokPeti">0 Peti</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up" id="kpiTotalStokTon">0 Ton</span>
+              <span class="kpi-sub">Siap distribusi</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Nilai Inventori Pasokan</span>
+              <div class="kpi-icon blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiInventoryValue">Rp 0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up" id="kpiActiveVarieties">0 Varian</span>
+              <span class="kpi-sub">Katalog Mitra</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Kontrak PO &amp; Pengiriman</span>
+              <div class="kpi-icon purple">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiTotalPO">0 Kontrak PO</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up" id="kpiTotalPOValue">Rp 0</span>
+              <span class="kpi-sub">Total Nilai PO</span>
+            </div>
+          </div>
+
+          <div class="kpi-card" data-jump="printer" style="border:1.5px solid #bbf7d0 !important;background:linear-gradient(135deg,#ffffff 0%,#f0fdf4 100%) !important;">
+            <div class="kpi-top">
+              <span class="kpi-label" style="color:#15803d !important;font-weight:700 !important;">Keuntungan Bersih Mitra (Setelah Potong Admin)</span>
+              <div class="kpi-icon green">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiMitraNetProfit" style="color:#16a34a !important;">Rp 0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up" id="kpiMitraAdminCutInfo">Potongan Admin 10%</span>
+              <span class="kpi-sub" id="kpiMitraQuota">6,0 Ton/Mgg</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== CRUD 1: DATA PASOKAN & STOK MANGGA MITRA ========== -->
+        <section class="panel-card view-section" data-section="pasokan">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                CRUD Katalog Stok &amp; Pasokan Mangga Mitra
+              </h3>
+              <p class="panel-subtitle">Tambah (Create), Lihat (Read), Ubah harga/stok (Update), atau Hapus (Delete) pasokan peti mangga</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary btn-xs" id="btnCreateStokTable">
+                + Tambah Stok Mangga
+              </button>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="filter-pills" id="stokGradeFilter">
+              <button class="filter-pill active" data-grade="all">Semua Grade</button>
+              <button class="filter-pill" data-grade="Grade AA">Grade AA (Ekspor)</button>
+              <button class="filter-pill" data-grade="Grade A">Grade A (Supermarket)</button>
+              <button class="filter-pill" data-grade="Grade B">Grade B (Industri)</button>
+            </div>
+            <input type="text" class="table-search-input" id="stokSearchInput" placeholder="Cari varietas atau sentra kebun..." />
+          </div>
+
+          <div class="panel-body no-padding">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Kode Batch</th>
+                    <th>Varietas &amp; Asal Kebun</th>
+                    <th>Grade &amp; Brix</th>
+                    <th>Harga Grosir / Peti</th>
+                    <th>Stok Peti (Tonase)</th>
+                    <th>Status Ketersediaan</th>
+                    <th>Aksi CRUD</th>
+                  </tr>
+                </thead>
+                <tbody id="stokTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== CRUD 2: KONTRAK PENGIRIMAN & PURCHASE ORDER (PO) MITRA ========== -->
+        <section class="panel-card view-section" data-section="kontrak">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/></svg>
+                CRUD Kontrak Pengiriman &amp; Purchase Order (PO)
+              </h3>
+              <p class="panel-subtitle">Kelola jadwal distribusi, buat kontrak pengiriman baru, edit jumlah peti, atau batalkan jadwal</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-soft-green btn-xs" id="openAddPOBtn">
+                + Buat Kontrak PO Baru
+              </button>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="filter-pills" id="poStatusFilter">
+              <button class="filter-pill active" data-postatus="all">Semua PO</button>
+              <button class="filter-pill" data-postatus="Terjadwal">Terjadwal</button>
+              <button class="filter-pill" data-postatus="Dikirim">Dalam Pengiriman</button>
+              <button class="filter-pill" data-postatus="Selesai">Selesai Diterima</button>
+            </div>
+            <input type="text" class="table-search-input" id="poSearchInput" placeholder="Cari nomor PO atau tujuan..." />
+          </div>
+
+          <div class="panel-body no-padding">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>No. Kontrak PO</th>
+                    <th>Gudang / Mitra Tujuan</th>
+                    <th>Varietas &amp; Jumlah Peti</th>
+                    <th>Jadwal Kirim &amp; Armada</th>
+                    <th>Total Nilai Kontrak</th>
+                    <th>Status PO</th>
+                    <th>Aksi CRUD</th>
+                  </tr>
+                </thead>
+                <tbody id="poTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== TRANSAKSI, INVOICE & KEUNTUNGAN MITRA (SETELAH POTONGAN ADMIN) ========== -->
+        <section class="panel-card view-section" data-section="printer">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                Riwayat Transaksi, Invoice &amp; Keuntungan Bersih Mitra
+              </h3>
+              <p class="panel-subtitle">Rincian transaksi penjualan, pemotongan komisi layanan Admin (10%), keuntungan bersih Mitra (90%), serta cetak Invoice &amp; Struk Thermal.</p>
+            </div>
+            <div class="panel-actions" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <span id="mitraPrinterBridgeBadge" style="font-size:0.76rem; padding:0.3rem 0.75rem; border-radius:99px; background:#dcfce7; color:#15803d; font-weight:700;">POS58 Thermal &amp; Invoice Siap</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btnRefreshPrintQueue">↻ Muat Ulang Transaksi</button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Keuntungan Mitra Setelah Dipotong Admin -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; padding:1.1rem 1.4rem; background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:0.9rem 1.1rem;">
+              <div style="font-size:0.76rem; font-weight:600; color:#64748b;">Total Nilai Transaksi Kotor (Gross)</div>
+              <div id="mitraGrossTotalText" style="font-size:1.25rem; font-weight:800; color:#0f172a; margin-top:4px;">Rp 0</div>
+              <div style="font-size:0.72rem; color:#64748b; margin-top:2px;">100% Nilai Pesanan Masuk</div>
+            </div>
+            <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; padding:0.9rem 1.1rem;">
+              <div style="font-size:0.76rem; font-weight:700; color:#be123c;">Potongan Komisi Admin (10%)</div>
+              <div id="mitraAdminFeeTotalText" style="font-size:1.25rem; font-weight:800; color:#e11d48; margin-top:4px;">- Rp 0</div>
+              <div style="font-size:0.72rem; color:#9f1239; margin-top:2px;">Biaya Platform &amp; Sistem UGM</div>
+            </div>
+            <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:0.9rem 1.1rem;">
+              <div style="font-size:0.76rem; font-weight:700; color:#15803d;">Keuntungan Bersih Mitra Keseluruhan (90%)</div>
+              <div id="mitraNetProfitTotalText" style="font-size:1.3rem; font-weight:800; color:#16a34a; margin-top:4px;">Rp 0</div>
+              <div style="font-size:0.72rem; color:#166534; margin-top:2px;">Pendapatan Bersih Diterima Mitra</div>
+            </div>
+          </div>
+
+          <div class="panel-body no-padding">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>No. Invoice &amp; Waktu</th>
+                    <th>Pembeli &amp; Tujuan</th>
+                    <th>Produk &amp; Volume</th>
+                    <th>Nilai Kotor</th>
+                    <th>Potongan Admin (10%)</th>
+                    <th>Keuntungan Bersih Mitra</th>
+                    <th>Status, Invoice &amp; Paket</th>
+                  </tr>
+                </thead>
+                <tbody id="mitraPrintQueueBody">
+                  <tr><td colspan="7" style="text-align:center; padding:1.25rem; color:var(--text-muted);">Memuat daftar transaksi &amp; invoice...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== FITUR BARU: HALAMAN PERJALANAN PAKET & LACAK PENGIRIMAN ONLINE MITRA ========== -->
+        <section class="panel-card view-section" data-section="lacak">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                Perjalanan Paket &amp; Lacak Pengiriman Online (Biteship &amp; Armada Cold-Chain)
+              </h3>
+              <p class="panel-subtitle">Pantau perjalanan paket pesanan grosir/online Mitra secara real-time lengkap dengan nomor resi dan titik transit.</p>
+            </div>
+            <div class="panel-actions" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+              <select id="mitraTrackOrderSelect" class="form-control" style="min-width:250px;height:36px;padding:0 10px;font-size:0.82rem;"></select>
+            </div>
+          </div>
+
+          <div class="panel-body" id="mitraPackageJourneyContainer"></div>
+        </section>
+
+        <!-- ========== CRUD 3: PROFIL & LEGALITAS USAHA MITRA ========== -->
+        <section class="panel-card view-section" data-section="profil">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Pengaturan Profil &amp; Legalitas Mitra B2B
+              </h3>
+              <p class="panel-subtitle">Perbarui informasi perusahaan, penanggung jawab (PIC), nomor NIB/NPWP, dan kuota pasokan mingguan</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form id="mitraProfileForm" style="display:flex;flex-direction:column;gap:1rem;max-width:760px;">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="profCompany">Nama Badan Usaha (PT / CV / UD)</label>
+                  <input type="text" id="profCompany" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profPic">Nama Penanggung Jawab (PIC)</label>
+                  <input type="text" id="profPic" class="form-control" required />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="profContact">Email &amp; WhatsApp Bisnis</label>
+                  <input type="text" id="profContact" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profCity">Kota / Lokasi Gudang Utama</label>
+                  <input type="text" id="profCity" class="form-control" required />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="profQuota">Target Kuota Pasokan Mingguan</label>
+                  <input type="text" id="profQuota" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profNib">Nomor Induk Berusaha (NIB) &amp; NPWP</label>
+                  <input type="text" id="profNib" class="form-control" required />
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary btn-md">Simpan Perubahan Profil Mitra</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== MODAL CREATE / UPDATE STOK PASOKAN ========== -->
+  <div class="modal-backdrop" id="stokModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="stokModalTitle">Tambah Pasokan Mangga Baru</h3>
+        <button class="modal-close" id="closeStokModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="stokForm">
+        <input type="hidden" id="stokIdInput" />
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="stokVariety">Nama Varietas Mangga</label>
+              <input type="text" id="stokVariety" class="form-control" placeholder="Contoh: Mangga Gedong Gincu Super" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="stokOrigin">Asal Kebun / Sentra</label>
+              <input type="text" id="stokOrigin" class="form-control" placeholder="Contoh: Majalengka Blok A2" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="stokGrade">Klasifikasi Grade</label>
+              <select id="stokGrade" class="form-control" required>
+                <option value="Grade AA">Grade AA (Ekspor Premium)</option>
+                <option value="Grade A" selected>Grade A (Supermarket Modern)</option>
+                <option value="Grade B">Grade B (Pasar &amp; Industri Puree)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="stokBrix">Tingkat Kemanisan (Brix)</label>
+              <input type="text" id="stokBrix" class="form-control" placeholder="Contoh: 16 - 18° Brix" value="16 - 18° Brix" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="stokPrice">Harga Grosir per Peti (Rp)</label>
+              <input type="number" id="stokPrice" class="form-control" min="50000" step="5000" value="320000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="stokCrates">Jumlah Stok Peti (10 Kg/Peti)</label>
+              <input type="number" id="stokCrates" class="form-control" min="0" value="120" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="stokStatus">Status Ketersediaan</label>
+            <select id="stokStatus" class="form-control">
+              <option value="Siap Kirim">Siap Kirim (Ready Cold Storage)</option>
+              <option value="Panen Besok">Jadwal Panen Besok</option>
+              <option value="Stok Menipis">Stok Menipis</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelStokModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="saveStokBtn">Simpan Data Pasokan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL CREATE / UPDATE KONTRAK PO ========== -->
+  <div class="modal-backdrop" id="poModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="poModalTitle">Buat Kontrak PO Pengiriman Baru</h3>
+        <button class="modal-close" id="closePOModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="poForm">
+        <input type="hidden" id="poIdInput" />
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="poDestination">Gudang / Retail Tujuan</label>
+              <input type="text" id="poDestination" class="form-control" placeholder="Contoh: DC Superindo Cilandak, Jaksel" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="poSchedule">Tanggal &amp; Jam Pengiriman</label>
+              <input type="text" id="poSchedule" class="form-control" placeholder="Contoh: 12 Nov 2026, 06:00 WIB" value="12 Nov 2026, 06:00 WIB" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="poVariety">Varietas Mangga</label>
+              <select id="poVariety" class="form-control" required>
+                <option value="Mangga Gedong Gincu Super Grade A" data-price="320000">Gedong Gincu Grade A (Rp 320.000/peti)</option>
+                <option value="Mangga Harum Manis Probolinggo Super" data-price="275000">Harum Manis Probolinggo (Rp 275.000/peti)</option>
+                <option value="Mangga Manalagi Situbondo Grade AA" data-price="240000">Manalagi Situbondo AA (Rp 240.000/peti)</option>
+                <option value="Mangga Cengkir Indramayu Pilihan" data-price="210000">Cengkir Indramayu (Rp 210.000/peti)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="poCrates">Jumlah Peti Dikirim</label>
+              <input type="number" id="poCrates" class="form-control" min="1" value="50" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="poFleet">Armada Cold-Chain</label>
+              <select id="poFleet" class="form-control">
+                <option value="Truk Reefer Cold-Chain (12°C)">Truk Reefer Cold-Chain (12°C)</option>
+                <option value="Wingbox Pendingin Ekspor (10°C)">Wingbox Pendingin Ekspor (10°C)</option>
+                <option value="Blindvan Insulasi Termo (14°C)">Blindvan Insulasi Termo (14°C)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="poStatus">Status Kontrak PO</label>
+              <select id="poStatus" class="form-control">
+                <option value="Terjadwal">Terjadwal</option>
+                <option value="Dikirim">Dalam Pengiriman</option>
+                <option value="Selesai">Selesai Diterima</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelPOModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Kontrak PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/mitra.js"></script>
+  <script src="../halaman-utama/js/wa-cs.js"></script>
+</body>
+</html>

@@ -1,0 +1,1339 @@
+/* ========================================================
+   Enterprise Dashboard UI — Layout & Components
+   UGM Gajah Madu (Admin, Mitra, User)
+   ======================================================== */
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg);
+}
+
+/* ==========================================
+   2. Sidebar (Menu Kiri — Clean & Minimalist)
+   ========================================== */
+.admin-sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  transition: transform 0.22s ease;
+}
+
+.sidebar-brand {
+  height: var(--topbar-height);
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sidebar-logo svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.sidebar-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-logo-title {
+  font-size: 0.875rem; /* text-sm */
+  font-weight: 600;
+  color: var(--gray-900);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-logo-sub {
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 500;
+  color: var(--gray-400);
+  letter-spacing: 0.02em;
+}
+
+.sidebar-close-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+/* Minimalist Inline Status Badge (Tidak memakan tempat seperti card besar) */
+.sidebar-auto-status {
+  margin: 0.875rem 1rem 0.25rem;
+  padding: 0.35rem 0.65rem;
+  background-color: var(--green-50);
+  border: 1px solid var(--green-200);
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  max-width: calc(100% - 2rem);
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--green-600);
+  flex-shrink: 0;
+}
+
+.auto-status-info {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.auto-status-title {
+  font-size: 0.72rem; /* text-xs */
+  font-weight: 500;
+  color: var(--green-800);
+  white-space: nowrap;
+}
+
+.auto-status-desc {
+  display: none; /* Disembunyikan agar tetap berupa badge minimalis 1 baris */
+}
+
+/* Sidebar Navigation (text-sm & medium weight) */
+.sidebar-nav {
+  flex: 1;
+  padding: 0.75rem 0.75rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.nav-group-label {
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gray-400);
+  padding: 0 0.65rem;
+  margin-bottom: 0.35rem;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nav-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius);
+  font-size: 0.84375rem; /* text-sm (~13.5px) */
+  font-weight: 500;
+  color: var(--gray-600);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  text-align: left;
+}
+
+.nav-item-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.nav-item-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--gray-400);
+  transition: color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.nav-item-btn:hover {
+  background-color: var(--gray-50);
+  color: var(--gray-900);
+}
+
+.nav-item-btn:hover svg {
+  color: var(--gray-600);
+}
+
+.nav-item-btn.active {
+  background-color: var(--green-50);
+  color: var(--green-700);
+  font-weight: 600;
+}
+
+.nav-item-btn.active svg {
+  color: var(--primary);
+}
+
+.nav-count {
+  font-size: 0.6875rem; /* text-xs */
+  font-weight: 500;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--gray-100);
+  color: var(--gray-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-count.count-warn {
+  background-color: var(--yellow-50);
+  color: var(--yellow-700);
+  border: 1px solid #fde047;
+}
+
+.nav-count.count-green {
+  background-color: var(--green-50);
+  color: var(--green-700);
+  border: 1px solid var(--green-200);
+}
+
+.sidebar-footer {
+  padding: 0.875rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ==========================================
+   1. Header / Topbar (Satu Baris Rapi & Sejajar)
+   ========================================== */
+.admin-main {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-topbar {
+  height: var(--topbar-height);
+  background-color: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 80;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.4rem;
+  color: var(--gray-600);
+  cursor: pointer;
+}
+
+.topbar-title-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+/* Judul Header: Satu baris saja, text-lg font-semibold */
+.topbar-title-wrap h1 {
+  font-size: 1.0625rem; /* text-lg (17px) */
+  font-weight: 600;     /* font-semibold */
+  color: var(--gray-900);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.015em;
+}
+
+/* Lokasi & Tanggal: Sangat kecil (text-xs text-gray-400) */
+.topbar-subtitle {
+  font-size: 0.75rem; /* text-xs (12px) */
+  font-weight: 400;
+  color: var(--gray-400);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Kanan Header: Search bar, tombol hijau, dan profil sejajar vertikal (align-items: center) */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.topbar-search {
+  position: relative;
+  width: 240px;
+  display: flex;
+  align-items: center;
+}
+
+.topbar-search input {
+  width: 100%;
+  height: 2.25rem; /* 36px — sejajar dengan .btn-sm dan .admin-profile-pill */
+  padding: 0 0.75rem 0 2.15rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--gray-50);
+  font-size: 0.8125rem; /* text-sm */
+  font-weight: 400;
+  color: var(--gray-700);
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.topbar-search input:focus {
+  background-color: var(--white);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+.topbar-search input::placeholder {
+  color: var(--gray-400);
+}
+
+.topbar-search svg {
+  position: absolute;
+  left: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray-400);
+  pointer-events: none;
+  width: 15px;
+  height: 15px;
+}
+
+.admin-profile-pill {
+  height: 2.25rem; /* 36px — sejajar presisi dengan search & button */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 0.7rem 0 0.3rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--white);
+  flex-shrink: 0;
+}
+
+.admin-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--green-50);
+  border: 1px solid var(--green-200);
+  color: var(--green-700);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-profile-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.15;
+}
+
+.admin-profile-name {
+  font-size: 0.75rem; /* text-xs */
+  font-weight: 600;
+  color: var(--gray-800);
+  white-space: nowrap;
+}
+
+.admin-profile-role {
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--gray-400);
+  white-space: nowrap;
+}
+
+/* ==========================================
+   Main Content & Whitespace (p-6 / gap-6)
+   ========================================== */
+.admin-content {
+  padding: 2rem; /* Ruang napas luas di sekeliling konten */
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; /* gap-6 (24px) antar seksi utama */
+}
+
+/* ==========================================
+   3. Main Content - Banner Hijau (Elegan & Proporsional)
+   ========================================== */
+.automation-banner {
+  background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem; /* p-6 */
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+
+.automation-banner-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 740px;
+}
+
+.automation-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.automation-icon-box svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Judul Banner Hijau: maksimal text-lg / text-xl (1.125rem), font-semibold */
+.automation-banner-title {
+  font-size: 1.0625rem; /* 17px (di bawah batas maksimal text-xl) */
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  letter-spacing: -0.01em;
+}
+
+.live-pill {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  background-color: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #bbf7d0;
+  padding: 0.12rem 0.55rem;
+  border-radius: 9999px;
+}
+
+/* Paragraf Deskripsi Banner: font-normal (400), text-sm (0.875rem), tidak di-bold */
+.automation-banner-desc {
+  font-size: 0.875rem; /* text-sm */
+  font-weight: 400;    /* font-normal */
+  color: rgba(241, 245, 249, 0.82);
+  line-height: 1.6;
+}
+
+.automation-banner-desc strong {
+  font-weight: 400; /* Pastikan tidak ada kata yang di-bold di dalam deskripsi banner */
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.automation-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.btn-banner-white {
+  background-color: var(--white);
+  color: var(--green-900);
+  font-weight: 500;
+}
+
+.btn-banner-white:hover {
+  background-color: var(--gray-100);
+}
+
+.btn-banner-glass {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-weight: 500;
+}
+
+.btn-banner-glass:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ==========================================
+   4. Stat Cards (Kartu Angka — Equal Height, p-6, Rapi)
+   ========================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5rem; /* gap-6 (24px) */
+  align-items: stretch; /* Sejajarkan tinggi semua kartu (equal height) */
+}
+
+.kpi-card {
+  height: 100%;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem; /* p-6 (24px) */
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.kpi-card:hover {
+  border-color: var(--gray-300);
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Label judul card di atas angka: text-sm text-gray-500 font-medium */
+.kpi-label {
+  font-size: 0.8125rem; /* text-sm */
+  font-weight: 500;
+  color: var(--gray-500); /* text-gray-500 */
+  line-height: 1.35;
+}
+
+.kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpi-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kpi-icon.green {
+  background-color: var(--green-50);
+  color: var(--green-600);
+}
+
+.kpi-icon.blue {
+  background-color: var(--blue-50);
+  color: var(--blue-600);
+}
+
+.kpi-icon.yellow {
+  background-color: var(--yellow-50);
+  color: var(--yellow-600);
+}
+
+.kpi-icon.purple {
+  background-color: var(--purple-50);
+  color: var(--purple-600);
+}
+
+/* Ukuran angka utama: text-2xl (1.375rem - 1.5rem), font-semibold, tabular-nums */
+.kpi-value {
+  font-size: 1.375rem; /* text-2xl (22px) agar "Rp 515.750.000" muat 1 baris dengan elegan */
+  font-weight: 600;
+  color: var(--gray-900);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem; /* text-xs */
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.kpi-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.kpi-trend.up {
+  color: var(--green-700);
+}
+
+.kpi-trend.warn {
+  color: var(--yellow-700);
+}
+
+.kpi-sub {
+  color: var(--gray-400);
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================
+   Panels, Grids & Whitespace (p-6 & gap-6)
+   ========================================== */
+.dashboard-grid-2 {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.5rem; /* gap-6 */
+  align-items: stretch;
+}
+
+.dashboard-grid-equal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem; /* gap-6 */
+  align-items: stretch;
+}
+
+.panel-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 1.25rem 1.5rem; /* px-6 py-5 */
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.panel-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.panel-title {
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 600;
+  color: var(--gray-900);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.panel-title svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.panel-subtitle {
+  font-size: 0.8125rem; /* text-sm / 13px */
+  font-weight: 400;
+  color: var(--gray-500);
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.panel-body {
+  padding: 1.5rem; /* p-6 */
+  flex: 1;
+}
+
+.panel-body.no-padding {
+  padding: 0;
+}
+
+/* ==========================================
+   Revenue & Sales Chart Section
+   ========================================== */
+.chart-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.chart-stat-box {
+  background-color: var(--gray-50);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.15rem;
+}
+
+.chart-stat-label {
+  font-size: 0.75rem; /* text-xs */
+  font-weight: 500;
+  color: var(--gray-500);
+  margin-bottom: 0.3rem;
+}
+
+.chart-stat-val {
+  font-size: 1.125rem; /* text-lg */
+  font-weight: 600;
+  color: var(--gray-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-stat-sub {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--gray-500);
+  margin-top: 0.2rem;
+}
+
+.bar-chart-wrap {
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.5rem 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar-track {
+  width: 100%;
+  max-width: 38px;
+  height: 160px;
+  background-color: var(--gray-100);
+  border-radius: 6px 6px 3px 3px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  background-color: var(--green-600);
+  border-radius: 5px 5px 0 0;
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+
+.bar-col:hover .bar-fill {
+  background-color: var(--green-700);
+}
+
+.bar-val-tip {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--gray-500);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--gray-500);
+}
+
+/* Variety Breakdown List */
+.variety-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.variety-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.variety-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.variety-name {
+  font-size: 0.8125rem; /* text-sm */
+  font-weight: 500;
+  color: var(--gray-800);
+}
+
+.variety-meta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gray-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.variety-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: var(--gray-100);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.variety-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--green-600);
+  transition: width 0.4s ease;
+}
+
+.variety-row-sub {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem; /* text-xs */
+  font-weight: 400;
+  color: var(--gray-500);
+}
+
+.variety-row-sub strong {
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+/* ==========================================
+   Tables & Filters (Refined Enterprise Typography)
+   ========================================== */
+.table-toolbar {
+  padding: 0.875rem 1.5rem; /* px-6 */
+  background-color: var(--gray-50);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius);
+  font-size: 0.75rem; /* text-xs */
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background-color: var(--white);
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--gray-300);
+  color: var(--gray-900);
+}
+
+.filter-pill.active {
+  background-color: var(--gray-900);
+  border-color: var(--gray-900);
+  color: var(--white);
+}
+
+.table-search-input {
+  height: 2rem; /* 32px */
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.78rem;
+  font-weight: 400;
+  background-color: var(--white);
+  color: var(--gray-700);
+  outline: none;
+  min-width: 210px;
+}
+
+.table-search-input:focus {
+  border-color: var(--primary);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th {
+  padding: 0.75rem 1.5rem; /* px-6 */
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray-500);
+  background-color: var(--gray-50);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 0.95rem 1.5rem; /* px-6 — ruang napas lega di dalam tabel */
+  font-size: 0.8125rem; /* text-sm (13px) */
+  font-weight: 400;
+  color: var(--gray-600);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+  background-color: var(--gray-50);
+}
+
+/* User / Entity Cell */
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--gray-100);
+  border: 1px solid var(--gray-200);
+  color: var(--gray-700);
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-info-main {
+  font-weight: 500;
+  color: var(--gray-900);
+  font-size: 0.8125rem; /* text-sm */
+  line-height: 1.35;
+}
+
+.user-info-sub {
+  font-size: 0.75rem; /* text-xs */
+  font-weight: 400;
+  color: var(--gray-500);
+  margin-top: 0.1rem;
+}
+
+.user-info-sub strong {
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+/* Document Tags */
+.doc-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.doc-tag {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  background-color: var(--gray-50);
+  color: var(--gray-600);
+  border: 1px solid var(--gray-200);
+}
+
+.doc-tag.verified {
+  background-color: var(--green-50);
+  color: var(--green-700);
+  border-color: var(--green-200);
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cold-chain-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--blue-700);
+  background-color: var(--blue-50);
+  border: 1px solid var(--blue-100);
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+}
+
+.ledger-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--gray-700);
+  background-color: var(--gray-100);
+  border: 1px solid var(--gray-200);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.amount-positive {
+  font-weight: 600;
+  color: var(--green-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-neutral {
+  font-weight: 500;
+  color: var(--gray-600);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   Modal Overlay
+   ========================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.modal-card {
+  background-color: var(--white);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 540px;
+  overflow: hidden;
+  animation: modalIn 0.18s ease-out;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.modal-close:hover {
+  color: var(--gray-700);
+}
+
+.modal-body {
+  padding: 1.5rem; /* p-6 */
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-size: 0.78rem; /* text-xs / text-sm */
+  font-weight: 500;
+  color: var(--gray-600);
+}
+
+.form-control {
+  height: 2.375rem; /* 38px */
+  padding: 0 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  font-size: 0.8125rem; /* text-sm */
+  font-weight: 400;
+  color: var(--gray-800);
+  background-color: var(--white);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+.auto-calc-preview {
+  background-color: var(--gray-50);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.auto-calc-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--gray-600);
+}
+
+.auto-calc-row strong {
+  font-weight: 500;
+  color: var(--gray-800);
+}
+
+.auto-calc-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--green-700);
+  border-top: 1px dashed var(--gray-300);
+  padding-top: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  background-color: var(--gray-50);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+/* ==========================================
+   Toast Notification
+   ========================================== */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 360px;
+}
+
+.toast-item {
+  background-color: var(--gray-900);
+  color: var(--gray-100);
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  border-left: 3px solid var(--green-500);
+  animation: toastSlide 0.2s ease-out;
+}
+
+.toast-item strong {
+  font-weight: 600;
+  color: var(--white);
+}
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ==========================================
+   Responsive Design
+   ========================================== */
+@media (max-width: 1320px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-grid-2,
+  .dashboard-grid-equal {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+  .admin-sidebar.is-open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-xl);
+  }
+  .sidebar-close-btn {
+    display: block;
+  }
+  .admin-main {
+    margin-left: 0;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .admin-topbar {
+    padding: 0 1.25rem;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .topbar-search {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-content {
+    padding: 1.25rem;
+  }
+  .chart-summary-strip,
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halaman Transaksi &amp; Pesan Sekarang — UGM Gajah Madu</title>
+
+  <!-- CSS Design System -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/ecommerce.css" />
+  <link rel="stylesheet" href="../css/wa-cs.css" />
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <!-- Logo -->
+      <a href="../beranda/index.html" class="navbar-logo">
+        <img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:46px;width:auto;object-fit:contain;flex-shrink:0;" />
+      </a>
+
+      <!-- Nav Links -->
+      <ul class="navbar-links">
+        <li><a href="../beranda/index.html">Beranda</a></li>
+        <li><a href="index.html">Katalog Mangga</a></li>
+        <li><a href="#" class="active">Transaksi Pesanan</a></li>
+      </ul>
+
+      <!-- CTA Actions + Shopping Cart Icon Only -->
+      <div class="navbar-actions">
+        <button type="button" class="btn-cart-nav" id="openCartDrawerBtn" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="cart-badge-count" id="navCartCount">0</span>
+        </button>
+        <a href="index.html" class="btn btn-outline btn-sm">← Katalog</a>
+      </div>
+
+      <!-- Mobile toggle -->
+      <button class="navbar-toggle" id="navbarToggle" aria-label="Buka Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== BREADCRUMB ========== -->
+  <div class="ecom-breadcrumb-bar">
+    <div class="container">
+      <nav class="ecom-breadcrumbs" aria-label="Breadcrumb">
+        <a href="../beranda/index.html">Beranda</a>
+        <span class="sep">/</span>
+        <a href="index.html">Katalog Mangga</a>
+        <span class="sep">/</span>
+        <a href="javascript:history.back()">Detail Produk</a>
+        <span class="sep">/</span>
+        <span class="current">Halaman Transaksi Pesanan</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ========== CHECKOUT / TRANSACTION SECTION ========== -->
+  <section class="checkout-section" id="ecomCheckoutRoot">
+    <div class="container">
+
+      <!-- Checkout Progress Steps -->
+      <div class="checkout-steps">
+        <div class="checkout-step done">
+          <span class="step-num">✓</span>
+          <span>1. Pilih Produk Mangga</span>
+        </div>
+        <span style="color:var(--gray-300);">──</span>
+        <div class="checkout-step active">
+          <span class="step-num">2</span>
+          <span>2. Data, Kategori, Pengiriman &amp; Pembayaran</span>
+        </div>
+        <span style="color:var(--gray-300);">──</span>
+        <div class="checkout-step">
+          <span class="step-num">3</span>
+          <span>3. Rincian &amp; Konfirmasi Invoice</span>
+        </div>
+      </div>
+
+      <form id="checkoutOrderForm">
+        <!-- 2-COLUMN TRANSACTION GRID:
+             SISI KIRI: Data & Dropshipper, Kategori Produk & Pesan untuk Penjual, Opsi Pengiriman (2 + Lihat Semua Pop-up), Metode Pembayaran (2 + Lihat Semua Pop-up)
+             SISI KANAN: Keterangan Produk & Rincian Pembayaran -->
+        <div class="checkout-grid">
+
+          <!-- ==================== SISI KIRI ==================== -->
+          <div class="checkout-left-col">
+
+            <!-- 1. DATA PEMESAN, ALAMAT PENGIRIMAN & OPSI DROPSHIPPER -->
+            <div class="checkout-card">
+              <div class="checkout-card-header">
+                <div class="checkout-card-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                  <h2 class="checkout-card-title">1. Data Pemesan &amp; Alamat Pengiriman</h2>
+                  <p class="checkout-card-subtitle">Lengkapi data penerima pasokan mangga beserta opsi pengiriman sebagai Dropshipper.</p>
+                </div>
+              </div>
+
+              <div class="checkout-form-grid two-col">
+                <div class="form-field">
+                  <label for="buyerName">Nama Lengkap Penerima / Usaha <span class="req">*</span></label>
+                  <input type="text" id="buyerName" class="form-input" placeholder="Contoh: Budi Santoso / Toko Buah Segar" required value="Budi Santoso" />
+                </div>
+                <div class="form-field">
+                  <label for="buyerPhone">Nomor WhatsApp Penerima <span class="req">*</span></label>
+                  <input type="tel" id="buyerPhone" class="form-input" placeholder="Contoh: 081234567890" required value="081234567890" />
+                </div>
+                <div class="form-field">
+                  <label for="buyerEmail">Email (Untuk Pengiriman Invoice)</label>
+                  <input type="email" id="buyerEmail" class="form-input" placeholder="Contoh: budi@email.com" value="budi.santoso@email.com" />
+                </div>
+                <div class="form-field">
+                  <label for="buyerCity">Kota / Kabupaten &amp; Provinsi <span class="req">*</span></label>
+                  <input type="text" id="buyerCity" class="form-input" placeholder="Contoh: Jakarta Selatan, DKI Jakarta" required value="Jakarta Selatan, DKI Jakarta" />
+                </div>
+                <div class="form-field">
+                  <label for="buyerPostalCode">Kode Pos Tujuan (Biteship Testing) <span class="req">*</span></label>
+                  <input type="text" id="buyerPostalCode" class="form-input" placeholder="5 digit kode pos, misal: 12710" maxlength="5" required value="12710" />
+                </div>
+                <div class="form-field">
+                  <label>Contoh Kode Pos Testing Cepat (Klik untuk Coba):</label>
+                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.15rem;">
+                    <button type="button" class="btn btn-outline btn-sm js-postal-preset" data-postal="12710" data-city="Jakarta Selatan, DKI Jakarta" style="font-size:0.72rem; height:2rem; padding:0 0.6rem;">12710 (Jaksel)</button>
+                    <button type="button" class="btn btn-outline btn-sm js-postal-preset" data-postal="55281" data-city="Sleman, DI Yogyakarta" style="font-size:0.72rem; height:2rem; padding:0 0.6rem;">55281 (Yogyakarta)</button>
+                    <button type="button" class="btn btn-outline btn-sm js-postal-preset" data-postal="40132" data-city="Bandung, Jawa Barat" style="font-size:0.72rem; height:2rem; padding:0 0.6rem;">40132 (Bandung)</button>
+                    <button type="button" class="btn btn-outline btn-sm js-postal-preset" data-postal="60241" data-city="Surabaya, Jawa Timur" style="font-size:0.72rem; height:2rem; padding:0 0.6rem;">60241 (Surabaya)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="checkout-form-grid" style="margin-top:1rem;">
+                <div class="form-field">
+                  <label for="buyerAddress">Alamat Lengkap Tujuan <span class="req">*</span></label>
+                  <textarea id="buyerAddress" class="form-textarea" rows="2" placeholder="Nama jalan, nomor ruko/gudang, RT/RW, kecamatan, dan kode pos..." required>Jl. Pasar Minggu Raya No. 45, Blok B2, Kec. Pancoran</textarea>
+                </div>
+              </div>
+
+              <!-- OPSI DROPSHIPPER -->
+              <div class="dropship-box" id="dropshipBox">
+                <label class="dropship-toggle-label" for="isDropshipperCheckbox">
+                  <div class="dropship-toggle-left">
+                    <input type="checkbox" id="isDropshipperCheckbox" />
+                    <div>
+                      <div class="dropship-title">Kirim Sebagai Dropshipper</div>
+                      <div class="dropship-sub">Nama &amp; nomor telepon pengirim pada label resi akan diganti dengan identitas toko Anda.</div>
+                    </div>
+                  </div>
+                  <span class="badge badge-green">Bebas Biaya</span>
+                </label>
+
+                <div class="dropship-fields checkout-form-grid two-col" id="dropshipFields">
+                  <div class="form-field">
+                    <label for="dropshipSenderName">Nama Pengirim / Toko Dropship <span class="req">*</span></label>
+                    <input type="text" id="dropshipSenderName" class="form-input" placeholder="Contoh: Berkah Buah Nusantara" />
+                  </div>
+                  <div class="form-field">
+                    <label for="dropshipSenderPhone">No. Telepon Pengirim (Dropshipper) <span class="req">*</span></label>
+                    <input type="tel" id="dropshipSenderPhone" class="form-input" placeholder="Contoh: 081398765432" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. KATEGORI PRODUK & PESAN UNTUK PENJUAL -->
+            <div class="checkout-card">
+              <div class="checkout-card-header">
+                <div class="checkout-card-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </div>
+                <div>
+                  <h2 class="checkout-card-title">2. Kategori Produk &amp; Pesan untuk Penjual</h2>
+                  <p class="checkout-card-subtitle">Pilih kategori peruntukan sortiran mangga dan tuliskan catatan khusus untuk tim QC kebun.</p>
+                </div>
+              </div>
+
+              <div class="form-field" style="margin-bottom:1.15rem;">
+                <label>Pilih Kategori Produk &amp; Standar Sortir:</label>
+                <div class="checkout-category-chips" id="checkoutCategoryChips">
+                  <button type="button" class="checkout-cat-btn active" data-cat-val="Grade A (Supermarket & Ritel Modern)">
+                    Grade A (Supermarket)
+                  </button>
+                  <button type="button" class="checkout-cat-btn" data-cat-val="Grade AA (Kualitas Ekspor Premium)">
+                    Grade AA (Ekspor)
+                  </button>
+                  <button type="button" class="checkout-cat-btn" data-cat-val="Grade B (Pasar Tradisional & Toko Buah)">
+                    Grade B (Tradisional)
+                  </button>
+                  <button type="button" class="checkout-cat-btn" data-cat-val="Industri F&B (Olahan Jus & Puree)">
+                    Industri F&amp;B (Puree)
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="buyerNotes">Pesan untuk Penjual (Catatan ke Sentra Kebun):</label>
+                <textarea id="buyerNotes" class="form-textarea" rows="2" placeholder="Tinggalkan pesan untuk penjual... Contoh: Pilih buah tingkat kematangan 80% (mengkal), lapisi kertas dan foam net ekstra."></textarea>
+              </div>
+            </div>
+
+            <!-- 3. OPSI PENGIRIMAN (LIVE BITESHIP TESTING MODE) -->
+            <div class="checkout-card">
+              <div class="checkout-card-header space-between">
+                <div class="checkout-header-left">
+                  <div class="checkout-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="16" height="13" x="1" y="6" rx="2"/><polygon points="17 8 20 8 23 11 23 16 17 16 17 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  </div>
+                  <div>
+                    <h2 class="checkout-card-title">3. Opsi Pengiriman (Biteship Testing Mode)</h2>
+                    <p class="checkout-card-subtitle" id="biteshipRouteSubtitle">Tarif live dari Biteship API (Asal: Indramayu 45216 &rarr; Tujuan: 12710).</p>
+                  </div>
+                </div>
+                <button type="button" class="btn-see-all" id="openExpeditionModalBtn">
+                  Lihat Semua Kurir &rarr;
+                </button>
+              </div>
+
+              <!-- Menampilkan 2 kurir rekomendasi Biteship di halaman utama -->
+              <div class="option-cards-list" id="checkoutExpeditionList"></div>
+            </div>
+
+            <!-- 4. METODE PEMBAYARAN (MIDTRANS SNAP POP-UP SANDBOX) -->
+            <div class="checkout-card">
+              <div class="checkout-card-header space-between">
+                <div class="checkout-header-left">
+                  <div class="checkout-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                  </div>
+                  <div>
+                    <h2 class="checkout-card-title">4. Pembayaran via Midtrans Snap (Sandbox)</h2>
+                    <p class="checkout-card-subtitle">Metode pembayaran dipilih langsung di dalam jendela pop-up Midtrans Snap saat Anda menekan tombol Bayar.</p>
+                  </div>
+                </div>
+                <span class="badge badge-green">Sandbox Mode</span>
+              </div>
+
+              <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:0.85rem; padding:1rem 1.15rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+                  <div style="font-weight:700; color:#0f172a; font-size:0.92rem;">
+                    💳 Midtrans Snap Payment Pop-up (GoPay, QRIS &amp; Virtual Account)
+                  </div>
+                  <span style="background:#dbeafe; color:#1d4ed8; font-size:0.72rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:999px;">Pop-up Resmi Midtrans</span>
+                </div>
+                <p style="font-size:0.81rem; color:#475569; line-height:1.5; margin-bottom:0.75rem;">
+                  Klik tombol <strong>"Buat Pesanan &amp; Bayar Sekarang"</strong> di sebelah kanan untuk memunculkan pop-up <strong>Midtrans Snap</strong> (pilih <em>GoPay/GoPay Later, QRIS, BCA VA, Mandiri VA, BNI VA, BRI VA, Permata VA, atau CIMB Niaga VA</em>).
+                </p>
+                <div style="display:flex; flex-wrap:wrap; gap:0.45rem; font-size:0.74rem; font-weight:700; color:#1e293b;">
+                  <span style="background:#fff; border:1px solid #e2e8f0; padding:0.25rem 0.65rem; border-radius:0.45rem;">🟢 GoPay / QRIS</span>
+                  <span style="background:#fff; border:1px solid #e2e8f0; padding:0.25rem 0.65rem; border-radius:0.45rem;">🏦 BCA VA</span>
+                  <span style="background:#fff; border:1px solid #e2e8f0; padding:0.25rem 0.65rem; border-radius:0.45rem;">🏦 Mandiri Bill</span>
+                  <span style="background:#fff; border:1px solid #e2e8f0; padding:0.25rem 0.65rem; border-radius:0.45rem;">🏦 BNI VA</span>
+                  <span style="background:#fff; border:1px solid #e2e8f0; padding:0.25rem 0.65rem; border-radius:0.45rem;">🏦 BRI VA</span>
+                  <span style="background:#fff; border:1px solid #e2e8f0; padding:0.25rem 0.65rem; border-radius:0.45rem;">🏦 Permata / CIMB</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ==================== SISI KANAN: KETERANGAN PRODUK & RINCIAN PEMBAYARAN ==================== -->
+          <div class="checkout-right-col">
+            <div class="checkout-card checkout-summary-sticky">
+              <div class="checkout-card-header">
+                <div class="checkout-card-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </div>
+                <div>
+                  <h2 class="checkout-card-title">Keterangan Produk &amp; Rincian</h2>
+                  <p class="checkout-card-subtitle">Detail komoditas mangga beserta rincian lengkap pembayaran Anda.</p>
+                </div>
+              </div>
+
+              <!-- Daftar Produk yang Dipesan -->
+              <div class="checkout-product-list" id="checkoutProductList"></div>
+
+              <!-- Keterangan & Spesifikasi Produk -->
+              <div class="checkout-prod-spec-box" id="checkoutProductSpecs"></div>
+
+              <!-- Rincian Pembayaran -->
+              <div class="checkout-cost-rows">
+                <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--gray-700); margin-bottom:0.15rem;">
+                  Rincian Pembayaran
+                </div>
+                <div class="checkout-cost-row">
+                  <span>Subtotal untuk Produk <small id="summaryWeightLabel" style="color:var(--gray-400);">(1 Item • 10 Kg)</small></span>
+                  <span id="summarySubtotalProd" style="font-weight:700;">Rp 320.000</span>
+                </div>
+                <div class="checkout-cost-row">
+                  <span>Subtotal Pengiriman (<span id="summaryExpName">UGM Cold-Chain</span>)</span>
+                  <span id="summaryShippingVal" style="font-weight:700;">Rp 35.000</span>
+                </div>
+                <div class="checkout-cost-row">
+                  <span>Biaya Layanan &amp; Proteksi QC</span>
+                  <span id="summaryServiceVal">Rp 5.000</span>
+                </div>
+                <div class="checkout-cost-row">
+                  <span>Biaya Layanan Dropshipper</span>
+                  <span id="summaryDropshipVal" style="color:var(--green-700); font-weight:600;">Rp 0 (Gratis)</span>
+                </div>
+                <div class="checkout-cost-row discount">
+                  <span>Potongan Harga Grosir (&ge; 5 Peti)</span>
+                  <span id="summaryDiscountVal">Rp 0</span>
+                </div>
+                <div class="checkout-cost-row total">
+                  <span>Total Pembayaran</span>
+                  <span id="summaryGrandTotal">Rp 360.000</span>
+                </div>
+              </div>
+
+              <!-- Submit Transaction Button -->
+              <button type="submit" class="btn btn-primary btn-block" style="height:3.1rem; font-size:0.95rem; font-weight:700; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                Buat Pesanan &amp; Bayar Sekarang
+              </button>
+
+              <p style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:0.85rem;">
+                🔒 Transaksi dilindungi Garansi Mutu 100% PT UGM Gajah Madu.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </form>
+
+    </div>
+  </section>
+
+  <!-- ========== POP-UP MODAL 1: PILIH EKSPEDISI LENGKAP ========== -->
+  <div class="picker-modal-backdrop" id="expeditionPickerModal" role="dialog" aria-modal="true" aria-labelledby="expModalTitle">
+    <div class="picker-modal-card">
+      <div class="picker-modal-header">
+        <div class="picker-modal-title" id="expModalTitle">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><rect width="16" height="13" x="1" y="6" rx="2"/><polygon points="17 8 20 8 23 11 23 16 17 16 17 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Pilih Opsi Pengiriman / Ekspedisi</span>
+        </div>
+        <button type="button" class="picker-modal-close" id="closeExpeditionModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="picker-modal-body">
+        <p style="font-size:0.825rem; color:var(--text-muted); margin-bottom:1rem;">
+          Pilih armada ekspedisi pengiriman yang tersedia. Tarif dihitung otomatis berdasarkan total berat pesanan Anda:
+        </p>
+        <div class="option-cards-list" id="modalExpeditionFullList"></div>
+      </div>
+      <div class="picker-modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelExpeditionModalBtn">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="applyExpeditionModalBtn">Konfirmasi Ekspedisi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== POP-UP MODAL 2: PILIH METODE PEMBAYARAN LENGKAP ========== -->
+  <div class="picker-modal-backdrop" id="paymentPickerModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="picker-modal-card">
+      <div class="picker-modal-header">
+        <div class="picker-modal-title" id="payModalTitle">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          <span>Pilih Metode Pembayaran</span>
+        </div>
+        <button type="button" class="picker-modal-close" id="closePaymentModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="picker-modal-body">
+        <p style="font-size:0.825rem; color:var(--text-muted); margin-bottom:1rem;">
+          Pilih metode pembayaran resmi PT UGM Gajah Madu Indonesia:
+        </p>
+        <div class="option-cards-list" id="modalPaymentFullList"></div>
+      </div>
+      <div class="picker-modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelPaymentModalBtn">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="applyPaymentModalBtn">Konfirmasi Pembayaran</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL INVOICE SUKSES TRANSAKSI ========== -->
+  <div class="trx-modal-backdrop" id="trxSuccessModal">
+    <div class="trx-modal-card">
+      <div id="trxModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ========== LEMBAR CETAK INVOICE KHUSUS PRINTER (A4 / NOTA BERSIH) ========== -->
+  <div class="invoice-print-sheet" id="invoicePrintSheet" aria-hidden="true"></div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none; padding:1.5rem 0;">
+        <p>Copyright &copy; 2026 PT UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="Mid-client-NY2RLrLxdJekhmUk"></script>
+  <script src="js/ecommerce.js"></script>
+  <script src="js/main.js"></script>
+  <script src="../js/wa-cs.js"></script>
+</body>
+</html>

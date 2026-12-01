@@ -1,0 +1,258 @@
+/* ========================================================
+   Hero Section - Tentang Kami (Editorial / Profile Layout)
+   Distinct layout tailored specifically for Company Profile
+   ======================================================== */
+
+.hero-about {
+  background: linear-gradient(180deg, #ffffff 0%, var(--gray-50) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 4.5rem 0 5.5rem;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Subtle background accent glow */
+.hero-about::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  right: -50px;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.hero-about-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 3.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 1024px) {
+  .hero-about-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 4rem;
+  }
+}
+
+/* --- Left Column: Story & Narrative --- */
+.hero-about-content {
+  text-align: left;
+}
+
+.hero-about-title {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+  letter-spacing: -0.025em;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .hero-about-title {
+    font-size: 3.25rem;
+  }
+}
+
+.hero-about-desc {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  max-width: 38rem;
+  margin-bottom: 2rem;
+}
+
+/* Key Metrics Row */
+.hero-about-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-number {
+  font-size: 1.625rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.metric-label {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+/* Action buttons */
+.hero-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+/* --- Right Column: Perspective Dual-Card Showcase --- */
+.hero-about-visual {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+}
+
+@media (min-width: 640px) {
+  .hero-about-visual {
+    min-height: 440px;
+  }
+}
+
+/* Angled open-book / perspective card structure matching the mockup */
+.showcase-cards {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 380px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.showcase-card {
+  position: absolute;
+  width: 250px;
+  height: 310px;
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.16);
+  border: 4px solid var(--white);
+  background-color: var(--white);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.showcase-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Left angled card */
+.card-left {
+  left: 20px;
+  transform: perspective(800px) rotateY(12deg) rotateZ(-3deg) scale(0.96);
+  z-index: 2;
+}
+
+.card-left:hover {
+  transform: perspective(800px) rotateY(6deg) rotateZ(-1deg) scale(1);
+  z-index: 5;
+}
+
+/* Right angled card */
+.card-right {
+  right: 20px;
+  transform: perspective(800px) rotateY(-12deg) rotateZ(3deg) scale(0.96);
+  z-index: 3;
+}
+
+.card-right:hover {
+  transform: perspective(800px) rotateY(-6deg) rotateZ(1deg) scale(1);
+  z-index: 5;
+}
+
+/* Overlaid Trust Badge */
+.showcase-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-xl);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.showcase-badge-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--green-100);
+  color: var(--green-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.showcase-badge-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.showcase-badge-sub {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+/* Decorative backdrop element */
+.showcase-backdrop {
+  position: absolute;
+  width: 320px;
+  height: 260px;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.12), rgba(202, 138, 4, 0.08));
+  border-radius: 2rem;
+  transform: rotate(-4deg);
+  z-index: 1;
+}
+
+@media (max-width: 639px) {
+  .hero-about {
+    padding: 3rem 0 3.5rem;
+  }
+  .hero-about-title {
+    font-size: 2.25rem;
+  }
+  .hero-about-metrics {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .showcase-cards {
+    height: 320px;
+  }
+  .showcase-card {
+    width: 190px;
+    height: 250px;
+  }
+  .card-left {
+    left: 10px;
+  }
+  .card-right {
+    right: 10px;
+  }
+}

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard User / Pelanggan (CRUD) — UGM Gajah Madu</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/user.css" />
+  <link rel="stylesheet" href="../halaman-utama/css/soft-dashboard.css" />
+  <link rel="stylesheet" href="../halaman-utama/css/wa-cs.css" />
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- ========== SIDEBAR USER ========== -->
+    <aside class="admin-sidebar" id="userSidebar">
+      <div class="sidebar-brand">
+        <a href="../halaman-utama/beranda/index.html" class="sidebar-logo">
+          <img src="../halaman-utama/gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" class="sidebar-logo-img" style="height:50px;width:auto;object-fit:contain;flex-shrink:0;" />
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup Menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-auto-status">
+        <span class="pulse-dot"></span>
+        <div class="auto-status-info">
+          <span class="auto-status-title">Member Pelanggan Aktif</span>
+          <span class="auto-status-desc" id="sidebarUserName">Budi Santoso</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item-btn active" data-view="all">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  Dashboard
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="nav-group-label">Menu Pelanggan</p>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item-btn" data-view="pesanan">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  Pesanan
+                </span>
+                <span class="nav-count count-green" id="navCountOrders">0</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="invoice">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                  Transaksi &amp; Invoice
+                </span>
+                <span class="nav-count" id="navCountInvoices">0</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="lacak">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                  Perjalanan Paket
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="alamat">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Alamat
+                </span>
+                <span class="nav-count" id="navCountAddress">0</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-view="profil">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Profil
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="nav-group-label">Pintasan</p>
+          <ul class="nav-list">
+            <li>
+              <a href="../halaman-utama/katalog/index.html" class="nav-item-btn">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                  Katalog
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="resetUserDemoBtn" style="display:none;"></button>
+        <a href="../halaman-utama/auth/login.html" class="btn-sidebar-logout" onclick="localStorage.removeItem('ugm_logged_user');localStorage.removeItem('ugm_logged_profile');">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          LOGOUT
+        </a>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka Menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <div class="soft-breadcrumb">Pages / <span id="softBreadcrumbCurrent">Dashboard</span></div>
+            <h1 id="topbarViewTitle">Dashboard</h1>
+            <p class="topbar-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <input type="text" id="globalSearchInput" />
+          </div>
+          <button type="button" id="openNewUserOrderBtn" style="display:none;"></button>
+          <span class="soft-role-pill">USER</span>
+          <a href="../halaman-utama/auth/login.html" class="soft-top-link" onclick="localStorage.removeItem('ugm_logged_user');localStorage.removeItem('ugm_logged_profile');">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            Logout
+          </a>
+          <a href="/be-php/user/index.php" class="soft-top-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4"/></svg>
+            Settings
+          </a>
+          <div class="admin-profile-pill">
+            <span id="topUserName">Budi Santoso</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+
+        <!-- Enterprise Overview Banner User (Hanya di Ringkasan Akun) -->
+        <section class="automation-banner overview-only">
+          <div class="automation-banner-left">
+            <div class="automation-icon-box">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+            </div>
+            <div>
+              <h2 class="automation-banner-title">
+                Layanan Pemesanan Langsung Kebun Binaan UGM
+                <span class="live-pill">Garansi Mutu Grade A</span>
+              </h2>
+              <p class="automation-banner-desc">
+                Pesan peti mangga segar standar ritel modern, atur jadwal pengantaran ke lokasi Anda, dan kelola daftar alamat pengiriman dengan mudah.
+              </p>
+            </div>
+          </div>
+          <div class="automation-banner-actions">
+            <button class="btn btn-banner-white btn-sm" onclick="document.getElementById('openNewUserOrderBtn').click()">
+              + Buat Pesanan Baru
+            </button>
+            <button class="btn btn-banner-glass btn-sm" onclick="document.getElementById('openAddAddressBtn').click()">
+              + Tambah Alamat
+            </button>
+          </div>
+        </section>
+
+        <!-- KPI Summary Cards (4 Kolom - Hanya di Ringkasan Akun) -->
+        <section class="kpi-grid overview-only" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Pesanan Saya</span>
+              <div class="kpi-icon green">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiUserTotalOrders">0 Pesanan</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up" id="kpiUserTotalCrates">0 Peti</span>
+              <span class="kpi-sub">Total volume dibeli</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Belanja Mangga</span>
+              <div class="kpi-icon blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiUserTotalSpent">Rp 0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up">Garansi Grade A</span>
+              <span class="kpi-sub">Harga langsung kebun</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Alamat Pengiriman</span>
+              <div class="kpi-icon purple">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiUserAddresses">0 Lokasi</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up">Siap Antar</span>
+              <span class="kpi-sub">Armada berpendingin</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Poin Loyalitas Pelanggan</span>
+              <div class="kpi-icon yellow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiUserPoints">1.450 Poin</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend up">Member Gold</span>
+              <span class="kpi-sub">Gratis ongkir > 5 peti</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== CRUD 1: PESANAN MANGGA USER ========== -->
+        <section class="panel-card view-section" data-section="pesanan">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+                CRUD Daftar Pesanan Mangga Saya
+              </h3>
+              <p class="panel-subtitle">Buat pesanan baru (Create), pantau status (Read), ubah jumlah peti/alamat (Update), atau batalkan pesanan (Delete)</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary btn-xs" id="btnCreateOrderTable">
+                + Buat Pesanan Baru
+              </button>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="filter-pills" id="orderStatusFilter">
+              <button class="filter-pill active" data-ostatus="all">Semua Pesanan</button>
+              <button class="filter-pill" data-ostatus="Diproses">Diproses Gudang</button>
+              <button class="filter-pill" data-ostatus="Dikirim">Dalam Pengiriman</button>
+              <button class="filter-pill" data-ostatus="Selesai">Selesai Diterima</button>
+            </div>
+            <input type="text" class="table-search-input" id="orderSearchInput" placeholder="Cari No. Invoice atau varietas..." />
+          </div>
+
+          <div class="panel-body no-padding">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>No. Invoice</th>
+                    <th>Varietas Mangga</th>
+                    <th>Jumlah Peti &amp; Berat</th>
+                    <th>Alamat Tujuan &amp; Pembayaran</th>
+                    <th>Total Bayar</th>
+                    <th>Status</th>
+                    <th>Aksi CRUD &amp; Lacak</th>
+                  </tr>
+                </thead>
+                <tbody id="userOrdersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== FITUR BARU 1: RIWAYAT TRANSAKSI & INVOICE PEMBELIAN USER ========== -->
+        <section class="panel-card view-section" data-section="invoice">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                Riwayat Transaksi &amp; Invoice Pembelian Saya
+              </h3>
+              <p class="panel-subtitle">Lihat dan cetak dokumen Invoice resmi, struk pembayaran, serta pantau status pengiriman online setiap transaksi Anda.</p>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-primary btn-xs" id="btnRefreshUserInvoices">↻ Muat Ulang Riwayat</button>
+            </div>
+          </div>
+
+          <div class="panel-body no-padding">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>No. Invoice &amp; Waktu</th>
+                    <th>Produk &amp; Volume</th>
+                    <th>Metode Pembayaran</th>
+                    <th>Ekspedisi &amp; No. Resi</th>
+                    <th>Total Tagihan</th>
+                    <th>Status Bayar</th>
+                    <th>Aksi Invoice &amp; Paket</th>
+                  </tr>
+                </thead>
+                <tbody id="userInvoiceHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== FITUR BARU 2: HALAMAN PERJALANAN PAKET (LACAK PENGIRIMAN ONLINE) ========== -->
+        <section class="panel-card view-section" data-section="lacak">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                Perjalanan Paket &amp; Lacak Pengiriman Online (Biteship Cold-Chain)
+              </h3>
+              <p class="panel-subtitle">Pantau posisi paket mangga segar Anda secara real-time dari gudang sortir dingin UGM hingga kurir tiba di alamat tujuan.</p>
+            </div>
+            <div class="panel-actions" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+              <select id="userTrackOrderSelect" class="form-control" style="min-width:240px;height:36px;padding:0 10px;font-size:0.82rem;"></select>
+            </div>
+          </div>
+
+          <div class="panel-body" id="userPackageJourneyContainer"></div>
+        </section>
+
+        <!-- ========== CRUD 2: BUKU ALAMAT PENGIRIMAN USER ========== -->
+        <section class="panel-card view-section" data-section="alamat">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                CRUD Buku Alamat Pengiriman
+              </h3>
+              <p class="panel-subtitle">Kelola daftar lokasi tujuan pengiriman peti mangga Anda (Rumah, Toko Buah, Restoran/Kafe)</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-soft-green btn-xs" id="openAddAddressBtn">
+                + Tambah Alamat Baru
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-body no-padding">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Label Lokasi</th>
+                    <th>Nama Penerima &amp; Kontak</th>
+                    <th>Alamat Lengkap &amp; Kota</th>
+                    <th>Prioritas</th>
+                    <th>Aksi CRUD</th>
+                  </tr>
+                </thead>
+                <tbody id="userAddressTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== CRUD 3: PROFIL AKUN PELANGGAN ========== -->
+        <section class="panel-card view-section" data-section="profil">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Pengaturan Profil Pelanggan
+              </h3>
+              <p class="panel-subtitle">Perbarui informasi identitas dan kontak WhatsApp penerima notifikasi pengiriman</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form id="userProfileForm" style="display:flex;flex-direction:column;gap:1rem;max-width:720px;">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="uProfName">Nama Lengkap Pelanggan</label>
+                  <input type="text" id="uProfName" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="uProfEmail">Alamat Email</label>
+                  <input type="email" id="uProfEmail" class="form-control" required />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="uProfPhone">Nomor WhatsApp Aktif</label>
+                  <input type="text" id="uProfPhone" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="uProfCity">Kota Domisili</label>
+                  <input type="text" id="uProfCity" class="form-control" required />
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary btn-md">Simpan Profil Pelanggan</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== MODAL CREATE / UPDATE PESANAN USER ========== -->
+  <div class="modal-backdrop" id="userOrderModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="userOrderModalTitle">Pesan Mangga Segar Baru</h3>
+        <button class="modal-close" id="closeUserOrderModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="userOrderForm">
+        <input type="hidden" id="uOrderIdInput" />
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="uOrderVariety">Pilih Varietas Mangga Katalog</label>
+            <select id="uOrderVariety" class="form-control" required>
+              <option value="Mangga Gedong Gincu Super Grade A" data-price="320000">Mangga Gedong Gincu Super Grade A — Rp 320.000 / peti</option>
+              <option value="Mangga Harum Manis Probolinggo Super" data-price="275000">Mangga Harum Manis Probolinggo Super — Rp 275.000 / peti</option>
+              <option value="Mangga Manalagi Situbondo Grade AA" data-price="240000">Mangga Manalagi Situbondo Grade AA — Rp 240.000 / peti</option>
+              <option value="Mangga Cengkir Indramayu Pilihan" data-price="210000">Mangga Cengkir Indramayu Pilihan — Rp 210.000 / peti</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="uOrderCrates">Jumlah Peti (10 Kg / Peti)</label>
+              <input type="number" id="uOrderCrates" class="form-control" min="1" max="500" value="5" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="uOrderPayment">Metode Pembayaran</label>
+              <select id="uOrderPayment" class="form-control">
+                <option value="Transfer Bank (VA BCA/Mandiri)">Transfer Bank (VA BCA/Mandiri)</option>
+                <option value="QRIS Bisnis Instan">QRIS Bisnis Instan</option>
+                <option value="COD Gudang / Kurir">COD Saat Barang Tiba</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="uOrderAddress">Alamat Tujuan Pengiriman</label>
+              <input type="text" id="uOrderAddress" class="form-control" placeholder="Contoh: Jl. Kaliurang Km 7, Sleman, DIY" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="uOrderStatus">Status Pesanan</label>
+              <select id="uOrderStatus" class="form-control">
+                <option value="Diproses">Diproses Gudang</option>
+                <option value="Dikirim">Dalam Pengiriman</option>
+                <option value="Selesai">Selesai Diterima</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="auto-calc-preview">
+            <div class="auto-calc-row">
+              <span>Total Berat Pesanan:</span>
+              <strong id="uOrderWeightPreview">5 Peti (50 Kg)</strong>
+            </div>
+            <div class="auto-calc-total">
+              <span>Total Tagihan Pesanan:</span>
+              <span id="uOrderTotalPreview">Rp 1.600.000</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelUserOrderModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Pesanan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL CREATE / UPDATE ALAMAT USER ========== -->
+  <div class="modal-backdrop" id="userAddressModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="userAddressModalTitle">Tambah Alamat Pengiriman Baru</h3>
+        <button class="modal-close" id="closeAddressModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="userAddressForm">
+        <input type="hidden" id="uAddrIdInput" />
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="uAddrLabel">Label Lokasi</label>
+              <input type="text" id="uAddrLabel" class="form-control" placeholder="Contoh: Toko Buah / Rumah Utama" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="uAddrReceiver">Nama Penerima</label>
+              <input type="text" id="uAddrReceiver" class="form-control" placeholder="Contoh: Budi Santoso" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="uAddrPhone">Nomor Telepon / WA Penerima</label>
+              <input type="text" id="uAddrPhone" class="form-control" placeholder="Contoh: 0812-3456-7890" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="uAddrPrimary">Jadikan Alamat Utama?</label>
+              <select id="uAddrPrimary" class="form-control">
+                <option value="true">Ya, Alamat Utama</option>
+                <option value="false">Alamat Cadangan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="uAddrFull">Alamat Lengkap &amp; Patokan Lokasi</label>
+            <input type="text" id="uAddrFull" class="form-control" placeholder="Contoh: Jl. Kaliurang Km 7.5 No. 42, Sleman, Yogyakarta" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelAddressModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Alamat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/user.js"></script>
+  <script src="../halaman-utama/js/wa-cs.js"></script>
+</body>
+</html>

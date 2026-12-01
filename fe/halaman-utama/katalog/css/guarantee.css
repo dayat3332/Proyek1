@@ -1,0 +1,156 @@
+/* ========================================================
+   Section: Standar Keamanan Transaksi & Mutu Komoditas
+   (Matching media_1792419219792.png)
+   ======================================================== */
+
+.guarantee-section {
+  padding: 4.5rem 0 5rem;
+  background-color: var(--bg-alt);
+  border-top: 1px solid var(--border);
+}
+
+/* 3 Guarantee Cards */
+.guarantee-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+  .guarantee-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.guarantee-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+}
+
+.guarantee-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--green-300);
+}
+
+.guarantee-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.icon-green {
+  background-color: var(--green-100);
+  color: var(--green-800);
+}
+
+.icon-amber {
+  background-color: var(--yellow-100);
+  color: var(--yellow-700);
+}
+
+.icon-blue {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.guarantee-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+}
+
+.guarantee-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.guarantee-badge {
+  margin-top: auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--green-700);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+/* --- Horizontal Cold-Chain Highlight Banner --- */
+.coldchain-banner {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s ease;
+}
+
+@media (min-width: 900px) {
+  .coldchain-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.coldchain-banner:hover {
+  border-color: var(--green-300);
+  box-shadow: var(--shadow-md);
+}
+
+.coldchain-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.coldchain-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: var(--green-100);
+  color: var(--green-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.coldchain-text {
+  font-size: 0.875rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.coldchain-text strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.coldchain-action {
+  flex-shrink: 0;
+}
+
+.coldchain-action .btn {
+  font-size: 0.8125rem;
+  padding: 0 1.25rem;
+}

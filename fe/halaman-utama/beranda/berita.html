@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berita &amp; Insight Industri Mangga — UGM Gajah Madu</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/news.css" />
+  <link rel="stylesheet" href="css/cta.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="../css/wa-cs.css" />
+
+  <style>
+    .news-detail-hero {
+      padding: 6.5rem 0 2.25rem;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .news-breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .news-breadcrumb a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .news-breadcrumb a:hover {
+      text-decoration: underline;
+    }
+    .news-detail-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+      padding: 2.5rem 0 4rem;
+    }
+    @media (min-width: 960px) {
+      .news-detail-layout {
+        grid-template-columns: 2.15fr 1fr;
+        align-items: start;
+      }
+    }
+    .article-main-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+    .article-cover {
+      width: 100%;
+      height: 360px;
+      overflow: hidden;
+      background: #f1f5f9;
+    }
+    .article-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .article-content-wrap {
+      padding: 2rem;
+    }
+    .article-meta-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .article-headline {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+    .article-body {
+      font-size: 0.96rem;
+      color: #334155;
+      line-height: 1.8;
+    }
+    .article-body p {
+      margin-bottom: 1.15rem;
+    }
+    .article-body h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 1.6rem 0 0.65rem;
+    }
+    .article-highlight-box {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 1.1rem 1.25rem;
+      border-radius: 0 12px 12px 0;
+      margin: 1.35rem 0;
+      color: #14532d;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .sidebar-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .sidebar-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .related-item {
+      display: flex;
+      gap: 0.85rem;
+      padding: 0.75rem;
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.2s;
+      margin-bottom: 0.5rem;
+      border: 1px solid transparent;
+    }
+    .related-item:hover,
+    .related-item.is-active {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .related-thumb {
+      width: 72px;
+      height: 58px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .related-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .related-info h4 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+      margin: 0 0 0.25rem;
+    }
+    .related-info span {
+      font-size: 0.73rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:46px;width:auto;object-fit:contain;flex-shrink:0;" />
+      </a>
+
+      <div class="navbar-search">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Cari mangga, pasokan, mitra grosir..." />
+      </div>
+
+      <ul class="navbar-links">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="../katalog/index.html">Katalog Mangga</a></li>
+        <li><a href="../hubungi-kami/index.html">Kontak Kami</a></li>
+      </ul>
+
+      <div class="navbar-actions">
+        <a href="../auth/register.html" class="btn btn-outline btn-sm navbar-cta-daftar">Daftar</a>
+        <a href="../auth/login.html" class="btn btn-primary btn-sm navbar-cta">Masuk</a>
+      </div>
+
+      <button class="navbar-toggle" id="navbarToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="navbar-mobile" id="navbarMobile">
+      <ul>
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="../katalog/index.html">Katalog Mangga</a></li>
+        <li><a href="../hubungi-kami/index.html">Kontak Kami</a></li>
+      </ul>
+      <div class="navbar-mobile-actions">
+        <a href="../auth/register.html" class="btn btn-outline navbar-cta-daftar">Daftar</a>
+        <a href="../auth/login.html" class="btn btn-primary navbar-cta">Masuk</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HEADER BREADCRUMB ========== -->
+  <header class="news-detail-hero">
+    <div class="container">
+      <div class="news-breadcrumb">
+        <a href="index.html">Beranda</a>
+        <span>/</span>
+        <a href="index.html#berita">Berita &amp; Insight</a>
+        <span>/</span>
+        <span id="bcNewsTitle">Detail Berita</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h1 style="font-size:1.5rem;font-weight:800;color:#0f172a;margin:0;">Pusat Berita &amp; Insight Agri-Food UGM</h1>
+          <p style="font-size:0.88rem;color:#64748b;margin:4px 0 0;">Informasi terkini seputar rantai pasok mangga grosir, pasar ekspor, dan tips kemitraan B2B.</p>
+        </div>
+        <a href="index.html#berita" class="btn btn-outline btn-sm">← Kembali ke Beranda</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="container">
+    <div class="news-detail-layout">
+      <!-- Left: Full Article -->
+      <article class="article-main-card">
+        <div class="article-cover">
+          <img id="newsCoverImg" src="../gallery/54591518-3ed9-41a6-9c0e-b2daa8a0015e.jpeg" alt="Berita UGM Gajah Madu" />
+        </div>
+        <div class="article-content-wrap">
+          <div class="article-meta-bar">
+            <span class="news-tag" id="newsCategoryTag">Pertanian</span>
+            <span id="newsPublishDate">10 Oktober 2026</span>
+            <span>•</span>
+            <span id="newsAuthor">Tim Riset &amp; Agronomi PT UGM Gajah Madu Indonesia</span>
+          </div>
+          <h2 class="article-headline" id="newsTitle">5 Alasan Mengapa Mitra Grosir Kini Beralih Menggunakan Platform UGM ini...</h2>
+          <div class="article-body" id="newsBodyContent"></div>
+
+          <div style="margin-top:2rem;padding-top:1.25rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <a href="index.html#berita" class="btn btn-outline btn-sm">← Lihat Berita Lainnya di Beranda</a>
+            <a href="../katalog/index.html" class="btn btn-primary btn-sm">Lihat Katalog &amp; Harga Mangga →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Right: Sidebar Daftar Berita & CTA -->
+      <aside>
+        <div class="sidebar-card">
+          <h3 class="sidebar-title">Daftar Berita Terpopuler</h3>
+          <div id="sidebarNewsList"></div>
+        </div>
+
+        <div class="sidebar-card" style="background:linear-gradient(135deg,#14532d 0%,#16a34a 100%);color:#ffffff;border:none;">
+          <span style="display:inline-block;font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.18);margin-bottom:0.75rem;">KEMITRAAN GROSIR B2B</span>
+          <h3 style="font-size:1.1rem;font-weight:800;margin:0 0 0.5rem;color:#ffffff;">Dapatkan Harga Khusus Reseller &amp; Mitra</h3>
+          <p style="font-size:0.84rem;line-height:1.6;color:rgba(255,255,255,0.9);margin:0 0 1.15rem;">
+            Akses pasokan mangga Grade A standar GAP-SNI dengan selisih harga grosir hingga Rp 70.000/peti dan pengiriman terintegrasi.
+          </p>
+          <a href="../katalog/index.html" class="btn btn-primary btn-block" style="background:#ffffff;color:#15803d;font-weight:700;">Pesan Pasokan Sekarang</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="footer-logo">
+            <img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:48px;width:auto;object-fit:contain;flex-shrink:0;" />
+          </a>
+          <p class="footer-about">
+            Pusat perdagangan pasokan mangga terverifikasi B2B di Indonesia. Menghubungkan perkebunan binaan terpadu langsung ke pasar ritel modern dan eksportir nasional.
+          </p>
+          <span class="footer-badge">✓ Terdaftar &amp; Teruji Standar GAP-SNI</span>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Navigasi Cepat</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="../katalog/index.html">Katalog Pasokan</a></li>
+            <li><a href="../auth/register.html">Syarat Kemitraan</a></li>
+            <li><a href="index.html#faq">Bantuan &amp; FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Hubungi Kami</h4>
+          <ul class="footer-contact">
+            <li><strong>Hub Indramayu:</strong> Jl. Raya Cisantana Blok 04, Pasekan, Indramayu, Jawa Barat.</li>
+            <li><strong>Email:</strong> <a href="mailto:info@ugmgajahmadu.co.id">info@ugmgajahmadu.co.id</a></li>
+            <li><strong>No. Telepon:</strong> <a href="tel:+6281234567890">+62 812-3456-7890</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>Copyright &copy; 2026 PT UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="js/main.js"></script>
+  <script src="../js/wa-cs.js"></script>
+  <script>
+    (function () {
+      var NEWS_DB = {
+        '1': {
+          id: '1',
+          title: '5 Alasan Mengapa Mitra Grosir Kini Beralih Menggunakan Platform UGM Gajah Madu',
+          date: '10 Oktober 2026',
+          tag: 'Pertanian',
+          author: 'Tim Riset & Agronomi PT UGM Gajah Madu Indonesia',
+          image: '../gallery/54591518-3ed9-41a6-9c0e-b2daa8a0015e.jpeg',
+          body:
+            '<p>Transformasi digital di sektor agribisnis buah segar kini semakin nyata. Ratusan distributor buah, supermarket modern, hingga jaringan Horeca di Jabodetabek, Bandung, dan Surabaya kini beralih memesan pasokan mangga secara langsung melalui platform B2B <strong>UGM Gajah Madu</strong>.</p>' +
+            '<div class="article-highlight-box">Melalui sistem pemesanan digital terintegrasi, mitra grosir mampu memangkas rantai distribusi hingga 30% dan memperoleh kepastian kualitas buah dengan standar kemanisan Brix terukur.</div>' +
+            '<h3>1. Standarisasi Sortasi Grade A &amp; Uji Kemanisan Brix</h3>' +
+            '<p>Setiap peti mangga Gedong Gincu, Harum Manis, Manalagi, dan Indramayu yang keluar dari Hub Packing House UGM telah melewati sortasi optik dan pengujian tingkat kemanisan minimal 14–16° Brix.</p>' +
+            '<h3>2. Sistem Rotasi Panen FIFO (First-In First-Out)</h3>' +
+            '<p>Platform UGM mencatat kode batch panen harian secara otomatis. Mitra grosir selalu mendapatkan buah dari kloter panen paling segar dengan umur simpan optimal hingga sampai di tangan konsumen akhir.</p>' +
+            '<h3>3. Transparansi Harga Khusus Mitra vs Pembeli Eceran</h3>' +
+            '<p>Mitra bisnis yang telah terverifikasi (melalui unggah KTP/NIB) secara otomatis mendapatkan skema harga khusus Reseller/Grosir di katalog tanpa perlu negosiasi manual berulang kali.</p>' +
+            '<h3>4. Pengiriman Real-Time &amp; Notifikasi Resi Otomatis via WhatsApp AI</h3>' +
+            '<p>Begitu pembayaran terkonfirmasi, sistem otomatis menerbitkan nota digital dan nomor resi pengiriman ekspedisi langsung ke WhatsApp pelanggan maupun dashboard mitra.</p>' +
+            '<h3>5. Kemasan Peti Kayu &amp; Karton Ekspor Anti-Memar</h3>' +
+            '<p>Seluruh pengiriman menggunakan peti kayu berventilasi dan foam net pelindung individu sehingga tingkat kerusakan buah (waste) di perjalanan ditekan di bawah 1,5%.</p>'
+        },
+        '2': {
+          id: '2',
+          title: 'Data Terkini Ekspor Mangga dari Indonesia: Target Baru Negara Asia Tenggara & Timur Tengah',
+          date: '5 Oktober 2026',
+          tag: 'Pasar Ekspor',
+          author: 'Divisi Ekspor & Kemitraan Global UGM Gajah Madu',
+          image: '../gallery/c7f7e269-877e-4410-8eae-02e731899d81.jpeg',
+          body:
+            '<p>Permintaan pasar internasional terhadap komoditas mangga tropis asal Jawa Barat dan Jawa Timur mencatat pertumbuhan signifikan sepanjang kuartal III tahun 2026. Varietas unggulan seperti <strong>Gedong Gincu Indramayu</strong> dan <strong>Harum Manis Super</strong> menjadi primadona baru di pasar Singapura, Malaysia, hingga Uni Emirat Arab.</p>' +
+            '<div class="article-highlight-box">Volume penyerapan mangga Grade A standar GAP-SNI meningkat 38% dibandingkan tahun sebelumnya berkat perbaikan teknologi rantai dingin (cold-chain) sejak dari kebun.</div>' +
+            '<h3>Peluang Besar bagi Eksportir &amp; Aggregator Lokal</h3>' +
+            '<p>Negara-negara di kawasan Asia Tenggara membutuhkan pasokan mingguan yang stabil dengan ukuran kaliber buah yang seragam (250–350 gram per buah). Selama ini, kendala utama eksportir adalah kontinuitas stok saat pergantian musim panen.</p>' +
+            '<h3>Peran Sentra Kebun Binaan Terpadu</h3>' +
+            '<p>Dengan menggabungkan sentra perkebunan di Indramayu, Cirebon, Majalengka, hingga Pasuruan, UGM Gajah Madu menjaga ketersediaan stok lintas wilayah sehingga jadwal pengapalan mitra ekspor tidak pernah terputus.</p>' +
+            '<h3>Standar Dokumen Karantina &amp; Ketelusuran (Traceability)</h3>' +
+            '<p>Setiap transaksi grosir di UGM dilengkapi dengan kode batch kebun asal dan tanggal petik yang memudahkan pengurusan sertifikat fitosanitari untuk kebutuhan pengiriman lintas negara.</p>'
+        },
+        '3': {
+          id: '3',
+          title: 'Mulai Bisnis Mangga? Tips Membangun Rantai Pasok yang Efisien dan Profitable',
+          date: '28 September 2026',
+          tag: 'Tips Bisnis',
+          author: 'Tim Konsultan Rantai Pasok UGM Gajah Madu',
+          image: '../gallery/639658a9-8c35-4090-8936-ffee545fb471.jpeg',
+          body:
+            '<p>Bisnis perdagangan buah mangga memiliki potensi margin keuntungan yang sangat menarik, baik untuk skala toko buah ritel, reseller komunitas, maupun pemasok hotel dan katering. Namun, kunci utama profitabilitas terletak pada pengelolaan kesegaran buah dan efisiensi pengadaan.</p>' +
+            '<div class="article-highlight-box">Kesalahan paling umum pebisnis buah pemula adalah membeli stok tanpa memperhatikan tingkat kematangan petik (maturity index), sehingga buah terlalu cepat lembek sebelum terjual.</div>' +
+            '<h3>1. Pilih Tingkat Kematangan Sesuai Jarak Distribusi</h3>' +
+            '<p>Untuk pengiriman luar kota (estimasi 2–3 hari perjalanan), pilihlah mangga dengan tingkat kematangan petik tua 80–85%. Buah akan matang sempurna dengan aroma harum tepat saat tiba di gudang atau toko Anda.</p>' +
+            '<h3>2. Manfaatkan Harga Tiering Grosir (Minimum 20 Kg / 2 Peti)</h3>' +
+            '<p>Dengan mendaftar sebagai Mitra Grosir di UGM Gajah Madu, Anda langsung mendapatkan potongan harga per kilogram yang jauh lebih rendah dibandingkan harga eceran, sehingga margin penjualan kembali Anda meningkat signifikan.</p>' +
+            '<h3>3. Kombinasikan Varietas Cepat Laku &amp; Varietas Premium</h3>' +
+            '<p>Sediakan <strong>Mangga Harum Manis</strong> sebagai produk volume tinggi harian, dan padukan dengan <strong>Mangga Gedong Gincu Grade A</strong> yang memiliki nilai jual premium dan banyak dicari pelanggan menengah ke atas.</p>'
+        }
+      };
+
+      function renderNewsPage(activeId) {
+        var item = NEWS_DB[activeId] || NEWS_DB['1'];
+        document.title = item.title + ' — UGM Gajah Madu';
+        document.getElementById('bcNewsTitle').textContent = item.title;
+        document.getElementById('newsCoverImg').src = item.image;
+        document.getElementById('newsCoverImg').alt = item.title;
+        document.getElementById('newsCategoryTag').textContent = item.tag;
+        document.getElementById('newsPublishDate').textContent = item.date;
+        document.getElementById('newsAuthor').textContent = item.author;
+        document.getElementById('newsTitle').textContent = item.title;
+        document.getElementById('newsBodyContent').innerHTML = item.body;
+
+        var sidebar = document.getElementById('sidebarNewsList');
+        sidebar.innerHTML = Object.keys(NEWS_DB).map(function (key) {
+          var n = NEWS_DB[key];
+          var isAct = (key === item.id) ? ' is-active' : '';
+          return (
+            '<a href="berita.html?id=' + n.id + '" class="related-item' + isAct + '" data-news-id="' + n.id + '">' +
+              '<div class="related-thumb"><img src="' + n.image + '" alt="' + n.title + '" /></div>' +
+              '<div class="related-info">' +
+                '<h4>' + n.title + '</h4>' +
+                '<span>' + n.date + ' • ' + n.tag + '</span>' +
+              '</div>' +
+            '</a>'
+          );
+        }).join('');
+
+        sidebar.querySelectorAll('[data-news-id]').forEach(function (link) {
+          link.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var nextId = link.getAttribute('data-news-id');
+            if (window.history && window.history.pushState) {
+              window.history.pushState({}, '', 'berita.html?id=' + nextId);
+            }
+            renderNewsPage(nextId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var initialId = params.get('id') || '1';
+      renderNewsPage(initialId);
+    })();
+  </script>
+</body>
+</html>

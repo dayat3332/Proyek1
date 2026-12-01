@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+
+# .env protection
+.env
+.env.*
+!.env.example

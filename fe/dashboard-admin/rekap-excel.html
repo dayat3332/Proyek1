@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap-Penjualan-UGM-Gajah-Madu-2026.xlsx — Microsoft Excel Viewer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Calibri', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #f3f2f1;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Excel Top Title Bar */
+    .excel-topbar {
+      background: #107c41;
+      color: #ffffff;
+      height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .excel-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .excel-app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: rgba(255,255,255,0.14);
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+    .excel-doc-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f0fdf4;
+    }
+    .excel-saved-tag {
+      font-size: 0.75rem;
+      background: rgba(0,0,0,0.2);
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #bbf7d0;
+    }
+    .excel-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .excel-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .excel-btn-white {
+      background: #ffffff;
+      color: #107c41;
+    }
+    .excel-btn-white:hover {
+      background: #f0fdf4;
+    }
+    .excel-btn-ghost {
+      background: rgba(255,255,255,0.14);
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.28);
+    }
+    .excel-btn-ghost:hover {
+      background: rgba(255,255,255,0.24);
+    }
+
+    /* Excel Formula Bar */
+    .excel-formulabar {
+      background: #ffffff;
+      border-bottom: 1px solid #d2d0ce;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+    .cell-name-box {
+      width: 68px;
+      height: 24px;
+      border: 1px solid #c8c6c4;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #323130;
+      background: #faf9f8;
+    }
+    .fx-symbol {
+      font-style: italic;
+      font-weight: 700;
+      color: #107c41;
+      padding: 0 6px;
+      user-select: none;
+    }
+    .formula-input {
+      flex: 1;
+      height: 24px;
+      border: 1px solid #e1dfdd;
+      border-radius: 3px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+    }
+
+    /* Excel Grid Viewport */
+    .excel-viewport {
+      flex: 1;
+      overflow: auto;
+      background: #ffffff;
+    }
+    table.excel-sheet {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 980px;
+      font-size: 0.84rem;
+    }
+    table.excel-sheet th,
+    table.excel-sheet td {
+      border: 1px solid #d4d4d4;
+      padding: 6px 10px;
+      vertical-align: middle;
+    }
+    /* Column Letters Header */
+    table.excel-sheet thead th.col-letter {
+      background: #f3f2f1;
+      color: #323130;
+      font-weight: 600;
+      text-align: center;
+      font-size: 0.78rem;
+      height: 26px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      user-select: none;
+    }
+    /* Row Number Gutter */
+    table.excel-sheet td.row-num {
+      background: #f3f2f1;
+      color: #605e5c;
+      font-weight: 600;
+      text-align: center;
+      width: 42px;
+      font-size: 0.76rem;
+      user-select: none;
+    }
+    table.excel-sheet td.selected-cell {
+      outline: 2px solid #107c41;
+      outline-offset: -2px;
+      background-color: #f0fdf4 !important;
+    }
+
+    /* Cell Styles */
+    .xl-title {
+      background: #15803d;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 10px 12px !important;
+    }
+    .xl-subtitle {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .xl-section {
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .xl-th {
+      background: #f0fdf4;
+      color: #14532d;
+      font-weight: 700;
+      text-align: center;
+    }
+    .xl-total {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 700;
+    }
+    .xl-right { text-align: right; font-variant-numeric: tabular-nums; }
+    .xl-center { text-align: center; }
+
+    /* Bottom Sheet Tabs Bar */
+    .excel-bottombar {
+      background: #f3f2f1;
+      border-top: 1px solid #c8c6c4;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+    .sheet-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+    }
+    .sheet-tab {
+      height: 28px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #323130;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 4px 4px 0 0;
+    }
+    .sheet-tab:hover {
+      background: #e1dfdd;
+    }
+    .sheet-tab.active {
+      background: #ffffff;
+      color: #107c41;
+      border-color: #d2d0ce;
+      border-bottom: 2px solid #107c41;
+      font-weight: 700;
+    }
+    .excel-status-right {
+      font-size: 0.76rem;
+      color: #605e5c;
+      font-weight: 600;
+    }
+
+    @media print {
+      .excel-topbar, .excel-formulabar, .excel-bottombar { display: none !important; }
+      body, .excel-viewport { height: auto; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Excel Header Bar -->
+  <header class="excel-topbar">
+    <div class="excel-topbar-left">
+      <a href="index.html" class="excel-btn excel-btn-ghost" title="Kembali ke Dashboard Admin">
+        ← Dashboard Admin
+      </a>
+      <div class="excel-app-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
+        <span>Excel Rekap Penjualan</span>
+      </div>
+      <span class="excel-doc-title" id="excelFileNameTitle">Rekap-Penjualan-UGM-Gajah-Madu-2026.xls</span>
+      <span class="excel-saved-tag">✓ Tersinkron Otomatis</span>
+    </div>
+
+    <div class="excel-topbar-actions">
+      <button type="button" class="excel-btn excel-btn-white" id="btnDownloadXls">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        Unduh File Excel (.XLS)
+      </button>
+      <button type="button" class="excel-btn excel-btn-ghost" id="btnDownloadCsv">
+        Unduh (.CSV)
+      </button>
+      <button type="button" class="excel-btn excel-btn-ghost" onclick="window.print()">
+        Cetak / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Formula Bar -->
+  <div class="excel-formulabar">
+    <div class="cell-name-box" id="activeCellRef">A1</div>
+    <span class="fx-symbol">fx</span>
+    <input type="text" class="formula-input" id="activeCellFormula" value="REKAPITULASI PENJUALAN & PENDAPATAN — PT UGM GAJAH MADU INDONESIA" readonly />
+  </div>
+
+  <!-- Main Spreadsheet Grid -->
+  <div class="excel-viewport">
+    <table class="excel-sheet" id="excelGridTable">
+      <thead>
+        <tr>
+          <th class="col-letter" style="width:42px;">#</th>
+          <th class="col-letter">A</th>
+          <th class="col-letter">B</th>
+          <th class="col-letter">C</th>
+          <th class="col-letter">D</th>
+          <th class="col-letter">E</th>
+          <th class="col-letter">F</th>
+          <th class="col-letter">G</th>
+          <th class="col-letter">H</th>
+        </tr>
+      </thead>
+      <tbody id="excelSheetBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Bottom Sheet Switcher -->
+  <footer class="excel-bottombar">
+    <div class="sheet-tabs" id="sheetTabsBar">
+      <button type="button" class="sheet-tab active" data-sheet="all">Sheet1: Semua Rekap (Lengkap)</button>
+      <button type="button" class="sheet-tab" data-sheet="varietas">Sheet2: Penjualan per Varietas</button>
+      <button type="button" class="sheet-tab" data-sheet="bulanan">Sheet3: Tren Bulanan 2026</button>
+      <button type="button" class="sheet-tab" data-sheet="transaksi">Sheet4: Rincian Transaksi</button>
+    </div>
+    <div class="excel-status-right" id="excelStatusBarSummary">Ready • Total Pendapatan: Rp 0</div>
+  </footer>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'ugm_gajah_madu_admin_v1';
+      var currentSheet = 'all';
+
+      function getFallbackState() {
+        return {
+          varieties: [
+            { id: 'gedong', name: 'Mangga Gedong Gincu Super Grade A', pricePerCrate: 320000, cratesSold: 680, origin: 'Indramayu & Majalengka' },
+            { id: 'harum', name: 'Mangga Harum Manis Probolinggo Super', pricePerCrate: 275000, cratesSold: 540, origin: 'Probolinggo' },
+            { id: 'manalagi', name: 'Mangga Manalagi Situbondo Grade AA', pricePerCrate: 240000, cratesSold: 390, origin: 'Situbondo' },
+            { id: 'cengkir', name: 'Mangga Cengkir Indramayu Pilihan', pricePerCrate: 210000, cratesSold: 265, origin: 'Indramayu' }
+          ],
+          monthlyHistory: [
+            { label: 'Jun', revenue: 312000000, crates: 1180 },
+            { label: 'Jul', revenue: 358000000, crates: 1340 },
+            { label: 'Agu', revenue: 394500000, crates: 1490 },
+            { label: 'Sep', revenue: 428000000, crates: 1610 },
+            { label: 'Okt', revenue: 465200000, crates: 1745 },
+            { label: 'Nov', revenue: 515750000, crates: 1875 }
+          ],
+          shipments: [
+            { id: 'SJ-UGM-261108', mitra: 'PT Segar Retailindo Utama', destination: 'Gudang Distribusi Cilandak, Jakarta Selatan', varietyName: 'Mangga Gedong Gincu Super Grade A', crates: 80, fleet: 'Truk Reefer Cold-Chain (12°C)', totalValue: 25600000, status: 'transit' },
+            { id: 'SJ-UGM-261107', mitra: 'CV Buah Nusantara Jaya', destination: 'Pasar Induk Osowilangun, Surabaya', varietyName: 'Mangga Harum Manis Probolinggo Super', crates: 60, fleet: 'Wingbox Pendingin Ekspor (10°C)', totalValue: 16500000, status: 'packing' },
+            { id: 'SJ-UGM-261106', mitra: 'Superindo Fresh Buyer (Regional DIY)', destination: 'DC Sleman, Yogyakarta', varietyName: 'Mangga Manalagi Situbondo Grade AA', crates: 45, fleet: 'Truk Reefer Cold-Chain (12°C)', totalValue: 10800000, status: 'transit' },
+            { id: 'SJ-UGM-261105', mitra: 'PT Kuliner Jus Nusantara', destination: 'Kawasan Industri Cikarang, Bekasi', varietyName: 'Mangga Cengkir Indramayu Pilihan', crates: 110, fleet: 'Wingbox Pendingin Ekspor (10°C)', totalValue: 23100000, status: 'delivered' },
+            { id: 'SJ-UGM-261104', mitra: 'Lotte Grosir Pasar Rebo', destination: 'Jakarta Timur', varietyName: 'Mangga Gedong Gincu Super Grade A', crates: 50, fleet: 'Truk Reefer Cold-Chain (12°C)', totalValue: 16000000, status: 'delivered' }
+          ]
+        };
+      }
+
+      function loadAdminState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.varieties)) return parsed;
+          }
+        } catch (e) {}
+        return getFallbackState();
+      }
+
+      var state = loadAdminState();
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function rp(num) {
+        return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+      }
+
+      function num(n) {
+        return Number(n || 0).toLocaleString('id-ID');
+      }
+
+      function renderSheet() {
+        var varieties = Array.isArray(state.varieties) ? state.varieties : [];
+        var shipments = Array.isArray(state.shipments) ? state.shipments : [];
+        var monthly = Array.isArray(state.monthlyHistory) ? state.monthlyHistory : [];
+
+        var totalRevenue = 0;
+        var totalCrates = 0;
+        varieties.forEach(function (v) {
+          var price = Number(v.pricePerCrate || (v.harga_grosir ? v.harga_grosir * 10 : 280000));
+          var crates = Number(v.cratesSold || v.terjual_peti || 0);
+          totalRevenue += price * crates;
+          totalCrates += crates;
+        });
+
+        var netRevenue = Math.round(totalRevenue * 0.885);
+        var totalKg = totalCrates * 10;
+        var totalTons = (totalKg / 1000).toFixed(2).replace('.', ',');
+        var avgOrder = shipments.length > 0 ? Math.round(totalRevenue / Math.max(1, shipments.length * 4)) : 12800000;
+
+        document.getElementById('excelStatusBarSummary').textContent =
+          'Ready • Total Volume: ' + num(totalCrates) + ' Peti (' + totalTons + ' Ton) • Total Pendapatan: ' + rp(totalRevenue);
+
+        var rowCounter = 1;
+        function tr(cellsHtml) {
+          return '<tr><td class="row-num">' + (rowCounter++) + '</td>' + cellsHtml + '</tr>';
+        }
+        function emptyRow() {
+          return tr('<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>');
+        }
+
+        var html = '';
+
+        // Banner Row
+        html += tr('<td colspan="8" class="xl-title">REKAPITULASI PENJUALAN &amp; PENDAPATAN — PT UGM GAJAH MADU INDONESIA</td>');
+        html += tr('<td colspan="8" class="xl-subtitle">Laporan Otomatis Admin Control Center • Tanggal Ekspor: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) + '</td>');
+
+        if (currentSheet === 'all' || currentSheet === 'varietas') {
+          html += emptyRow();
+          html += tr('<td colspan="8" class="xl-section">1. RINGKASAN EKSEKUTIF PENJUALAN (KPI)</td>');
+          html += tr('<td colspan="3" class="xl-th">Indikator Performa</td><td colspan="2" class="xl-th">Nilai Tercatat</td><td colspan="2" class="xl-th">Keterangan</td><td class="xl-th">Status</td>');
+          html += tr('<td colspan="3"><b>Total Pendapatan Kotor (Gross Revenue)</b></td><td colspan="2" class="xl-right"><b>' + rp(totalRevenue) + '</b></td><td colspan="2">Akumulasi Penjualan Pasokan Mangga</td><td class="xl-center">Tercatat Otomatis</td>');
+          html += tr('<td colspan="3"><b>Pendapatan Bersih (Setelah Logistik)</b></td><td colspan="2" class="xl-right"><b>' + rp(netRevenue) + '</b></td><td colspan="2">Margin Bersih Rata-Rata 88,5%</td><td class="xl-center">Terverifikasi</td>');
+          html += tr('<td colspan="3"><b>Total Volume Peti &amp; Tonase Terjual</b></td><td colspan="2" class="xl-right"><b>' + num(totalCrates) + ' Peti (' + totalTons + ' Ton)</b></td><td colspan="2">Standar Kemasan 10 Kg / Peti Kayu</td><td class="xl-center">Rotasi FIFO</td>');
+          html += tr('<td colspan="3"><b>Rata-Rata Nilai Pesanan (AOV)</b></td><td colspan="2" class="xl-right"><b>' + rp(avgOrder) + '</b></td><td colspan="2">Order Grosir B2B &amp; Katalog</td><td class="xl-center">Aktif</td>');
+
+          html += emptyRow();
+          html += tr('<td colspan="8" class="xl-section">2. REKAPITULASI PENJUALAN PER VARIETAS MANGGA</td>');
+          html += tr('<td class="xl-th">No</td><td class="xl-th">Nama Varietas Mangga</td><td class="xl-th">Sentra Asal</td><td class="xl-th">Harga Grosir / Peti</td><td class="xl-th">Volume Terjual</td><td class="xl-th">Total Tonase</td><td class="xl-th">Total Pendapatan</td><td class="xl-th">Kontribusi</td>');
+
+          varieties.forEach(function (v, idx) {
+            var name = v.name || v.nama_varietas || 'Mangga Grade A';
+            var origin = v.origin || v.asal || 'Indramayu';
+            var price = Number(v.pricePerCrate || (v.harga_grosir ? v.harga_grosir * 10 : 280000));
+            var crates = Number(v.cratesSold || v.terjual_peti || 0);
+            var kg = crates * 10;
+            var omzet = price * crates;
+            var share = totalRevenue > 0 ? ((omzet / totalRevenue) * 100).toFixed(1) + '%' : '0%';
+            html += tr(
+              '<td class="xl-center">' + (idx + 1) + '</td>' +
+              '<td><b>' + esc(name) + '</b></td>' +
+              '<td>' + esc(origin) + '</td>' +
+              '<td class="xl-right">' + rp(price) + '</td>' +
+              '<td class="xl-right">' + num(crates) + ' Peti</td>' +
+              '<td class="xl-right">' + num(kg) + ' Kg</td>' +
+              '<td class="xl-right"><b>' + rp(omzet) + '</b></td>' +
+              '<td class="xl-center">' + share + '</td>'
+            );
+          });
+
+          html += tr(
+            '<td colspan="4" class="xl-total xl-right">TOTAL AKUMULASI VARIETAS</td>' +
+            '<td class="xl-total xl-right">' + num(totalCrates) + ' Peti</td>' +
+            '<td class="xl-total xl-right">' + num(totalKg) + ' Kg</td>' +
+            '<td class="xl-total xl-right">' + rp(totalRevenue) + '</td>' +
+            '<td class="xl-total xl-center">100%</td>'
+          );
+        }
+
+        if (currentSheet === 'all' || currentSheet === 'bulanan') {
+          html += emptyRow();
+          html += tr('<td colspan="8" class="xl-section">3. REKAPITULASI TREN PENJUALAN BULANAN (2026)</td>');
+          html += tr('<td class="xl-th">No</td><td colspan="2" class="xl-th">Periode Bulan</td><td colspan="2" class="xl-th">Volume Peti Terjual</td><td class="xl-th">Tonase (Kg)</td><td colspan="2" class="xl-th">Total Pendapatan Bulanan</td>');
+          monthly.forEach(function (m, idx) {
+            var rev = Number(m.revenue || 0);
+            var cr = Number(m.crates || 0);
+            html += tr(
+              '<td class="xl-center">' + (idx + 1) + '</td>' +
+              '<td colspan="2"><b>Bulan ' + esc(m.label || '-') + ' 2026</b></td>' +
+              '<td colspan="2" class="xl-right">' + num(cr) + ' Peti</td>' +
+              '<td class="xl-right">' + num(cr * 10) + ' Kg</td>' +
+              '<td colspan="2" class="xl-right"><b>' + rp(rev) + '</b></td>'
+            );
+          });
+        }
+
+        if (currentSheet === 'all' || currentSheet === 'transaksi') {
+          html += emptyRow();
+          html += tr('<td colspan="8" class="xl-section">4. DAFTAR RINCIAN TRANSAKSI PENJUALAN &amp; PENGIRIMAN PASOKAN</td>');
+          html += tr('<td class="xl-th">No. Surat Jalan</td><td class="xl-th">Mitra / Pembeli</td><td class="xl-th">Tujuan Pengiriman</td><td class="xl-th">Varietas Mangga</td><td class="xl-th">Volume Peti</td><td class="xl-th">Armada Cold-Chain</td><td class="xl-th">Status</td><td class="xl-th">Nilai Transaksi</td>');
+          shipments.forEach(function (s, idx) {
+            var sj = s.id || s.no_surat_jalan || ('SJ-UGM-' + (idx + 1));
+            var mitra = s.mitra || s.mitra_tujuan || 'Mitra Grosir UGM';
+            var dest = s.destination || s.kota_tujuan || 'Jakarta';
+            var varName = s.varietyName || s.varietas || 'Mangga Grade A';
+            var cr = Number(s.crates || s.jumlah_peti || 10);
+            var fleet = s.fleet || s.armada || 'Truk Reefer Cold-Chain (12°C)';
+            var val = Number(s.totalValue || s.nilai_barang || (cr * 280000));
+            var st = s.status || s.status_kirim || 'transit';
+            var stLabel = st === 'delivered' ? 'Tiba di Tujuan (Selesai)' : (st === 'packing' ? 'Siap Kirim / Sortir' : 'Dalam Perjalanan');
+            html += tr(
+              '<td><b>' + esc(sj) + '</b></td>' +
+              '<td>' + esc(mitra) + '</td>' +
+              '<td>' + esc(dest) + '</td>' +
+              '<td>' + esc(varName) + '</td>' +
+              '<td class="xl-right">' + num(cr) + ' Peti (' + num(cr * 10) + ' Kg)</td>' +
+              '<td>' + esc(fleet) + '</td>' +
+              '<td class="xl-center"><b>' + esc(stLabel) + '</b></td>' +
+              '<td class="xl-right"><b>' + rp(val) + '</b></td>'
+            );
+          });
+        }
+
+        document.getElementById('excelSheetBody').innerHTML = html;
+      }
+
+      // Cell selection interaction (updates formula bar)
+      document.getElementById('excelGridTable').addEventListener('click', function (ev) {
+        var td = ev.target.closest('td');
+        if (!td || td.classList.contains('row-num')) return;
+        document.querySelectorAll('.selected-cell').forEach(function (el) { el.classList.remove('selected-cell'); });
+        td.classList.add('selected-cell');
+        var trEl = td.parentElement;
+        var rowNum = trEl.querySelector('.row-num') ? trEl.querySelector('.row-num').textContent : '1';
+        var colIdx = Array.prototype.indexOf.call(trEl.children, td);
+        var colLetter = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'][Math.max(0, colIdx - 1)] || 'A';
+        document.getElementById('activeCellRef').textContent = colLetter + rowNum;
+        document.getElementById('activeCellFormula').value = (td.textContent || '').trim();
+      });
+
+      // Sheet tab switcher
+      document.querySelectorAll('#sheetTabsBar .sheet-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#sheetTabsBar .sheet-tab').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          currentSheet = btn.getAttribute('data-sheet') || 'all';
+          renderSheet();
+        });
+      });
+
+      // Download .XLS button
+      document.getElementById('btnDownloadXls').addEventListener('click', function () {
+        var tableClone = document.getElementById('excelGridTable').outerHTML;
+        var docHtml =
+          '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /></head><body>' +
+          tableClone +
+          '</body></html>';
+        var blob = new Blob([docHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        var d = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = 'Rekap-Penjualan-UGM-Gajah-Madu-' + d + '.xls';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      });
+
+      // Download .CSV button
+      document.getElementById('btnDownloadCsv').addEventListener('click', function () {
+        var rows = [];
+        document.querySelectorAll('#excelSheetBody tr').forEach(function (trEl) {
+          var cols = [];
+          trEl.querySelectorAll('td:not(.row-num)').forEach(function (td) {
+            cols.push('"' + (td.textContent || '').trim().replace(/"/g, '""') + '"');
+          });
+          if (cols.length) rows.push(cols.join(','));
+        });
+        var blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        var d = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = 'Rekap-Penjualan-UGM-Gajah-Madu-' + d + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      });
+
+      renderSheet();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+/* =========================================================
+   Soft UI Minimal Dashboard Theme (Admin, Mitra, User)
+   Tampilan bersih, minim teks, kartu ringkas bergaya Soft UI
+   ========================================================= */
+
+body {
+  background-color: #f8f9fa !important;
+  color: #344767 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+.admin-layout {
+  background-color: #f8f9fa !important;
+  min-height: 100vh;
+}
+
+/* ========== SIDEBAR SOFT UI ========== */
+.admin-sidebar {
+  background-color: #ffffff !important;
+  border-right: none !important;
+  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05) !important;
+  width: 250px !important;
+  padding: 0.5rem 0.85rem !important;
+}
+
+.sidebar-brand {
+  border-bottom: 1px solid #f1f5f9 !important;
+  padding: 1rem 0.65rem 0.9rem !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.sidebar-logo {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.6rem !important;
+  text-decoration: none !important;
+}
+
+.sidebar-logo svg {
+  display: none !important;
+}
+
+.sidebar-logo-img {
+  height: 50px !important;
+  width: auto !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+.sidebar-logo-text,
+.sidebar-brand-title,
+.sidebar-logo-title {
+  display: none !important;
+}
+
+/* Sembunyikan teks sub-brand, status bar, dan badge angka di sidebar agar tidak ramai */
+.sidebar-brand-sub,
+.sidebar-logo-sub,
+.sidebar-status-bar,
+.sidebar-auto-status,
+.nav-count {
+  display: none !important;
+}
+
+.sidebar-nav {
+  padding: 0.25rem 0.25rem !important;
+  gap: 0.9rem !important;
+}
+
+.nav-group-label {
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: #8392ab !important;
+  padding: 0.35rem 0.65rem 0.2rem !important;
+  margin: 0 !important;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem !important;
+}
+
+.nav-item-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 0.55rem 0.75rem !important;
+  border-radius: 0.65rem !important;
+  color: #67748e !important;
+  font-size: 0.85rem !important;
+  font-weight: 500 !important;
+  background: transparent !important;
+  border: none !important;
+  transition: all 0.18s ease !important;
+  text-decoration: none !important;
+}
+
+.nav-item-btn:hover {
+  background-color: #f8f9fa !important;
+  color: #344767 !important;
+}
+
+.nav-item-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+}
+
+/* Kotak ikon persegi membulat di sidebar */
+.nav-item-left svg {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 6.5px !important;
+  border-radius: 0.5rem !important;
+  background-color: #e9ecef !important;
+  color: #344767 !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+  flex-shrink: 0 !important;
+  transition: all 0.18s ease !important;
+}
+
+/* Menu aktif: kartu putih melayang + kotak ikon berwarna aksen */
+.nav-item-btn.active {
+  background-color: #ffffff !important;
+  color: #344767 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.nav-item-btn.active .nav-item-left svg {
+  background: linear-gradient(310deg, #16a34a, #22c55e) !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.35) !important;
+}
+
+/* Tombol LOGOUT besar di bawah sidebar */
+.sidebar-footer {
+  padding: 1rem 0.5rem 1.25rem !important;
+  border-top: none !important;
+  margin-top: auto !important;
+}
+
+.btn-sidebar-logout {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  width: 100% !important;
+  height: 2.65rem !important;
+  border: none !important;
+  border-radius: 0.55rem !important;
+  background: linear-gradient(310deg, #16a34a, #22c55e) !important;
+  color: #ffffff !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3) !important;
+}
+
+.btn-sidebar-logout:hover {
+  opacity: 0.94;
+}
+
+/* ========== TOPBAR MINIMALIS ========== */
+.admin-main {
+  margin-left: 250px !important;
+  background-color: #f8f9fa !important;
+}
+
+@media (max-width: 991px) {
+  .admin-main {
+    margin-left: 0 !important;
+  }
+}
+
+.admin-topbar {
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  padding: 1.35rem 2rem 0.5rem !important;
+  height: auto !important;
+}
+
+.soft-breadcrumb {
+  font-size: 0.78rem;
+  color: #8392ab;
+  margin-bottom: 0.15rem;
+}
+
+.soft-breadcrumb span {
+  color: #344767;
+  font-weight: 500;
+}
+
+.topbar-title-wrap h1 {
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: #344767 !important;
+  margin: 0 !important;
+}
+
+/* Sembunyikan subtitle panjang, search global, dan banner hijau penuh teks */
+.topbar-subtitle,
+.topbar-search,
+.admin-profile-pill,
+.automation-banner,
+.panel-subtitle {
+  display: none !important;
+}
+
+.topbar-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 1.15rem !important;
+}
+
+.soft-role-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 1.25rem;
+  border: 1.5px solid #16a34a;
+  border-radius: 0.5rem;
+  color: #16a34a;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.soft-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #67748e;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.soft-top-link:hover {
+  color: #344767;
+}
+
+/* ========== KARTU RINGKASAN DASHBOARD (MINIM TEKS: HANYA JUDUL & ANGKA) ========== */
+.admin-content {
+  padding: 1.25rem 2rem 2.5rem !important;
+  max-width: 1120px !important;
+}
+
+.kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(220px, 1fr)) !important;
+  gap: 1.35rem !important;
+  margin-bottom: 1.75rem !important;
+}
+
+@media (max-width: 860px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.kpi-card {
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 1rem !important;
+  padding: 1.35rem 1.5rem !important;
+  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05) !important;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 32px 0 rgba(0, 0, 0, 0.08) !important;
+}
+
+.kpi-top {
+  margin-bottom: 0.35rem !important;
+}
+
+.kpi-label {
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: #67748e !important;
+}
+
+.kpi-value {
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+  color: #344767 !important;
+  margin: 0 !important;
+}
+
+/* Sembunyikan ikon pojok & teks tren tambahan di dalam kartu KPI */
+.kpi-icon,
+.kpi-footer {
+  display: none !important;
+}
+
+/* ========== PANEL TABEL SAAT MENU DIKLIK ========== */
+.panel-card {
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05) !important;
+  margin-bottom: 1.5rem !important;
+}
+
+.panel-header {
+  padding: 1.15rem 1.4rem !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.panel-title {
+  font-size: 0.98rem !important;
+  font-weight: 700 !important;
+  color: #344767 !important;
+}
+
+/* ========== FOOTER MINIMALIS ========== */
+.soft-dashboard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  font-size: 0.78rem;
+  color: #67748e;
+}
+
+.soft-dashboard-footer-links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.soft-dashboard-footer-links a {
+  color: #67748e;
+  text-decoration: none;
+}
+
+.soft-dashboard-footer-links a:hover {
+  color: #344767;
+}
