@@ -76,7 +76,16 @@ foreach ($kandidat_host as $h) {
 }
 
 if (!$koneksi) {
-    die("Koneksi ke database MySQL (Docker) gagal. Pastikan container MySQL sudah menyala (Port 3306). Detail: " . mysqli_connect_error());
+    $is_api_req = (strpos($_SERVER['REQUEST_URI'] ?? '', '/api') === 0)
+        || (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'api.php');
+    $msg = "Koneksi ke database MySQL gagal. Pastikan container/service MySQL menyala dan konfigurasi .env benar. Detail: " . mysqli_connect_error();
+    if ($is_api_req) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => $msg]);
+        exit;
+    }
+    die($msg);
 }
 
 // Supaya huruf khusus (contoh: tanda derajat ° dan ★) tersimpan dengan benar
@@ -86,8 +95,8 @@ mysqli_set_charset($koneksi, "utf8mb4");
 $cek_tabel_users = @mysqli_query($koneksi, "SHOW TABLES LIKE 'users'");
 if ($cek_tabel_users && mysqli_num_rows($cek_tabel_users) === 0) {
     $kandidat_sql = [
+        dirname(__DIR__) . "/docs/database.sql",
         dirname(__DIR__) . "/database.sql",
-        "/home/diding/PROYEK-private/database.sql",
         __DIR__ . "/database.sql",
     ];
     foreach ($kandidat_sql as $sql_file) {
@@ -117,6 +126,18 @@ if ($cek_tabel_users && mysqli_num_rows($cek_tabel_users) === 0) {
     )"
 );
 
+// Pastikan kolom katalog produk tersedia jika database lama belum dimigrasi
+$cek_produk_col = @mysqli_query($koneksi, "SHOW COLUMNS FROM produk LIKE 'deskripsi'");
+if ($cek_produk_col && mysqli_num_rows($cek_produk_col) === 0) {
+    @mysqli_query($koneksi, "ALTER TABLE produk
+        ADD COLUMN grade VARCHAR(50) DEFAULT 'Grade A',
+        ADD COLUMN brix VARCHAR(50) DEFAULT '16 - 18° Brix',
+        ADD COLUMN kategori VARCHAR(50) DEFAULT 'premium',
+        ADD COLUMN deskripsi TEXT NULL,
+        ADD COLUMN gambar VARCHAR(255) NULL,
+        ADD COLUMN berat_per_peti INT NOT NULL DEFAULT 10");
+}
+
 // Pastikan kolom Biteship tersedia pada tabel alamat & pesanan jika database lama belum dimigrasi
 $cek_kp = @mysqli_query($koneksi, "SHOW COLUMNS FROM alamat LIKE 'kode_pos'");
 if ($cek_kp && mysqli_num_rows($cek_kp) === 0) {
@@ -140,6 +161,13 @@ if ($cek_cetak && mysqli_num_rows($cek_cetak) === 0) {
     @mysqli_query($koneksi, "ALTER TABLE pesanan
         ADD COLUMN status_cetak_mitra ENUM('antrean', 'tercetak') NOT NULL DEFAULT 'antrean',
         ADD COLUMN payload_struk MEDIUMTEXT NULL");
+}
+// Migrasi kolom pembayaran tunai & kembalian (COD / Ambil di Mitra)
+$cek_tunai = @mysqli_query($koneksi, "SHOW COLUMNS FROM pesanan LIKE 'uang_tunai'");
+if ($cek_tunai && mysqli_num_rows($cek_tunai) === 0) {
+    @mysqli_query($koneksi, "ALTER TABLE pesanan
+        ADD COLUMN uang_tunai BIGINT NOT NULL DEFAULT 0,
+        ADD COLUMN uang_kembalian BIGINT NOT NULL DEFAULT 0");
 }
 
 // Migrasi integrasi WA Bot (WA-AKG): status 'gagal', id pesan WA & keterangan error
@@ -191,10 +219,12 @@ if (!defined("GOOGLE_CLIENT_ID")) {
 
 // Mulai session untuk autentikasi login() & logout()
 if (session_status() === PHP_SESSION_NONE) {
+    $is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     session_set_cookie_params([
         'httponly' => true,
         'samesite' => 'Lax',
-        'secure'   => false, // ganti true kalau sudah HTTPS
+        'secure'   => $is_https,
     ]);
     session_start();
 }

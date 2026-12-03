@@ -10,83 +10,32 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'ugm_gajah_madu_user_crud_v1';
+  var API_BASE = (window.location.port === '5500')
+    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
+    : '/api';
 
   function getInitialUserState() {
     return {
       profile: {
-        name: 'Budi Santoso',
-        email: 'budi.santoso99@gmail.com',
-        phone: '0812-8877-6655',
-        city: 'Sleman, DI Yogyakarta'
+        name: '',
+        email: '',
+        phone: '',
+        city: ''
       },
-      orders: [
-        {
-          id: 'INV-USR-9012',
-          variety: 'Mangga Gedong Gincu Super Grade A',
-          crates: 8,
-          unitPrice: 320000,
-          address: 'Jl. Kaliurang Km 7.5 No. 42, Sleman, Yogyakarta',
-          payment: 'Transfer Bank (VA BCA/Mandiri)',
-          status: 'Dikirim'
-        },
-        {
-          id: 'INV-USR-9011',
-          variety: 'Mangga Harum Manis Probolinggo Super',
-          crates: 5,
-          unitPrice: 275000,
-          address: 'Kafe Tropika Segar, Jl. Gejayan No. 18, Yogyakarta',
-          payment: 'QRIS Bisnis Instan',
-          status: 'Diproses'
-        },
-        {
-          id: 'INV-USR-9008',
-          variety: 'Mangga Manalagi Situbondo Grade AA',
-          crates: 10,
-          unitPrice: 240000,
-          address: 'Jl. Kaliurang Km 7.5 No. 42, Sleman, Yogyakarta',
-          payment: 'Transfer Bank (VA BCA/Mandiri)',
-          status: 'Selesai'
-        }
-      ],
-      addresses: [
-        {
-          id: 'ADDR-01',
-          label: 'Rumah Utama',
-          receiver: 'Budi Santoso',
-          phone: '0812-8877-6655',
-          fullAddress: 'Jl. Kaliurang Km 7.5 No. 42, Condongcatur, Sleman, DIY',
-          isPrimary: true
-        },
-        {
-          id: 'ADDR-02',
-          label: 'Gerai Jus & Kafe Tropika',
-          receiver: 'Rina (Manajer Outlet)',
-          phone: '0813-9900-1122',
-          fullAddress: 'Jl. Affandi (Gejayan) No. 18, Depok, Sleman, DIY',
-          isPrimary: false
-        }
-      ]
+      orders: [],
+      addresses: []
     };
   }
 
-  var state = loadState();
+  var state = getInitialUserState();
   var currentOrderStatusFilter = 'all';
 
   function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    var initial = getInitialUserState();
-    saveState(initial);
-    return initial;
+    return state;
   }
 
-  function saveState(custom) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(custom || state));
-    } catch (e) {}
+  function saveState() {
+    // Disimpan langsung ke Database MySQL melalui REST API
   }
 
   function formatRupiah(num) {
@@ -230,12 +179,19 @@
   }
 
   function deleteUserOrder(id) {
-    var idx = state.orders.findIndex(function (o) { return o.id === id; });
-    if (idx === -1) return;
-    var removed = state.orders.splice(idx, 1)[0];
-    saveState();
-    renderAll();
-    showToast('Pesanan <strong>' + removed.id + '</strong> telah dibatalkan / dihapus.');
+    var ord = state.orders.find(function (o) { return String(o.id) === String(id); });
+    if (!ord) return;
+    if (!confirm('Batalkan / hapus pesanan ' + ord.id + ' dari database?')) return;
+    fetch(API_BASE + '/orders/' + encodeURIComponent(ord.dbId || ord.id), {
+      method: 'DELETE',
+      credentials: 'include'
+    })
+      .then(function (r) { return r.json(); })
+      .then(function () {
+        syncOrdersFromDatabase();
+        showToast('Pesanan <strong>' + ord.id + '</strong> berhasil dihapus dari database.');
+      })
+      .catch(function () { showToast('Gagal menghapus pesanan.'); });
   }
 
   // ==========================================
@@ -296,12 +252,16 @@
   }
 
   function deleteAddress(id) {
-    var idx = state.addresses.findIndex(function (a) { return a.id === id; });
-    if (idx === -1) return;
-    var removed = state.addresses.splice(idx, 1)[0];
-    saveState();
-    renderAll();
-    showToast('Alamat <strong>' + removed.label + '</strong> berhasil dihapus.');
+    var addr = state.addresses.find(function (a) { return String(a.id) === String(id); });
+    if (!addr) return;
+    if (!confirm('Hapus alamat "' + addr.label + '" dari database?')) return;
+    fetch(API_BASE + '/alamat/' + addr.dbId, { method: 'DELETE', credentials: 'include' })
+      .then(function (r) { return r.json(); })
+      .then(function () {
+        loadUserAddressesFromDatabase();
+        showToast('Alamat <strong>' + addr.label + '</strong> berhasil dihapus.');
+      })
+      .catch(function () { showToast('Gagal menghapus alamat.'); });
   }
 
   // ==========================================
@@ -414,7 +374,7 @@
             '<img src="../halaman-utama/gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:44px;width:auto;object-fit:contain;" />' +
             '<div>' +
               '<h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#0f172a;">INVOICE PEMBELIAN RESMI</h3>' +
-              '<p style="margin:2px 0 0;font-size:0.78rem;color:#64748b;">PT UGM Gajah Madu Indonesia • #' + escapeHtmlUser(o.id) + '</p>' +
+              '<p style="margin:2px 0 0;font-size:0.78rem;color:#64748b;">UGM Gajah Madu Indonesia • #' + escapeHtmlUser(o.id) + '</p>' +
             '</div>' +
           '</div>' +
           '<button type="button" id="closeUserInvoiceModalBtn" style="background:transparent;border:none;color:#64748b;cursor:pointer;padding:6px;font-size:1.1rem;">✕</button>' +
@@ -773,56 +733,84 @@
     document.getElementById('uOrderVariety').addEventListener('change', updateOrderCalcPreview);
     document.getElementById('uOrderCrates').addEventListener('input', updateOrderCalcPreview);
 
-    // Submit User Order (Create / Update)
+    function showUserOrderLimitModal(attemptedKg) {
+      var m = document.getElementById('userLimitMitraModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'userLimitMitraModal';
+        m.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:1rem;';
+        m.innerHTML =
+          '<div style="background:#ffffff; width:100%; max-width:440px; border-radius:1rem; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.28); border:1px solid #fde68a;">' +
+            '<div style="background:linear-gradient(135deg,#b45309,#d97706); color:#ffffff; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between;">' +
+              '<strong style="font-size:0.95rem;">⚠️ Melebihi Batas Pesanan User (Maks. 19 Kg)</strong>' +
+              '<button type="button" id="closeUserLimitModalBtn" style="background:none; border:none; color:#ffffff; font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>' +
+            '</div>' +
+            '<div style="padding:1.25rem;">' +
+              '<p id="userLimitModalText" style="font-size:0.87rem; color:#334155; line-height:1.6; margin:0 0 1rem;"></p>' +
+              '<div style="display:flex; flex-direction:column; gap:0.55rem;">' +
+                '<a href="../halaman-utama/auth/register.html" class="btn btn-primary" style="width:100%; text-align:center; justify-content:center; padding:0.7rem 1rem; font-weight:700;">Daftar Jadi Mitra Grosir UGM &rarr;</a>' +
+                '<button type="button" id="okUserLimitModalBtn" class="btn btn-outline" style="width:100%; padding:0.6rem 1rem; font-weight:600;">Mengerti, Kembali</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(m);
+        var closeFn = function () { m.style.display = 'none'; };
+        document.getElementById('closeUserLimitModalBtn').addEventListener('click', closeFn);
+        document.getElementById('okUserLimitModalBtn').addEventListener('click', closeFn);
+        m.addEventListener('click', function (ev) { if (ev.target === m) closeFn(); });
+      }
+      var txt = document.getElementById('userLimitModalText');
+      if (txt) {
+        txt.innerHTML =
+          'Pesanan Anda mencapai <strong>' + attemptedKg + ' Kg</strong>, melebihi batas maksimal <strong>19 Kg</strong> untuk Pelanggan Umum (User).<br/><br/>' +
+          'Untuk memesan <strong>20 Kg atau lebih</strong> dengan harga grosir, silakan daftar menjadi <strong>Mitra Grosir UGM Gajah Madu</strong>!';
+      }
+      m.style.display = 'flex';
+    }
+
+    // Submit User Order (Create / Update ke MySQL /api/orders/sync)
     document.getElementById('userOrderForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var editId = document.getElementById('uOrderIdInput').value;
       var sel = document.getElementById('uOrderVariety');
       var opt = sel.options[sel.selectedIndex];
-      var unitPrice = Number(opt ? opt.getAttribute('data-price') : 320000);
-
-      var payload = {
-        id: editId || ('INV-USR-' + Math.floor(9020 + Math.random() * 890)),
-        variety: sel.value,
-        crates: Number(document.getElementById('uOrderCrates').value || 1),
-        unitPrice: unitPrice,
-        payment: document.getElementById('uOrderPayment').value,
-        address: document.getElementById('uOrderAddress').value.trim(),
-        status: document.getElementById('uOrderStatus').value
-      };
-
-      if (editId) {
-        var idx = state.orders.findIndex(function (o) { return o.id === editId; });
-        if (idx !== -1) state.orders[idx] = payload;
-        showToast('Pesanan <strong>' + payload.id + '</strong> berhasil diperbarui &amp; disinkronkan ke Admin!');
-      } else {
-        state.orders.unshift(payload);
-        showToast('Pesanan baru <strong>' + payload.id + '</strong> berhasil dibuat &amp; masuk ke Dashboard Admin!');
+      var unitPrice = Number(opt ? opt.getAttribute('data-price') : 0);
+      var produkId = Number(opt ? opt.getAttribute('data-produk-id') : 0);
+      var crates = Math.max(1, Number(document.getElementById('uOrderCrates').value || 1));
+      var totalKg = crates * 10;
+      if (totalKg > 19) {
+        showUserOrderLimitModal(totalKg);
+        return;
       }
+      var invNo = editId || ('INV-USR-' + Date.now().toString().slice(-6));
 
       fetch(API_BASE + '/orders/sync', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          no_invoice: payload.id,
-          varietas: payload.variety,
-          jumlah_peti: payload.crates,
-          jumlah_kg: payload.crates * 10,
-          unit_price: payload.unitPrice,
-          total_harga: payload.crates * payload.unitPrice,
-          alamat_tujuan: payload.address,
-          metode_bayar: payload.payment,
-          status_pesanan: payload.status,
+          no_invoice: invNo,
+          produk_id: produkId,
+          varietas: sel.value,
+          jumlah_peti: crates,
+          jumlah_kg: crates * 10,
+          unit_price: unitPrice,
+          total_harga: crates * unitPrice,
+          alamat_tujuan: document.getElementById('uOrderAddress').value.trim(),
+          metode_bayar: document.getElementById('uOrderPayment').value,
+          status_pesanan: document.getElementById('uOrderStatus').value,
           email: state.profile.email,
           no_wa: state.profile.phone,
           role: 'user'
         })
-      }).catch(function () {});
-
-      saveState();
-      renderAll();
-      document.getElementById('userOrderModal').classList.remove('is-open');
+      })
+        .then(function (r) { return r.json(); })
+        .then(function () {
+          document.getElementById('userOrderModal').classList.remove('is-open');
+          syncOrdersFromDatabase();
+          showToast(editId ? ('Pesanan <strong>' + invNo + '</strong> berhasil diperbarui!') : ('Pesanan baru <strong>' + invNo + '</strong> berhasil dibuat &amp; masuk ke Database!'));
+        })
+        .catch(function () { showToast('Gagal menyimpan pesanan ke server.'); });
     });
 
     // Open Address Modal
@@ -835,37 +823,35 @@
       });
     });
 
-    // Submit Address (Create / Update)
+    // Submit Address (Create / Update ke MySQL /api/alamat)
     document.getElementById('userAddressForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var editId = document.getElementById('uAddrIdInput').value;
-      var isPrimary = document.getElementById('uAddrPrimary').value === 'true';
-
-      if (isPrimary) {
-        state.addresses.forEach(function (a) { a.isPrimary = false; });
-      }
-
+      var existing = editId ? state.addresses.find(function (a) { return String(a.id) === String(editId); }) : null;
       var payload = {
-        id: editId || ('ADDR-0' + (state.addresses.length + 1)),
         label: document.getElementById('uAddrLabel').value.trim(),
-        receiver: document.getElementById('uAddrReceiver').value.trim(),
-        phone: document.getElementById('uAddrPhone').value.trim(),
-        fullAddress: document.getElementById('uAddrFull').value.trim(),
-        isPrimary: isPrimary
+        nama_penerima: document.getElementById('uAddrReceiver').value.trim(),
+        no_hp: document.getElementById('uAddrPhone').value.trim(),
+        alamat_lengkap: document.getElementById('uAddrFull').value.trim(),
+        kota: state.profile.city || '',
+        utama: document.getElementById('uAddrPrimary').value === 'true' ? 1 : 0
       };
 
-      if (editId) {
-        var idx = state.addresses.findIndex(function (a) { return a.id === editId; });
-        if (idx !== -1) state.addresses[idx] = payload;
-        showToast('Alamat <strong>' + payload.label + '</strong> berhasil diperbarui (Update)!');
-      } else {
-        state.addresses.unshift(payload);
-        showToast('Alamat baru <strong>' + payload.label + '</strong> berhasil ditambahkan (Create)!');
-      }
-
-      saveState();
-      renderAll();
-      document.getElementById('userAddressModal').classList.remove('is-open');
+      var url = (existing && existing.dbId) ? (API_BASE + '/alamat/' + existing.dbId) : (API_BASE + '/alamat');
+      var method = (existing && existing.dbId) ? 'PUT' : 'POST';
+      fetch(url, {
+        method: method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Gagal'); return d; }); })
+        .then(function () {
+          document.getElementById('userAddressModal').classList.remove('is-open');
+          loadUserAddressesFromDatabase();
+          showToast(existing ? 'Alamat berhasil diperbarui!' : 'Alamat baru berhasil disimpan ke database!');
+        })
+        .catch(function (err) { showToast('Gagal menyimpan alamat: ' + (err.message || 'Pastikan Anda sudah login.')); });
     });
 
     var trackSel = document.getElementById('userTrackOrderSelect');
@@ -895,15 +881,16 @@
       if (action === 'track-order') jumpToUserPackageJourney(id);
       if (action === 'advance-track') {
         var ord = state.orders.find(function (o) { return o.id === id; });
-        if (ord) {
-          var curStage = ord.status === 'Selesai' ? 5 : (ord.status === 'Dikirim' ? 4 : (ord.trackStage || 2));
-          var nextStage = Math.min(5, curStage + 1);
-          ord.trackStage = nextStage;
-          if (nextStage === 3 || nextStage === 4) ord.status = 'Dikirim';
-          if (nextStage === 5) ord.status = 'Selesai';
-          saveState();
-          renderAll();
-          showToast('Status perjalanan paket <strong>' + escapeHtmlUser(ord.id) + '</strong> diperbarui ke Tahap ' + nextStage + '/5!');
+        if (ord && ord.dbId) {
+          fetch(API_BASE + '/orders/complete', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pesanan_id: ord.dbId })
+          }).then(function () {
+            syncOrdersFromDatabase();
+            showToast('Pesanan <strong>' + escapeHtmlUser(ord.id) + '</strong> ditandai Selesai diterima!');
+          }).catch(function () {});
         }
       }
       if (action === 'rate-order') openRateOrderModal(id);
@@ -928,32 +915,35 @@
       if (el) el.addEventListener('input', renderOrdersTable);
     });
 
-    // Profile Update
+    // Profile Update -> PUT /api/profile
     document.getElementById('userProfileForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      state.profile = {
-        name: document.getElementById('uProfName').value.trim(),
+      var profPayload = {
+        nama: document.getElementById('uProfName').value.trim(),
         email: document.getElementById('uProfEmail').value.trim(),
-        phone: document.getElementById('uProfPhone').value.trim(),
-        city: document.getElementById('uProfCity').value.trim()
+        no_hp: document.getElementById('uProfPhone').value.trim(),
+        kota: document.getElementById('uProfCity').value.trim()
       };
-      saveState();
-      renderKPIs();
-      showToast('Profil pelanggan <strong>' + state.profile.name + '</strong> berhasil disimpan!');
-    });
-
-    // Reset Demo
-    document.getElementById('resetUserDemoBtn').addEventListener('click', function () {
-      state = getInitialUserState();
-      saveState(state);
-      renderAll();
-      showToast('Data simulasi Dashboard User direset ke awal.');
+      fetch(API_BASE + '/profile', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profPayload)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function () {
+          state.profile = {
+            name: profPayload.nama,
+            email: profPayload.email,
+            phone: profPayload.no_hp,
+            city: profPayload.kota
+          };
+          renderKPIs();
+          showToast('Profil pelanggan <strong>' + state.profile.name + '</strong> berhasil disimpan ke database!');
+        })
+        .catch(function () { showToast('Gagal menyimpan profil pelanggan.'); });
     });
   }
-
-  var API_BASE = (window.location.port === '5000')
-    ? '/api'
-    : ('http://' + (window.location.hostname || 'localhost') + ':5000/api');
 
   function openRateOrderModal(orderId) {
     var o = state.orders.find(function (item) { return item.id === orderId; });
@@ -1139,62 +1129,99 @@
     } catch (e) {}
   }
 
+  function loadUserProductsForDropdown() {
+    fetch(API_BASE + '/produk', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        var list = (res && Array.isArray(res.varieties)) ? res.varieties : [];
+        var sel = document.getElementById('uOrderVariety');
+        if (!sel) return;
+        if (!list.length) {
+          sel.innerHTML = '<option value="" data-price="0" data-produk-id="0">-- Belum ada produk di database --</option>';
+          return;
+        }
+        sel.innerHTML = list.map(function (v) {
+          return '<option value="' + v.name + '" data-price="' + (v.pricePerCrate || 0) + '" data-produk-id="' + v.id_produk + '">' +
+            v.name + ' (' + formatRupiah(v.pricePerCrate || 0) + '/peti)</option>';
+        }).join('');
+      })
+      .catch(function () {});
+  }
+
+  function loadUserProfileFromDatabase() {
+    fetch(API_BASE + '/profile', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (!res || !res.user) return;
+        var u = res.user;
+        state.profile = {
+          name: u.nama || '',
+          email: u.email || '',
+          phone: u.no_wa || u.no_hp || '',
+          city: u.kota || ''
+        };
+        renderKPIs();
+        renderProfileForm();
+      })
+      .catch(function () {});
+  }
+
+  function loadUserAddressesFromDatabase() {
+    fetch(API_BASE + '/alamat', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (!res || !Array.isArray(res.addresses)) return;
+        state.addresses = res.addresses.map(function (a) {
+          return {
+            id: 'ADDR-' + a.id,
+            dbId: Number(a.id),
+            label: a.label || 'Alamat',
+            receiver: a.nama_penerima || '-',
+            phone: a.no_hp || '-',
+            fullAddress: a.alamat_lengkap || '-',
+            isPrimary: Number(a.utama) === 1
+          };
+        });
+        renderAll();
+      })
+      .catch(function () {});
+  }
+
   function syncOrdersFromDatabase() {
     var qEmail = (state.profile && state.profile.email) ? ('?email=' + encodeURIComponent(state.profile.email)) : '';
     fetch(API_BASE + '/orders/history' + qEmail, { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (res) {
-        if (!res || !Array.isArray(res.orders) || !res.orders.length) return;
-        var changed = false;
-        res.orders.forEach(function (dbOrd) {
-          var code = dbOrd.kode_pesanan || ('ORD-DB-' + dbOrd.id);
-          var existing = state.orders.find(function (x) { return x.id === code; });
-          var crates = Math.max(1, Math.round((Number(dbOrd.jumlah_kg) || 10) / 10));
-          var total = Number(dbOrd.total_harga) || 320000;
-          var unitP = Math.round(total / crates);
-          var courierName = dbOrd.ekspedisi_nama || (dbOrd.kurir_company ? (String(dbOrd.kurir_company).toUpperCase() + ' ' + String(dbOrd.kurir_type || 'REG').toUpperCase()) : 'JNE Express Cold-Chain (REG)');
+        if (!res || !Array.isArray(res.orders)) return;
+        state.orders = res.orders.map(function (dbOrd) {
+          var code = dbOrd.kode_pesanan || ('INV-' + dbOrd.id);
+          var crates = Math.max(1, Number(dbOrd.jumlah_peti) || Math.round((Number(dbOrd.jumlah_kg) || 10) / 10));
+          var total = Number(dbOrd.total_harga || 0);
+          var unitP = crates > 0 ? Math.round(total / crates) : 0;
+          var courierName = dbOrd.ekspedisi_nama || (dbOrd.kurir_company ? (String(dbOrd.kurir_company).toUpperCase() + ' ' + String(dbOrd.kurir_type || 'REG').toUpperCase()) : 'Armada Cold-Chain');
           var resiCode = dbOrd.resi_pengiriman || dbOrd.resi || '';
-          var shipCost = Number(dbOrd.ongkir || 25000);
-          var dateCreated = dbOrd.created_at || dbOrd.dibuat_pada || '';
-          if (!existing) {
-            state.orders.unshift({
-              id: code,
-              dbId: Number(dbOrd.id),
-              produkId: Number(dbOrd.produk_id) || 1,
-              variety: dbOrd.varietas || 'Mangga Gedong Gincu Grade A',
-              unitPrice: unitP,
-              totalPrice: total,
-              shippingCost: shipCost,
-              grandTotal: total + shipCost,
-              crates: crates,
-              address: dbOrd.alamat_kirim || 'Alamat Pengiriman',
-              payment: (dbOrd.metode_bayar || 'Midtrans Snap') + (resiCode ? ' • Resi: ' + resiCode : ''),
-              resi: resiCode,
-              courier: courierName,
-              createdAt: dateCreated,
-              status: dbOrd.status_pesanan === 'Menunggu Pembayaran' ? 'Diproses' : (dbOrd.status_pesanan || 'Diproses'),
-              rating: dbOrd.rating_ulasan ? Number(dbOrd.rating_ulasan) : null,
-              reviewComment: dbOrd.komentar_ulasan || ''
-            });
-            changed = true;
-          } else {
-            existing.dbId = Number(dbOrd.id);
-            existing.produkId = Number(dbOrd.produk_id) || 1;
-            existing.resi = resiCode || existing.resi;
-            existing.courier = courierName || existing.courier;
-            existing.shippingCost = shipCost;
-            existing.createdAt = dateCreated || existing.createdAt;
-            if (dbOrd.rating_ulasan) {
-              existing.rating = Number(dbOrd.rating_ulasan);
-              existing.reviewComment = dbOrd.komentar_ulasan || existing.reviewComment;
-              changed = true;
-            }
-          }
+          var shipCost = Number(dbOrd.ongkir || 0);
+          return {
+            id: code,
+            dbId: Number(dbOrd.id),
+            produkId: Number(dbOrd.produk_id) || 0,
+            variety: dbOrd.varietas || '-',
+            unitPrice: unitP,
+            totalPrice: total,
+            shippingCost: shipCost,
+            grandTotal: total + shipCost,
+            crates: crates,
+            address: dbOrd.alamat_kirim || '-',
+            payment: (dbOrd.metode_bayar || 'Midtrans Snap') + (resiCode ? ' • Resi: ' + resiCode : ''),
+            resi: resiCode,
+            courier: courierName,
+            createdAt: dbOrd.created_at || dbOrd.dibuat_pada || '',
+            status: dbOrd.status_pesanan === 'Menunggu Pembayaran' ? 'Diproses' : (dbOrd.status_pesanan || 'Diproses'),
+            rating: dbOrd.rating_ulasan ? Number(dbOrd.rating_ulasan) : null,
+            reviewComment: dbOrd.komentar_ulasan || ''
+          };
         });
-        if (changed) {
-          saveState();
-          renderAll();
-        }
+        renderAll();
       })
       .catch(function () {});
   }
@@ -1203,6 +1230,9 @@
     syncLoggedProfileToUserState();
     initEvents();
     renderAll();
+    loadUserProductsForDropdown();
+    loadUserProfileFromDatabase();
+    loadUserAddressesFromDatabase();
     syncOrdersFromDatabase();
   });
 })();

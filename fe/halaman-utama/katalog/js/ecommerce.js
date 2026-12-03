@@ -1,7 +1,7 @@
 /**
  * ecommerce.js — Sistem E-Commerce Katalog Mangga, Detail "Pesan Sekarang",
  * Fitur Keranjang Belanja (Shopping Cart), Booking WhatsApp, & Halaman Transaksi
- * PT UGM Gajah Madu Indonesia
+ * UGM Gajah Madu Indonesia
  */
 
 (function () {
@@ -13,9 +13,9 @@
   var DIRECT_CHECKOUT_KEY = 'ugm_ecom_direct_item_v1';
   var CHECKOUT_MODE_KEY = 'ugm_ecom_checkout_mode_v1';
 
-  var API_BASE = (window.location.port === '5000')
-    ? '/api'
-    : ('http://' + (window.location.hostname || 'localhost') + ':5000/api');
+  var API_BASE = (window.location.port === '5500')
+    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
+    : '/api';
 
   function isUserLoggedIn() {
     var logged = localStorage.getItem('ugm_logged_user') || localStorage.getItem('ugm_logged_profile') || localStorage.getItem('ugm_registered_user');
@@ -28,7 +28,7 @@
       if (raw) return JSON.parse(raw);
     } catch (e) {}
     var email = localStorage.getItem('ugm_logged_user') || '';
-    return email ? { nama: email.split('@')[0], email: email, no_wa: '081333333333', kota: 'Jakarta Selatan, DKI Jakarta' } : null;
+    return email ? { nama: email.split('@')[0], email: email, no_wa: '', kota: '' } : null;
   }
 
   var SVG_ICONS = {
@@ -203,252 +203,150 @@
   }
 
   // =========================================================================
-  // 1. MASTER DATA PRODUK KATALOG MANGGA (8 ITEM)
-  //    retailPrice   = Harga User / Pelanggan Umum (Eceran < 20 Kg) per Peti 10 Kg
-  //    resellerPrice = Harga Reseller / Mitra Grosir (Min. 20 Kg) per Peti 10 Kg
+  // 1. MASTER DATA PRODUK KATALOG MANGGA (100% LIVE DARI DATABASE MYSQL)
   // =========================================================================
-  var PRODUCTS_DB = {
-    'gedong-gincu': {
-      id: 'gedong-gincu',
-      produk_id: 1,
-      name: 'Mangga Gedong Gincu Super Grade A',
-      grade: 'Grade A (Supermarket & Ekspor)',
-      shortGrade: 'Grade A',
-      price: 380000,
-      retailPrice: 380000,
-      resellerPrice: 320000,
-      strikePrice: 410000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 185,
-      sold: 640,
-      rating: '4.9',
-      reviews: 142,
-      origin: 'Sentra Majalengka & Indramayu',
-      brix: '16° – 18° Brix (Manis Harum)',
-      caliber: '4 – 5 Buah / Kg (220g–260g)',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #GG-104)',
-      shelfLife: '7 – 10 Hari (Suhu Ruang) / 21 Hari (Cold-Chain 12°C)',
-      images: [
-        '../gallery/c497e83b-ffaf-40d5-8c89-ca39a0c70a8f.jpeg',
-        '../gallery/93fb7807-1fc1-452b-92c3-8dc05039ad7d.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg'
-      ],
-      description: 'Mangga Gedong Gincu Super Grade A dengan semburat kulit merah-oranye khas eksotik, aroma harum tajam, daging buah tebal berserat halus, dan tingkat kemanisan tinggi terukur 16°–18° Brix. Sangat diminati untuk jaringan supermarket premium, hotel bintang 5 (Horeca), dan pasar ekspor Timur Tengah & Singapura.'
-    },
-    'harum-manis': {
-      id: 'harum-manis',
-      produk_id: 2,
-      name: 'Mangga Harum Manis Probolinggo Super',
-      grade: 'Grade A (Ritel Modern & Grosir)',
-      shortGrade: 'Grade A',
-      price: 320000,
-      retailPrice: 320000,
-      resellerPrice: 275000,
-      strikePrice: 350000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 240,
-      sold: 890,
-      rating: '4.9',
-      reviews: 215,
-      origin: 'Sentra Probolinggo, Jawa Timur',
-      brix: '15° – 17° Brix (Manis Legit)',
-      caliber: '2 – 3 Buah / Kg (350g–450g)',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #HM-208)',
-      shelfLife: '8 – 12 Hari (Suhu Ruang) / 24 Hari (Cold-Chain 12°C)',
-      images: [
-        '../gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg',
-        '../gallery/b9e387df-c226-4d0c-bd36-5c9260cb08af.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/54591518-3ed9-41a6-9c0e-b2daa8a0015e.jpeg'
-      ],
-      description: 'Varietas Mangga Harum Manis (Arumanis) asli Probolinggo dengan daging buah tebal berwarna kuning tua, tekstur lembut lumer di lidah, dan biji tipis. Telah melalui proses sortir optik dan pencucian air hangat berstandar GAP-SNI untuk menjamin kulit bebas getah.'
-    },
-    'manalagi': {
-      id: 'manalagi',
-      produk_id: 3,
-      name: 'Mangga Manalagi Situbondo Grade AA',
-      grade: 'Grade AA (Super Manis)',
-      shortGrade: 'Grade AA',
-      price: 290000,
-      retailPrice: 290000,
-      resellerPrice: 240000,
-      strikePrice: 320000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 160,
-      sold: 510,
-      rating: '4.8',
-      reviews: 118,
-      origin: 'Sentra Situbondo, Jawa Timur',
-      brix: '17° – 19° Brix (Sangat Manis)',
-      caliber: '3 – 4 Buah / Kg (250g–320g)',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #ML-312)',
-      shelfLife: '10 – 14 Hari (Tahan Simpan Tinggi)',
-      images: [
-        '../gallery/e6e502d3-eb47-4ee3-a547-6f963b644a94.jpeg',
-        '../gallery/a307c2a0-b695-454a-b232-c984b9b54407.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/c7f7e269-877e-4410-8eae-02e731899d81.jpeg'
-      ],
-      description: 'Mangga Manalagi Situbondo Grade AA terkenal karena rasanya yang sudah manis meskipun tekstur daging buah masih renyah (mengkal). Kulit tebal bertitik putih alami membuatnya sangat tahan terhadap guncangan pengiriman jarak jauh antar pulau.'
-    },
-    'cengkir': {
-      id: 'cengkir',
-      produk_id: 4,
-      name: 'Mangga Cengkir Indramayu Pilihan',
-      grade: 'Grade A (Ukuran Jumbo)',
-      shortGrade: 'Grade A',
-      price: 250000,
-      retailPrice: 250000,
-      resellerPrice: 210000,
-      strikePrice: 280000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 310,
-      sold: 730,
-      rating: '4.8',
-      reviews: 164,
-      origin: 'Sentra Pasekan, Indramayu',
-      brix: '14° – 16° Brix (Manis Segar)',
-      caliber: '2 Buah / Kg (450g–600g Jumbo)',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #CK-405)',
-      shelfLife: '9 – 14 Hari (Kulit Kokoh)',
-      images: [
-        '../gallery/ba3b43f8-af15-4ec6-a00d-ca59af7fa1c1.jpeg',
-        '../gallery/f7d93bb9-65c5-4d90-bd69-fb0806130576.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/639658a9-8c35-4090-8936-ffee545fb471.jpeg'
-      ],
-      description: 'Mangga Cengkir / Dermayu asli Indramayu dengan ukuran buah jumbo, daging buah tebal agak kenyal, dan cita rasa manis segar yang konsisten. Sangat populer untuk toko buah ritel, parcel buah premium, serta kebutuhan katering.'
-    },
-    'gedong-gincu-2': {
-      id: 'gedong-gincu-2',
-      produk_id: 1,
-      name: 'Mangga Gedong Gincu Super Grade A (Batch Pagi)',
-      grade: 'Grade A (Sortir Ekspor)',
-      shortGrade: 'Grade A',
-      price: 380000,
-      retailPrice: 380000,
-      resellerPrice: 320000,
-      strikePrice: 410000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 120,
-      sold: 410,
-      rating: '4.9',
-      reviews: 96,
-      origin: 'Sentra Cirebon & Majalengka',
-      brix: '16.5° – 18° Brix',
-      caliber: '4 Buah / Kg (Seragam)',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #GG-109)',
-      shelfLife: '7 – 10 Hari (Suhu Ruang) / 21 Hari (Cold-Chain)',
-      images: [
-        '../gallery/93fb7807-1fc1-452b-92c3-8dc05039ad7d.jpeg',
-        '../gallery/c497e83b-ffaf-40d5-8c89-ca39a0c70a8f.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg'
-      ],
-      description: 'Batch petik pagi Mangga Gedong Gincu Grade A dengan tingkat kemerahan kulit mencapai 70% dan aroma wangi kuat. Dikemas menggunakan pelindung foam net per buah di dalam peti.'
-    },
-    'harum-manis-2': {
-      id: 'harum-manis-2',
-      produk_id: 2,
-      name: 'Mangga Harum Manis Probolinggo Super (Peti Kayu)',
-      grade: 'Grade A (Peti Kayu Kokoh)',
-      shortGrade: 'Grade A',
-      price: 320000,
-      retailPrice: 320000,
-      resellerPrice: 275000,
-      strikePrice: 350000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 195,
-      sold: 520,
-      rating: '4.9',
-      reviews: 134,
-      origin: 'Sentra Probolinggo, Jawa Timur',
-      brix: '15° – 17° Brix',
-      caliber: '2 – 3 Buah / Kg',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #HM-215)',
-      shelfLife: '8 – 12 Hari (Suhu Ruang)',
-      images: [
-        '../gallery/b9e387df-c226-4d0c-bd36-5c9260cb08af.jpeg',
-        '../gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/54591518-3ed9-41a6-9c0e-b2daa8a0015e.jpeg'
-      ],
-      description: 'Pasokan Mangga Harum Manis Probolinggo dalam kemasan peti kayu berventilasi yang dirancang untuk pengiriman kargo jarak jauh dan distribusi pasar induk.'
-    },
-    'manalagi-2': {
-      id: 'manalagi-2',
-      produk_id: 3,
-      name: 'Mangga Manalagi Situbondo Grade AA (Master Box)',
-      grade: 'Grade AA (Master Box)',
-      shortGrade: 'Grade AA',
-      price: 290000,
-      retailPrice: 290000,
-      resellerPrice: 240000,
-      strikePrice: 320000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 145,
-      sold: 380,
-      rating: '4.8',
-      reviews: 89,
-      origin: 'Sentra Situbondo, Jawa Timur',
-      brix: '17° – 19° Brix',
-      caliber: '3 – 4 Buah / Kg',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #ML-319)',
-      shelfLife: '10 – 14 Hari',
-      images: [
-        '../gallery/a307c2a0-b695-454a-b232-c984b9b54407.jpeg',
-        '../gallery/e6e502d3-eb47-4ee3-a547-6f963b644a94.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/c7f7e269-877e-4410-8eae-02e731899d81.jpeg'
-      ],
-      description: 'Mangga Manalagi Situbondo Grade AA dalam kemasan Master Box Karton tebal berlapis, siap pajang untuk rak supermarket dan toko buah modern.'
-    },
-    'cengkir-2': {
-      id: 'cengkir-2',
-      produk_id: 4,
-      name: 'Mangga Cengkir Indramayu Pilihan (Sortir Super)',
-      grade: 'Grade A (Sortir Super)',
-      shortGrade: 'Grade A',
-      price: 250000,
-      retailPrice: 250000,
-      resellerPrice: 210000,
-      strikePrice: 280000,
-      unit: 'Peti (10 kg)',
-      kgPerUnit: 10,
-      minOrder: 1,
-      stock: 225,
-      sold: 495,
-      rating: '4.8',
-      reviews: 112,
-      origin: 'Sentra Jatibarang, Indramayu',
-      brix: '14° – 16° Brix',
-      caliber: '2 Buah / Kg (Jumbo)',
-      harvestBatch: 'Panen Pagi Harian (FIFO Batch #CK-412)',
-      shelfLife: '9 – 14 Hari',
-      images: [
-        '../gallery/f7d93bb9-65c5-4d90-bd69-fb0806130576.jpeg',
-        '../gallery/ba3b43f8-af15-4ec6-a00d-ca59af7fa1c1.jpeg',
-        '../gallery/9dd84ac7-2f00-4831-b6ad-3c3d88d18763.jpeg',
-        '../gallery/639658a9-8c35-4090-8936-ffee545fb471.jpeg'
-      ],
-      description: 'Mangga Cengkir Indramayu hasil sortiran kaliber seragam dengan tingkat kematangan tua pohon 85%, menjamin buah matang merata saat tiba di lokasi tujuan.'
+  var PRODUCTS_DB = {};
+  var PRODUCTS_LIST = [];
+
+  function loadProductsFromDatabase() {
+    return fetch(API_BASE + '/produk', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var rows = (data && Array.isArray(data.varieties)) ? data.varieties : [];
+        PRODUCTS_DB = {};
+        PRODUCTS_LIST = [];
+        var totalStokKg = 0;
+
+        rows.forEach(function (v) {
+          var berat = Math.max(1, Number(v.berat_per_peti || 10));
+          var stokKg = Math.max(0, Number(v.stok_kg || 0));
+          totalStokKg += stokKg;
+          var eceranPerKg = Number(v.harga_eceran || 0);
+          var grosirPerKg = Number(v.harga_grosir || 0);
+          var petiPrice = Number(v.pricePerCrate || 0);
+          var retailCrate = eceranPerKg > 0 ? Math.round(eceranPerKg * berat) : petiPrice;
+          var resellerCrate = petiPrice > 0 ? petiPrice : Math.round(grosirPerKg * berat);
+          var slug = v.slug || ('produk-' + v.id_produk);
+          var rawImg = (v.gambar && String(v.gambar).trim() !== '') ? String(v.gambar).trim() : '../gallery/logo-gajah-madu.png';
+          var imgSrc = rawImg;
+          if (rawImg.indexOf('/halaman-utama/gallery/') === 0) {
+            imgSrc = '../gallery/' + rawImg.slice('/halaman-utama/gallery/'.length);
+          } else if (rawImg.indexOf('/storage/uploads/') === 0 && window.location.port === '5500') {
+            imgSrc = 'http://' + (window.location.hostname || 'localhost') + ':5000' + rawImg;
+          }
+          var gradeLabel = v.grade || 'Grade A';
+          var catLower = String(v.kategori || 'premium').toLowerCase();
+          var filterCat = gradeLabel.indexOf('B') !== -1 ? 'grade-b tradisional' : 'grade-a supermarket industri';
+          if (catLower === 'ekonomis') filterCat = 'grade-b tradisional';
+
+          var prodObj = {
+            id: slug,
+            produk_id: Number(v.id_produk),
+            name: v.name || 'Produk Mangga',
+            grade: gradeLabel,
+            shortGrade: gradeLabel,
+            categoryAttr: filterCat + ' ' + catLower,
+            price: retailCrate,
+            retailPrice: retailCrate,
+            resellerPrice: resellerCrate,
+            strikePrice: Math.round(retailCrate * 1.1),
+            unit: 'Peti (' + berat + ' kg)',
+            kgPerUnit: berat,
+            minOrder: 1,
+            stock: Math.floor(stokKg / berat),
+            stok_kg: stokKg,
+            sold: Number(v.cratesSold || 0),
+            rating: v.rata_rating ? Number(v.rata_rating).toFixed(1) : '5.0',
+            reviews: Number(v.jumlah_ulasan || 0),
+            origin: v.origin || 'Sentra Kebun Binaan UGM',
+            brix: v.brix || '16° – 18° Brix',
+            caliber: 'Standar Sortir ' + gradeLabel,
+            harvestBatch: 'Panen Segar Harian (FIFO)',
+            shelfLife: '7 – 10 Hari (Suhu Ruang) / 21 Hari (Cold-Chain 12°C)',
+            images: [imgSrc],
+            description: v.deskripsi || ((v.name || 'Mangga') + ' kualitas ' + gradeLabel + ' langsung dari sentra kebun ' + (v.origin || 'binaan UGM') + '.')
+          };
+
+          PRODUCTS_DB[slug] = prodObj;
+          PRODUCTS_DB['produk-' + v.id_produk] = prodObj;
+          PRODUCTS_DB[String(v.id_produk)] = prodObj;
+          PRODUCTS_LIST.push(prodObj);
+        });
+
+        var tickerEl = document.getElementById('catalogLiveStockTicker');
+        if (tickerEl) {
+          var tons = (totalStokKg / 1000).toFixed(2).replace('.', ',');
+          tickerEl.textContent = totalStokKg > 0
+            ? (tons + ' Ton (' + totalStokKg.toLocaleString('id-ID') + ' Kg) Siap Kirim')
+            : 'Stok Produk Sedang Diperbarui';
+        }
+
+        renderLiveCatalogGrid();
+      })
+      .catch(function () {
+        renderLiveCatalogGrid();
+      });
+  }
+
+  function renderLiveCatalogGrid() {
+    var grid = document.getElementById('productsGrid');
+    if (!grid) return;
+
+    // Hapus kartu lama sebelum render ulang
+    grid.querySelectorAll('.catalog-card').forEach(function (c) { c.remove(); });
+    var emptyBox = document.getElementById('catalogEmpty');
+    var emptyTitle = document.getElementById('catalogEmptyTitle');
+    var emptyDesc = document.getElementById('catalogEmptyDesc');
+
+    if (!PRODUCTS_LIST.length) {
+      if (emptyTitle) emptyTitle.textContent = 'Belum Ada Produk di Katalog';
+      if (emptyDesc) emptyDesc.textContent = 'Admin belum menambahkan produk mangga ke database. Silakan tambahkan produk melalui Dashboard Admin.';
+      if (emptyBox) emptyBox.style.display = 'block';
+      return;
     }
-  };
+
+    if (emptyBox) emptyBox.style.display = 'none';
+    if (emptyTitle) emptyTitle.textContent = 'Varian Mangga Tidak Ditemukan';
+    if (emptyDesc) emptyDesc.textContent = 'Coba gunakan kata kunci pencarian lain atau pilih opsi "Semua Pasokan".';
+
+    var frag = document.createDocumentFragment();
+    PRODUCTS_LIST.forEach(function (prod) {
+      var effectivePrice = getEffectiveCratePrice(prod);
+      var card = document.createElement('div');
+      card.className = 'catalog-card animate-up is-visible';
+      card.setAttribute('data-category', prod.categoryAttr || 'grade-a supermarket');
+      card.setAttribute('data-product-id', prod.id);
+      card.innerHTML =
+        '<div class="catalog-img-wrap">' +
+          '<span class="catalog-grade-badge">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ' +
+            escapeHtmlSafe(prod.shortGrade) +
+          '</span>' +
+          '<img src="' + escapeHtmlSafe(prod.images[0]) + '" alt="' + escapeHtmlSafe(prod.name) + '" />' +
+        '</div>' +
+        '<div class="catalog-card-body">' +
+          '<h3 class="catalog-product-title">' + escapeHtmlSafe(prod.name) + '</h3>' +
+          '<div class="catalog-price-row">' +
+            '<span class="catalog-price">' + formatRupiah(effectivePrice) + '</span>' +
+            '<span class="catalog-unit">/ ' + escapeHtmlSafe(prod.unit) + '</span>' +
+          '</div>' +
+          '<p class="catalog-min-order">Asal: ' + escapeHtmlSafe(prod.origin) + ' • Stok: ' + prod.stok_kg.toLocaleString('id-ID') + ' Kg</p>' +
+          '<div class="catalog-card-actions">' +
+            '<button type="button" class="btn-add-cart-icon" data-add-cart="' + escapeHtmlSafe(prod.id) + '" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>' +
+            '</button>' +
+            '<a href="pesan-sekarang.html?id=' + encodeURIComponent(prod.id) + '" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>' +
+          '</div>' +
+        '</div>';
+      frag.appendChild(card);
+    });
+
+    if (emptyBox) {
+      grid.insertBefore(frag, emptyBox);
+    } else {
+      grid.appendChild(frag);
+    }
+  }
 
   // Packaging Variants
   var PACKAGING_VARIANTS = [
@@ -457,17 +355,33 @@
     { id: 'box-5kg', label: 'Box Retail Kecil (5 Kg)', kg: 5, priceMultiplier: 0.52 }
   ];
 
+  var PICKUP_MITRA_OPTION = {
+    id: 'pickup|mitra',
+    company: 'pickup',
+    type: 'mitra',
+    name: 'Ambil di Lokasi Mitra (Desa Krasak, Jatibarang)',
+    badge: 'Gratis Ongkir • COD',
+    eta: 'Siap Ambil Hari Ini (07.00 – 17.00 WIB) • Tanpa Resi',
+    exactPrice: 0,
+    ratePer10Kg: 0
+  };
+
   // Expedition Options for Checkout
   var EXPEDITIONS = [
     {
       id: 'reefer-ugm',
+      company: 'ugm',
+      type: 'reefer',
       name: 'UGM Cold-Chain Reefer Truck (10°C–13°C)',
       badge: 'Rekomendasi Segar',
       eta: 'Estimasi Tiba 1 Hari Kerja (Jawa & Jabodetabek)',
       ratePer10Kg: 35000
     },
+    PICKUP_MITRA_OPTION,
     {
       id: 'kalog-express',
+      company: 'kalog',
+      type: 'express',
       name: 'KALOG Express (Kereta Api Logistik Berpendingin)',
       badge: 'Cepat & Stabil',
       eta: 'Estimasi Tiba 1 – 2 Hari Kerja',
@@ -475,6 +389,8 @@
     },
     {
       id: 'jne-jtr',
+      company: 'jne',
+      type: 'jtr',
       name: 'JNE Trucking (JTR Kargo)',
       badge: 'Ekonomis',
       eta: 'Estimasi Tiba 2 – 3 Hari Kerja',
@@ -482,17 +398,12 @@
     },
     {
       id: 'indah-cargo',
+      company: 'indah',
+      type: 'cargo',
       name: 'Indah Logistik / Pahala Express Kargo',
       badge: 'Antar Kota',
       eta: 'Estimasi Tiba 2 – 4 Hari Kerja',
       ratePer10Kg: 20000
-    },
-    {
-      id: 'pickup-hub',
-      name: 'Ambil Sendiri di Gudang Hub Indramayu (Self-Pickup)',
-      badge: 'Bebas Ongkir',
-      eta: 'Siap Ambil Hari Ini (07.00 – 17.00 WIB)',
-      ratePer10Kg: 0
     }
   ];
 
@@ -502,7 +413,7 @@
       id: 'qris',
       name: 'QRIS Instan (GoPay, OVO, DANA, ShopeePay, M-Banking)',
       badge: 'Otomatis',
-      desc: 'Scan kode QRIS resmi PT UGM Gajah Madu, verifikasi instan detik itu juga.'
+      desc: 'Scan kode QRIS resmi UGM Gajah Madu, verifikasi instan detik itu juga.'
     },
     {
       id: 'va-bca',
@@ -530,9 +441,9 @@
     },
     {
       id: 'cod-tempo',
-      name: 'Bayar di Tempat (COD Armada UGM / Tempo Mitra)',
-      badge: 'Khusus Mitra',
-      desc: 'Pembayaran saat barang lolos QC di lokasi tujuan (khusus rute armada UGM).'
+      name: 'Bayar Tunai / Cash di Lokasi Mitra (COD)',
+      badge: 'User & Mitra',
+      desc: 'Bayar tunai langsung saat mengambil mangga di Lokasi Mitra (Desa Krasak, Jatibarang). Uang kembalian dicetak pada nota oleh Admin.'
     }
   ];
 
@@ -550,7 +461,8 @@
   }
 
   function getProduct(id) {
-    return PRODUCTS_DB[id] || PRODUCTS_DB['gedong-gincu'];
+    if (id && PRODUCTS_DB[id]) return PRODUCTS_DB[id];
+    return PRODUCTS_LIST.length > 0 ? PRODUCTS_LIST[0] : null;
   }
 
   function getUserRole() {
@@ -847,16 +759,70 @@
     renderCartDrawerItems();
   }
 
+  function showUserMaxWeightModal(attemptedKg) {
+    var modal = document.getElementById('ecomMaxWeightModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'ecomMaxWeightModal';
+      modal.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:1rem;';
+      modal.innerHTML =
+        '<div style="background:#ffffff; width:100%; max-width:440px; border-radius:1rem; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.28); border:1px solid #fde68a;">' +
+          '<div style="background:linear-gradient(135deg,#b45309,#d97706); color:#ffffff; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between;">' +
+            '<div style="display:flex; align-items:center; gap:0.55rem; font-weight:800; font-size:0.96rem;">' +
+              '<span>⚠️ Melebihi Batas Pesanan (Maks. 19 Kg)</span>' +
+            '</div>' +
+            '<button type="button" id="closeMaxWeightModalBtn" style="background:none; border:none; color:#ffffff; font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>' +
+          '</div>' +
+          '<div style="padding:1.25rem;">' +
+            '<p id="maxWeightModalDesc" style="font-size:0.87rem; color:#334155; line-height:1.6; margin:0 0 1rem;"></p>' +
+            '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:0.65rem; padding:0.8rem; margin-bottom:1.1rem; font-size:0.8rem; color:#166534; line-height:1.5;">' +
+              '<strong>Keuntungan Mitra Grosir UGM:</strong><br/>' +
+              '• Bebas pesan mulai <strong>20 Kg hingga ribuan Kg</strong><br/>' +
+              '• <strong>Harga Khusus Grosir</strong> jauh lebih hemat per peti' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; gap:0.55rem;">' +
+              '<a href="../auth/register.html" class="btn btn-primary" style="width:100%; text-align:center; justify-content:center; height:2.75rem; font-weight:700;">Daftar Jadi Mitra Grosir UGM &rarr;</a>' +
+              '<button type="button" id="okMaxWeightModalBtn" class="btn btn-outline" style="width:100%; height:2.5rem; font-weight:600;">Mengerti, Kembali ke Pesanan (&le; 19 Kg)</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      var closeFn = function () { modal.style.display = 'none'; };
+      document.getElementById('closeMaxWeightModalBtn').addEventListener('click', closeFn);
+      document.getElementById('okMaxWeightModalBtn').addEventListener('click', closeFn);
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeFn(); });
+    }
+    var descEl = document.getElementById('maxWeightModalDesc');
+    if (descEl) {
+      descEl.innerHTML =
+        'Pesanan Anda mencapai <strong>' + attemptedKg + ' Kg</strong>, melebihi batas maksimal <strong>19 Kg</strong> untuk akun <strong>Pelanggan Umum (User)</strong>.<br/><br/>' +
+        'Jika ingin memesan <strong>20 Kg atau lebih</strong>, silakan daftar menjadi <strong>Mitra Grosir UGM Gajah Madu</strong>.';
+    }
+    modal.style.display = 'flex';
+  }
+
   function addToCart(productId, qty, packObj) {
     var prod = getProduct(productId);
+    if (!prod) return false;
     var pack = packObj || PACKAGING_VARIANTS[0];
-    var isMitra = (getUserRole() === 'mitra');
+    var role = getUserRole();
+    var isMitra = (role === 'mitra');
     var minDefaultQty = isMitra ? (pack.kg === 5 ? 4 : 2) : 1;
     var quantity = Math.max(minDefaultQty, parseInt(qty, 10) || minDefaultQty);
     var baseCratePrice = getEffectiveCratePrice(prod);
     var unitPrice = Math.round(baseCratePrice * (pack.priceMultiplier || 1));
 
     var cart = getCart();
+    if (role === 'user') {
+      var currentCartKg = cart.reduce(function (acc, item) {
+        return acc + ((parseInt(item.qty, 10) || 0) * (Number(item.kgPerUnit) || 10));
+      }, 0);
+      var nextTotalKg = currentCartKg + (quantity * (Number(pack.kg) || 10));
+      if (nextTotalKg > 19) {
+        showUserMaxWeightModal(nextTotalKg);
+        return false;
+      }
+    }
     var existingIndex = -1;
     for (var i = 0; i < cart.length; i++) {
       if (cart[i].productId === prod.id && cart[i].packId === pack.id) {
@@ -1148,6 +1114,16 @@
         var i = parseInt(btn.getAttribute('data-cart-inc'), 10);
         var c = getCart();
         if (c[i]) {
+          if (getUserRole() === 'user') {
+            var totalKgNow = c.reduce(function (acc, it) {
+              return acc + ((parseInt(it.qty, 10) || 0) * (Number(it.kgPerUnit) || 10));
+            }, 0);
+            var nextKg = totalKgNow + (Number(c[i].kgPerUnit) || 10);
+            if (nextKg > 19) {
+              showUserMaxWeightModal(nextKg);
+              return;
+            }
+          }
           c[i].qty += 1;
           saveCart(c);
         }
@@ -1184,8 +1160,12 @@
     var pageRoot = document.getElementById('ecomProductDetailRoot');
     if (!pageRoot) return;
 
-    var productId = getQueryParam('id') || 'gedong-gincu';
+    var productId = getQueryParam('id') || '';
     var product = getProduct(productId);
+    if (!product) {
+      pageRoot.innerHTML = '<div style="text-align:center;padding:4rem 1rem;"><h2>Produk Belum Tersedia</h2><p style="color:#64748b;margin:0.75rem 0 1.5rem;">Belum ada produk di database. Silakan kembali ke katalog atau tambahkan produk di Dashboard Admin.</p><a href="index.html" class="btn btn-primary">Kembali ke Katalog</a></div>';
+      return;
+    }
     var selectedPack = PACKAGING_VARIANTS[0];
     var isMitraUser = (getUserRole() === 'mitra');
     var currentQty = isMitraUser ? 2 : 1;
@@ -1268,6 +1248,11 @@
           btn.classList.add('active');
           var pid = btn.getAttribute('data-pack-id');
           selectedPack = PACKAGING_VARIANTS.find(function (x) { return x.id === pid; }) || PACKAGING_VARIANTS[0];
+          if (getUserRole() === 'user' && (currentQty * selectedPack.kg) > 19) {
+            var attempted = currentQty * selectedPack.kg;
+            currentQty = Math.max(1, Math.floor(19 / selectedPack.kg));
+            showUserMaxWeightModal(attempted);
+          }
           updatePriceAndSubtotal();
         });
       });
@@ -1358,6 +1343,10 @@
 
     if (qtyPlus) {
       qtyPlus.addEventListener('click', function () {
+        if (getUserRole() === 'user' && ((currentQty + 1) * selectedPack.kg) > 19) {
+          showUserMaxWeightModal((currentQty + 1) * selectedPack.kg);
+          return;
+        }
         if (currentQty < product.stock) {
           currentQty++;
           updatePriceAndSubtotal();
@@ -1370,6 +1359,12 @@
         var v = parseInt(qtyInput.value, 10);
         var minQ = getMinAllowedQty();
         if (!isNaN(v) && v >= minQ) {
+          if (getUserRole() === 'user' && (v * selectedPack.kg) > 19) {
+            showUserMaxWeightModal(v * selectedPack.kg);
+            currentQty = Math.max(1, Math.floor(19 / selectedPack.kg));
+            updatePriceAndSubtotal();
+            return;
+          }
           currentQty = Math.min(product.stock, v);
           updatePriceAndSubtotal();
         }
@@ -1424,8 +1419,12 @@
     if (btnAddCart) {
       btnAddCart.addEventListener('click', function () {
         if (!isUserLoggedIn()) { showUnregisteredWarningModal(); return; }
-        addToCart(product.id, currentQty, selectedPack);
-        openCartDrawer();
+        if (getUserRole() === 'user' && (currentQty * selectedPack.kg) > 19) {
+          showUserMaxWeightModal(currentQty * selectedPack.kg);
+          return;
+        }
+        var added = addToCart(product.id, currentQty, selectedPack);
+        if (added !== false) openCartDrawer();
       });
     }
 
@@ -1434,6 +1433,10 @@
     if (btnBuyNow) {
       btnBuyNow.addEventListener('click', function () {
         if (!isUserLoggedIn()) { showUnregisteredWarningModal(); return; }
+        if (getUserRole() === 'user' && (currentQty * selectedPack.kg) > 19) {
+          showUserMaxWeightModal(currentQty * selectedPack.kg);
+          return;
+        }
         var baseCratePrice = getEffectiveCratePrice(product);
         var unitPrice = Math.round(baseCratePrice * selectedPack.priceMultiplier);
         var directItem = {
@@ -1859,25 +1862,25 @@
       } catch (e) {}
     }
 
-    // Fallback default item if empty so transaction page always looks complete
+    // Auto-fill form pembeli dari profil yang sedang login (tanpa data dummy)
+    var loggedProf = getLoggedProfile();
+    if (loggedProf) {
+      var fnEl = document.getElementById('buyerName');
+      var fpEl = document.getElementById('buyerPhone');
+      var feEl = document.getElementById('buyerEmail');
+      var fcEl = document.getElementById('buyerCity');
+      if (fnEl && !fnEl.value && (loggedProf.nama || loggedProf.name)) fnEl.value = loggedProf.nama || loggedProf.name;
+      if (fpEl && !fpEl.value && (loggedProf.no_wa || loggedProf.phone)) fpEl.value = loggedProf.no_wa || loggedProf.phone;
+      if (feEl && !feEl.value && loggedProf.email) feEl.value = loggedProf.email;
+      if (fcEl && !fcEl.value && (loggedProf.kota || loggedProf.city)) fcEl.value = loggedProf.kota || loggedProf.city;
+    }
+
     if (!checkoutItems.length) {
-      var defProd = PRODUCTS_DB['gedong-gincu'];
-      checkoutItems = [{
-        productId: defProd.id,
-        produk_id: defProd.produk_id,
-        name: defProd.name,
-        grade: defProd.shortGrade,
-        origin: defProd.origin,
-        brix: defProd.brix,
-        caliber: defProd.caliber,
-        harvestBatch: defProd.harvestBatch,
-        image: defProd.images[0],
-        packId: 'peti-10kg',
-        packLabel: 'Peti Kayu Kokoh (10 Kg)',
-        kgPerUnit: 10,
-        unitPrice: getEffectiveCratePrice(defProd),
-        qty: getUserRole() === 'mitra' ? 2 : 1
-      }];
+      var listEl = document.getElementById('checkoutItemsList');
+      if (listEl) {
+        listEl.innerHTML = '<div style="padding:1.5rem;text-align:center;color:#64748b;">Keranjang belanja masih kosong. <a href="index.html" style="color:#16a34a;font-weight:700;">Pilih produk di Katalog →</a></div>';
+      }
+      return;
     }
 
     var selectedExpedition = EXPEDITIONS[0];
@@ -1983,6 +1986,8 @@
               ratePer10Kg: Number(t.price || 0)
             };
           });
+          // Selalu sertakan opsi Ambil di Lokasi Mitra (Gratis Ongkir • COD) di posisi ke-2 untuk User & Mitra
+          EXPEDITIONS.splice(Math.min(1, EXPEDITIONS.length), 0, PICKUP_MITRA_OPTION);
           var stillExists = EXPEDITIONS.find(function (x) { return x.id === selectedExpedition.id; });
           selectedExpedition = stillExists || EXPEDITIONS[0];
           tempModalExpedition = selectedExpedition;
@@ -2384,6 +2389,11 @@
           totalKg += (item.kgPerUnit || 10) * item.qty;
         });
 
+        if (getUserRole() === 'user' && totalKg > 19) {
+          showUserMaxWeightModal(totalKg);
+          return;
+        }
+
         var units10Kg = Math.max(1, Math.ceil(totalKg / 10));
         var shippingCost = getShippingCostForExp(selectedExpedition, units10Kg);
         var wholesaleDisc = totalQty >= 5 ? (15000 * totalQty) : 0;
@@ -2429,8 +2439,62 @@
           resi: '',
           biteship_order_id: '',
           status_biteship: 'confirmed',
-          status_pesanan: 'Menunggu Pembayaran'
+          status_pesanan: 'Menunggu Pembayaran',
+          payment_channel: '',
+          payment_account: ''
         };
+
+        function getShortCourierLabel(exp) {
+          var raw = String((exp && (exp.company || exp.name || exp.id)) || '').toLowerCase();
+          if (raw.indexOf('jnt') !== -1 || raw.indexOf('j&t') !== -1) return 'J&T';
+          if (raw.indexOf('jne') !== -1) return 'JNE';
+          if (raw.indexOf('sicepat') !== -1) return 'SiCepat';
+          if (raw.indexOf('anteraja') !== -1) return 'AnterAja';
+          if (raw.indexOf('pos') !== -1) return 'POS';
+          if (raw.indexOf('tiki') !== -1) return 'TIKI';
+          if (raw.indexOf('ninja') !== -1) return 'Ninja';
+          if (raw.indexOf('lion') !== -1) return 'Lion';
+          if (raw.indexOf('ambil') !== -1 || raw.indexOf('pickup') !== -1 || raw.indexOf('mitra') !== -1) return 'Ambil di Mitra';
+          if (raw.indexOf('reefer') !== -1 || raw.indexOf('ugm') !== -1) return 'UGM';
+          return String((exp && exp.company) || (exp && exp.name) || 'Kurir').split(/[\s—-]+/)[0].toUpperCase();
+        }
+
+        function maskAccountShow3Digits(numStr) {
+          var clean = String(numStr || '').replace(/\s+/g, '');
+          if (!clean) return '';
+          if (clean.length <= 3) return clean;
+          return '*'.repeat(clean.length - 3) + clean.slice(-3);
+        }
+
+        function captureSnapPaymentInfo(result) {
+          if (!result || typeof result !== 'object') return;
+          var pType = String(result.payment_type || '').toLowerCase();
+          var bank = '';
+          var accNum = '';
+          if (Array.isArray(result.va_numbers) && result.va_numbers.length > 0) {
+            bank = String(result.va_numbers[0].bank || '').toUpperCase();
+            accNum = String(result.va_numbers[0].va_number || '');
+            currentSnapData.payment_channel = (bank ? (bank + ' VA') : 'Bank Transfer VA');
+            currentSnapData.payment_account = accNum;
+          } else if (result.permata_va_number) {
+            currentSnapData.payment_channel = 'PERMATA VA';
+            currentSnapData.payment_account = String(result.permata_va_number);
+          } else if (result.bill_key) {
+            currentSnapData.payment_channel = 'MANDIRI VA';
+            currentSnapData.payment_account = String(result.bill_key);
+          } else if (result.masked_card) {
+            currentSnapData.payment_channel = 'Kartu Kredit/Debit';
+            currentSnapData.payment_account = String(result.masked_card);
+          } else if (pType === 'qris' || pType === 'gopay' || pType === 'shopeepay') {
+            currentSnapData.payment_channel = pType.toUpperCase();
+            currentSnapData.payment_account = '';
+          } else if (pType === 'cstore') {
+            currentSnapData.payment_channel = String(result.store || 'Gerai Retail').toUpperCase();
+            currentSnapData.payment_account = String(result.payment_code || '');
+          } else if (pType) {
+            currentSnapData.payment_channel = pType.replace(/_/g, ' ').toUpperCase();
+          }
+        }
 
         function showInvoiceSuccessModal() {
           var modal = document.getElementById('trxSuccessModal');
@@ -2532,12 +2596,44 @@
 
           var expShort = selectedExpedition.name.split('(')[0].trim();
 
-          // HTML Struk 58mm Gaya Minimarket (Digital Preview untuk Pembeli)
+          var expAbbr = getShortCourierLabel(selectedExpedition);
+          var isPickupMode = (expAbbr === 'Ambil di Mitra' || (selectedExpedition && selectedExpedition.company === 'pickup'));
+          var isCashCod = (
+            String((selectedPayment && selectedPayment.id) || '').toLowerCase().indexOf('cod') !== -1 ||
+            String((selectedPayment && selectedPayment.name) || '').toLowerCase().indexOf('tunai') !== -1
+          );
+          var payChannelLabel = currentSnapData.payment_channel || (selectedPayment ? selectedPayment.name : 'Transfer Online');
+          var maskedAcc = maskAccountShow3Digits(currentSnapData.payment_account);
+
+          var paymentDetailRowsHtml = '';
+          if (isCashCod) {
+            paymentDetailRowsHtml =
+              '<div class="alfa-row"><span>Metode</span><span>Tunai (COD Mitra)</span></div>' +
+              '<div class="alfa-row"><span>Kembalian</span><span>Diatur Admin saat ambil</span></div>';
+          } else {
+            paymentDetailRowsHtml =
+              '<div class="alfa-row"><span>Via</span><span>' + escapeHtmlSafe(payChannelLabel) + '</span></div>' +
+              (maskedAcc ? '<div class="alfa-row"><span>No. Rek/VA</span><span>' + escapeHtmlSafe(maskedAcc) + '</span></div>' : '');
+          }
+
+          var resiRowHtml = isPickupMode
+            ? ''
+            : '<div class="alfa-row"><span>No. Resi</span><span id="strukResiText">' + (currentSnapData.resi || 'Menunggu Lunas') + '</span></div>';
+
+          var deliveryFooterHtml = isPickupMode
+            ? '<div>Ambil : Lokasi Mitra — Desa Krasak, Kec. Jatibarang, Indramayu 45273</div>'
+            : '<div>Kirim : ' + escapeHtmlSafe(buyerAddress) + ', ' + escapeHtmlSafe(buyerCity) + ' (' + escapeHtmlSafe(buyerPostalCode) + ')</div>';
+
+          var statusStrukLabel = isCashCod
+            ? 'BAYAR TUNAI DI MITRA'
+            : (currentSnapData.is_paid ? 'LUNAS' : 'MENUNGGU BAYAR');
+
+          // HTML Struk 58mm Ringkas & Rapi (Digital Preview untuk Pembeli)
           var receipt58mmHtml =
             '<div class="alfa-receipt-paper">' +
               '<div class="alfa-header">' +
                 '<img src="../gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" class="alfa-logo" />' +
-                '<div class="alfa-brand">PT UGM GAJAH MADU</div>' +
+                '<div class="alfa-brand">UGM GAJAH MADU</div>' +
                 '<div class="alfa-sub">PUSAT MANGGA SEGAR &amp; GROSIR</div>' +
                 '<div class="alfa-sub">WA: +62 812-3456-7890</div>' +
               '</div>' +
@@ -2545,9 +2641,8 @@
               '<div class="alfa-meta">' +
                 '<div class="alfa-meta-line">No  : ' + invoiceNo + '</div>' +
                 '<div class="alfa-meta-line">Tgl : ' + nowShort + '</div>' +
-                '<div class="alfa-meta-line">Mid : ' + (currentSnapData.order_id || '-') + '</div>' +
-                '<div class="alfa-meta-line">Plg : ' + buyerName + ' (' + buyerPhone + ')</div>' +
-                '<div class="alfa-meta-line">Sts : <b id="strukPayStatusText">' + (currentSnapData.is_paid ? 'LUNAS (SANDBOX)' : 'MENUNGGU BAYAR') + '</b></div>' +
+                '<div class="alfa-meta-line">Plg : ' + escapeHtmlSafe(buyerName) + '</div>' +
+                '<div class="alfa-meta-line">Sts : <b id="strukPayStatusText">' + statusStrukLabel + '</b></div>' +
                 dropshipStrukRow +
               '</div>' +
               '<div class="alfa-divider-single">--------------------------------</div>' +
@@ -2558,20 +2653,19 @@
               '<div class="alfa-totals">' +
                 '<div class="alfa-row"><span>Subtotal (' + totalKg + ' Kg)</span><span>' + formatNumOnly(subtotalProducts) + '</span></div>' +
                 wholesaleStrukRow +
-                '<div class="alfa-row"><span>Ongkir (' + expShort + ')</span><span>' + (shippingCost === 0 ? 'GRATIS' : formatNumOnly(shippingCost)) + '</span></div>' +
-                '<div class="alfa-row"><span>Biaya Layanan &amp; QC</span><span>' + formatNumOnly(serviceFee) + '</span></div>' +
+                '<div class="alfa-row"><span>Ongkir (' + escapeHtmlSafe(expAbbr) + ')</span><span>' + (shippingCost === 0 ? 'GRATIS' : formatNumOnly(shippingCost)) + '</span></div>' +
+                '<div class="alfa-row"><span>Layanan &amp; QC</span><span>' + formatNumOnly(serviceFee) + '</span></div>' +
               '</div>' +
               '<div class="alfa-divider-single">--------------------------------</div>' +
               '<div class="alfa-grand">' +
                 '<div class="alfa-row alfa-bold"><span>TOTAL HARGA</span><span>Rp ' + formatNumOnly(grandTotal) + '</span></div>' +
-                '<div class="alfa-row"><span>Bayar (Midtrans Snap)</span><span>Rp ' + formatNumOnly(currentSnapData.is_paid ? grandTotal : 0) + '</span></div>' +
-                '<div class="alfa-row"><span>Resi Biteship</span><span id="strukResiText">' + (currentSnapData.resi || 'Menunggu Lunas') + '</span></div>' +
+                paymentDetailRowsHtml +
+                resiRowHtml +
               '</div>' +
               '<div class="alfa-divider-double">================================</div>' +
               '<div class="alfa-footer-meta">' +
-                '<div>Kirim : ' + buyerAddress + ', ' + buyerCity + ' (' + buyerPostalCode + ')</div>' +
-                '<div>Sortir: ' + selectedCategory + '</div>' +
-                (buyerNotes ? '<div>Pesan : ' + buyerNotes + '</div>' : '') +
+                deliveryFooterHtml +
+                (buyerNotes ? '<div>Pesan : ' + escapeHtmlSafe(buyerNotes) + '</div>' : '') +
               '</div>' +
               '<div class="alfa-divider-single">--------------------------------</div>' +
               '<div class="alfa-footer">' +
@@ -2583,8 +2677,12 @@
 
           modalBody.innerHTML =
             '<div class="no-print" style="text-align:center; margin-bottom:0.75rem;">' +
-              '<div id="modalTopStatusBadge" style="display:inline-flex; align-items:center; gap:0.45rem; background:' + (currentSnapData.is_paid ? '#dcfce7' : '#fef9c3') + '; color:' + (currentSnapData.is_paid ? '#15803d' : '#a16207') + '; padding:0.35rem 0.85rem; border-radius:999px; font-size:0.8rem; font-weight:700;">' +
-                (currentSnapData.is_paid ? SVG_ICONS.check + ' <span>Pembayaran Midtrans Lunas &amp; Resi Biteship Aktif</span>' : SVG_ICONS.clock + ' <span>Menunggu Penyelesaian Pembayaran Midtrans Sandbox</span>') +
+              '<div id="modalTopStatusBadge" style="display:inline-flex; align-items:center; gap:0.45rem; background:' + ((currentSnapData.is_paid || isCashCod) ? '#dcfce7' : '#fef9c3') + '; color:' + ((currentSnapData.is_paid || isCashCod) ? '#15803d' : '#a16207') + '; padding:0.35rem 0.85rem; border-radius:999px; font-size:0.8rem; font-weight:700;">' +
+                (isCashCod
+                  ? (SVG_ICONS.check + ' <span>Pesanan COD Tercatat — Silakan Bayar Tunai di Lokasi Mitra</span>')
+                  : (currentSnapData.is_paid
+                    ? (SVG_ICONS.check + ' <span>' + (isPickupMode ? 'Pembayaran Lunas — Siap Diambil di Lokasi Mitra' : 'Pembayaran Lunas &amp; No. Resi Aktif') + '</span>')
+                    : (SVG_ICONS.clock + ' <span>Menunggu Penyelesaian Pembayaran</span>'))) +
               '</div>' +
             '</div>' +
 
@@ -2602,9 +2700,11 @@
                 '<span id="printerDetectBadge" style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#dcfce7; color:#15803d;">Mendeteksi USB...</span>' +
               '</div>' +
               '<select id="receiptPrinterSelect" style="width:100%; height:2.45rem; padding:0 0.75rem; border-radius:0.55rem; border:1.5px solid #94a3b8; background:#ffffff; font-size:0.83rem; font-weight:600; color:#0f172a; outline:none; cursor:pointer;">' +
-                '<option value="auto-usb">POS58 Printer (YICHIP) — USB Thermal 58mm (Cetak Langsung)</option>' +
-                '<option value="webusb">Pilih Perangkat Printer USB via Browser (WebUSB)</option>' +
-                '<option value="browser-print">Save as PDF / Dialog Printer Sistem</option>' +
+                '<option value="webusb">🔌 Printer USB Thermal via Browser (WebUSB — Win/Linux)</option>' +
+                '<option value="webbluetooth">📶 Printer Bluetooth BLE (Web Bluetooth — Win/Linux)</option>' +
+                '<option value="webserial">🔗 Printer Bluetooth Classic / Serial COM Port</option>' +
+                '<option value="auto-usb">🖥️ POS58 Printer USB (Driver Server Lokal)</option>' +
+                '<option value="browser-print">📄 Save as PDF / Dialog Printer Sistem</option>' +
               '</select>' +
             '</div>' +
 
@@ -2634,25 +2734,49 @@
           var printerBadge = document.getElementById('printerDetectBadge');
           var btnPrimaryText = document.getElementById('btnPrintPrimaryText');
 
-          // Deteksi otomatis printer thermal USB yang tercolok (seperti YICHIP POS58 0fe6:811e)
+          var syncCheckoutPrinterBadge = function (st) {
+            if (!printerBadge) return;
+            if (st && st.connected) {
+              printerBadge.textContent = 'Terhubung: ' + (st.name || st.transport.toUpperCase());
+              printerBadge.style.background = '#dcfce7';
+              printerBadge.style.color = '#15803d';
+              if (printerSelect) {
+                if (st.transport === 'usb') printerSelect.value = 'webusb';
+                else if (st.transport === 'bluetooth') printerSelect.value = 'webbluetooth';
+                else if (st.transport === 'serial') printerSelect.value = 'webserial';
+              }
+            }
+          };
+
+          if (window.UGMThermalPrinter) {
+            syncCheckoutPrinterBadge(window.UGMThermalPrinter.getStatus());
+            window.UGMThermalPrinter.onStatusChange(syncCheckoutPrinterBadge);
+          }
+
+          // Deteksi otomatis printer thermal USB yang tercolok di server lokal (fallback)
           fetch(API_BASE + '/printers', { credentials: 'include' })
             .then(function (r) { return r.json(); })
             .then(function (data) {
               var list = (data && Array.isArray(data.printers)) ? data.printers : [];
+              var browserConnected = window.UGMThermalPrinter && window.UGMThermalPrinter.getStatus().connected;
               if (list.length > 0 && printerSelect) {
                 var optsHtml = list.map(function (p) {
-                  return '<option value="' + escapeHtmlSafe(p.id) + '">' + escapeHtmlSafe(p.name) + ' — USB 58mm [Terhubung]</option>';
+                  return '<option value="' + escapeHtmlSafe(p.id) + '">' + escapeHtmlSafe(p.name) + ' — USB Server [Terhubung]</option>';
                 }).join('');
-                optsHtml += '<option value="webusb">Pilih Perangkat Printer USB Lainnya (WebUSB)</option>';
-                optsHtml += '<option value="browser-print">Save as PDF / Dialog Printer Sistem</option>';
+                optsHtml += '<option value="webusb">🔌 Printer USB Thermal via Browser (WebUSB — Win/Linux)</option>';
+                optsHtml += '<option value="webbluetooth">📶 Printer Bluetooth BLE (Web Bluetooth — Win/Linux)</option>';
+                optsHtml += '<option value="webserial">🔗 Printer Bluetooth Classic / Serial COM Port</option>';
+                optsHtml += '<option value="browser-print">📄 Save as PDF / Dialog Printer Sistem</option>';
                 printerSelect.innerHTML = optsHtml;
-                if (printerBadge) {
+                if (!browserConnected && printerBadge) {
                   printerBadge.textContent = list[0].name + ' Terhubung';
                   printerBadge.style.background = '#dcfce7';
                   printerBadge.style.color = '#15803d';
                 }
-              } else if (printerBadge) {
-                printerBadge.textContent = 'Siap Pilih Printer';
+              } else if (!browserConnected && printerBadge) {
+                printerBadge.textContent = 'Pilih USB / Bluetooth';
+                printerBadge.style.background = '#fef3c7';
+                printerBadge.style.color = '#92400e';
               }
             })
             .catch(function () {});
@@ -2664,7 +2788,11 @@
               if (val === 'browser-print') {
                 btnPrimaryText.textContent = 'Buka Dialog Cetak / Simpan PDF';
               } else if (val === 'webusb') {
-                btnPrimaryText.textContent = 'Pilih Printer USB & Cetak Struk';
+                btnPrimaryText.textContent = 'Hubungkan USB & Cetak Struk (WebUSB)';
+              } else if (val === 'webbluetooth') {
+                btnPrimaryText.textContent = 'Hubungkan Bluetooth & Cetak Struk';
+              } else if (val === 'webserial') {
+                btnPrimaryText.textContent = 'Hubungkan Serial/COM & Cetak Struk';
               } else {
                 btnPrimaryText.textContent = 'Cetak Struk ke Printer Thermal (POS58)';
               }
@@ -2674,12 +2802,17 @@
           var thermalPrintPayload = {
             invoiceNo: invoiceNo,
             createdAt: nowShort,
-            orderId: currentSnapData.order_id || '-',
-            buyerName: buyerName + ' (' + buyerPhone + ')',
-            buyerAddress: buyerAddress,
-            buyerCity: buyerCity + ' (' + buyerPostalCode + ')',
-            statusText: currentSnapData.is_paid ? 'LUNAS (SANDBOX)' : 'MENUNGGU BAYAR',
-            resi: currentSnapData.resi || 'Menunggu Lunas',
+            buyerName: buyerName,
+            buyerAddress: isPickupMode ? 'Lokasi Mitra — Desa Krasak, Kec. Jatibarang, Indramayu 45273' : buyerAddress,
+            buyerCity: isPickupMode ? '' : (buyerCity + ' (' + buyerPostalCode + ')'),
+            statusText: statusStrukLabel,
+            courierShort: expAbbr,
+            paymentChannel: payChannelLabel,
+            paymentAccountMasked: maskedAcc,
+            isPickupOrCash: (isPickupMode || isCashCod),
+            cashPaid: isCashCod ? grandTotal : 0,
+            cashChange: 0,
+            resi: isPickupMode ? '' : (currentSnapData.resi || 'Menunggu Lunas'),
             items: checkoutItems,
             totalKg: totalKg,
             subtotalProducts: subtotalProducts,
@@ -2692,7 +2825,7 @@
           var btnDigital = document.getElementById('btnPrintDigitalReceipt');
           if (btnDigital) {
             btnDigital.addEventListener('click', function () {
-              var mode = printerSelect ? printerSelect.value : 'auto-usb';
+              var mode = printerSelect ? printerSelect.value : 'webusb';
 
               if (mode === 'browser-print') {
                 var prevTitle = document.title;
@@ -2702,25 +2835,35 @@
                 return;
               }
 
-              if (mode === 'webusb' && navigator.usb && typeof navigator.usb.requestDevice === 'function') {
-                navigator.usb.requestDevice({ filters: [] })
+              if ((mode === 'webusb' || mode === 'webbluetooth' || mode === 'webserial') && window.UGMThermalPrinter) {
+                var st = window.UGMThermalPrinter.getStatus();
+                var targetTransport = mode === 'webusb' ? 'usb' : (mode === 'webbluetooth' ? 'bluetooth' : 'serial');
+                var connectPromise = (st.connected && st.transport === targetTransport)
+                  ? Promise.resolve(st)
+                  : (mode === 'webusb'
+                      ? window.UGMThermalPrinter.connectUsb()
+                      : (mode === 'webbluetooth'
+                          ? window.UGMThermalPrinter.connectBluetooth()
+                          : window.UGMThermalPrinter.connectSerial()));
+
+                btnDigital.disabled = true;
+                if (btnPrimaryText) btnPrimaryText.textContent = 'Menghubungkan & Mencetak...';
+
+                connectPromise
                   .then(function () {
-                    return fetch(API_BASE + '/printers/print-thermal', {
-                      method: 'POST',
-                      credentials: 'include',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify(thermalPrintPayload)
-                    });
+                    return window.UGMThermalPrinter.printReceipt(thermalPrintPayload);
                   })
-                  .then(function (r) { return r.json(); })
                   .then(function (res) {
-                    if (res && res.ok) {
-                      showToast('Struk berhasil dicetak ke ' + (res.printer || 'Printer Thermal USB') + '!');
-                    } else {
-                      showToast((res && res.error) || 'Gagal mencetak ke printer USB');
-                    }
+                    btnDigital.disabled = false;
+                    if (btnPrimaryText) btnPrimaryText.textContent = 'Cetak Struk ke Printer Thermal (58mm)';
+                    showToast('Struk fisik 58mm berhasil dicetak ke ' + escapeHtmlSafe((res && res.printer) || 'Printer Thermal') + '!');
                   })
-                  .catch(function () {});
+                  .catch(function (err) {
+                    btnDigital.disabled = false;
+                    if (btnPrimaryText) btnPrimaryText.textContent = 'Cetak Struk ke Printer Thermal (58mm)';
+                    if (err && err.name === 'NotFoundError') return;
+                    showToast((err && err.message) ? err.message : 'Gagal menghubungkan printer. Gunakan Print Dialog.');
+                  });
                 return;
               }
 
@@ -2770,6 +2913,7 @@
         function triggerSandboxSettlement(cb) {
           fetch(API_BASE + '/midtrans/simulate-settlement', {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               pembayaran_id: currentSnapData.pembayaran_id,
@@ -2792,46 +2936,130 @@
             });
         }
 
-        function openMidtransSnapPopup(snapToken) {
+        function ensureSnapScriptLoaded(snapJsUrl, clientKey, cb) {
           if (window.snap && typeof window.snap.pay === 'function') {
-            window.snap.pay(snapToken, {
-              onSuccess: function () {
-                triggerSandboxSettlement(function () {
-                  if (source === 'cart') saveCart([]);
-                  showInvoiceSuccessModal();
-                });
-              },
-              onPending: function () {
-                triggerSandboxSettlement(function () {
-                  if (source === 'cart') saveCart([]);
-                  showInvoiceSuccessModal();
-                });
-              },
-              onError: function () {
-                showInvoiceSuccessModal();
-              },
-              onClose: function () {
-                triggerSandboxSettlement(function () {
-                  if (source === 'cart') saveCart([]);
-                  showInvoiceSuccessModal();
-                });
-              }
-            });
-          } else {
-            triggerSandboxSettlement(function () {
-              showInvoiceSuccessModal();
-            });
+            cb(true);
+            return;
           }
+          var s = document.createElement('script');
+          s.src = snapJsUrl || 'https://app.sandbox.midtrans.com/snap/snap.js';
+          if (clientKey) s.setAttribute('data-client-key', clientKey);
+          s.onload = function () { cb(!!(window.snap && typeof window.snap.pay === 'function')); };
+          s.onerror = function () { cb(false); };
+          document.head.appendChild(s);
+        }
+
+        function openMidtransSnapPopup(snapToken, redirectUrl, snapJsUrl, clientKey) {
+          ensureSnapScriptLoaded(snapJsUrl, clientKey, function (ready) {
+            if (ready && window.snap && typeof window.snap.pay === 'function') {
+              window.snap.pay(snapToken, {
+                onSuccess: function (result) {
+                  captureSnapPaymentInfo(result);
+                  triggerSandboxSettlement(function () {
+                    if (source === 'cart') saveCart([]);
+                    showInvoiceSuccessModal();
+                  });
+                },
+                onPending: function (result) {
+                  captureSnapPaymentInfo(result);
+                  triggerSandboxSettlement(function () {
+                    if (source === 'cart') saveCart([]);
+                    showInvoiceSuccessModal();
+                  });
+                },
+                onError: function () {
+                  showToast('Pembayaran Midtrans dibatalkan atau gagal.');
+                },
+                onClose: function () {
+                  triggerSandboxSettlement(function () {
+                    if (source === 'cart') saveCart([]);
+                    showInvoiceSuccessModal();
+                  });
+                }
+              });
+            } else if (redirectUrl) {
+              // Fallback jika snap.js diblokir adblocker/Brave Shields -> buka halaman Midtrans Sandbox resmi
+              window.open(redirectUrl, 'MidtransSandboxPay', 'width=520,height=720');
+              triggerSandboxSettlement(function () {
+                if (source === 'cart') saveCart([]);
+                showInvoiceSuccessModal();
+              });
+            } else {
+              triggerSandboxSettlement(function () {
+                if (source === 'cart') saveCart([]);
+                showInvoiceSuccessModal();
+              });
+            }
+          });
         }
 
         var primaryItem = checkoutItems[0] || {};
         var expCompany = selectedExpedition.company || (selectedExpedition.id.indexOf('|') !== -1 ? selectedExpedition.id.split('|')[0] : 'jne');
         var expType = selectedExpedition.type || (selectedExpedition.id.indexOf('|') !== -1 ? selectedExpedition.id.split('|')[1] : 'jtr');
+        var isCodSelected = (
+          String((selectedPayment && selectedPayment.id) || '').toLowerCase().indexOf('cod') !== -1 ||
+          String((selectedPayment && selectedPayment.name) || '').toLowerCase().indexOf('tunai') !== -1
+        );
+
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = isCodSelected ? 'Menyimpan Pesanan COD...' : 'Memuat Midtrans Sandbox...';
+        }
+
+        // Jika Bayar Tunai / Cash di Lokasi Mitra (COD) -> langsung simpan ke database & masuk Riwayat Invoice Admin (tanpa Midtrans)
+        if (isCodSelected) {
+          selectedExpedition = PICKUP_MITRA_OPTION;
+          fetch(API_BASE + '/orders/cod', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              invoice_no: invoiceNo,
+              produk_id: primaryItem.produk_id || 1,
+              varietas: checkoutItems.map(function (it) { return it.name; }).join(', '),
+              total_kg: totalKg,
+              gross_amount: grandTotal,
+              first_name: buyerName,
+              email: buyerEmail || '',
+              phone: buyerPhone,
+              receipt_payload: receiptPayload
+            })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = origBtnHtml;
+              }
+              if (j && j.ok) {
+                currentSnapData.pesanan_id = j.pesanan_id || 0;
+                currentSnapData.pembayaran_id = j.pembayaran_id || 0;
+                currentSnapData.is_paid = false;
+                currentSnapData.resi = '';
+                if (source === 'cart') saveCart([]);
+                showInvoiceSuccessModal();
+              } else {
+                var errCod = (j && j.error) || 'Gagal menyimpan pesanan COD.';
+                showToast(errCod);
+                alert(errCod);
+              }
+            })
+            .catch(function () {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = origBtnHtml;
+              }
+              showToast('Gagal terhubung ke server.');
+            });
+          return;
+        }
 
         // Panggil Backend PHP /api/midtrans/snap untuk mendapatkan Snap Token resmi & menyimpan antrean cetak Mitra
         fetch(API_BASE + '/midtrans/snap', {
           method: 'POST',
-          credentials: 'same-origin',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             invoice_no: invoiceNo,
@@ -2853,19 +3081,28 @@
         })
           .then(function (r) { return r.json(); })
           .then(function (j) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origBtnHtml;
+            }
             if (j && j.token) {
               currentSnapData.token = j.token;
               currentSnapData.order_id = j.order_id || '';
               currentSnapData.pesanan_id = j.pesanan_id || 0;
               currentSnapData.pembayaran_id = j.pembayaran_id || 0;
-              openMidtransSnapPopup(j.token);
+              openMidtransSnapPopup(j.token, j.redirect_url || '', j.snap_js || '', j.client_key || '');
             } else {
-              showToast((j && j.error) || 'Gagal memuat Midtrans Snap Sandbox');
-              showInvoiceSuccessModal();
+              var errTxt = (j && j.error) || 'Gagal memuat token pembayaran Midtrans. Periksa konfigurasi .env server.';
+              showToast(errTxt);
+              alert(errTxt);
             }
           })
           .catch(function () {
-            showInvoiceSuccessModal();
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origBtnHtml;
+            }
+            showToast('Gagal terhubung ke server pembayaran. Pastikan server PHP aktif.');
           });
       });
     }
@@ -2886,10 +3123,12 @@
       })
       .catch(function () {})
       .finally(function () {
-        applyGuestCatalogGuards();
-        injectCartDrawerAndToast();
-        initProductOrderPage();
-        initCheckoutPage();
+        loadProductsFromDatabase().finally(function () {
+          applyGuestCatalogGuards();
+          injectCartDrawerAndToast();
+          initProductOrderPage();
+          initCheckoutPage();
+        });
       });
   });
 })();

@@ -59,22 +59,10 @@
 
     var locations = {
       indramayu: {
-        title: 'Sentra Indramayu & Packing House Utama',
-        address: 'Kawasan Agrobisnis Sentra Pantura, Jl. Raya Cisantana Blok 04, Pasekan, Indramayu, Jawa Barat 45222',
-        embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126909.8407983637!2d108.23932822851493!3d-6.337968560867086!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6eb942fdf4615b%3A0xc3f631ff30bf8674!2sIndramayu%2C%20Kabupaten%20Indramayu%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid',
-        mapsLink: 'https://maps.google.com/?q=Indramayu+Jawa+Barat'
-      },
-      probolinggo: {
-        title: 'Hub Jawa Timur & Cold Storage Probolinggo',
-        address: 'Kompleks Gudang Agro Tongas No. 12, Jalur Pantura Probolinggo, Jawa Timur 67252',
-        embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63255.4839818817!2d113.1705602492167!3d-7.765610850259857!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7adc9efebc705%3A0xa19c8f041797c02b!2sProbolinggo%2C%20Jawa%20Timur!5e0!3m2!1sid!2sid!4v1700000000001!5m2!1sid!2sid',
-        mapsLink: 'https://maps.google.com/?q=Tongas+Probolinggo+Jawa+Timur'
-      },
-      jakarta: {
-        title: 'Kantor Pusat Logistik B2B Jakarta',
-        address: 'Kawasan Niaga Agro Gajah Mada, Jakarta Barat, DKI Jakarta 11130',
-        embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.8624238515324!2d106.81423457586747!3d-6.149168960275811!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f60640d9b4b9%3A0x6b87d853e3fa2990!2sJl.%20Gajah%20Mada%2C%20Kota%20Jakarta%20Barat!5e0!3m2!1sid!2sid!4v1700000000002!5m2!1sid!2sid',
-        mapsLink: 'https://maps.google.com/?q=Jl.+Gajah+Mada+Jakarta+Barat'
+        title: 'Lokasi Mitra — Krasak, Jatibarang, Indramayu',
+        address: 'Desa Krasak, Kec. Jatibarang, Kabupaten Indramayu, Jawa Barat 45273 (H7RQ+JCW • -6.4083995, 108.2885634)',
+        embedUrl: 'https://maps.google.com/maps?q=-6.4083995,108.2885634&hl=id&z=16&output=embed',
+        mapsLink: 'https://www.google.com/maps/search/?api=1&query=-6.4083995,108.2885634'
       }
     };
 

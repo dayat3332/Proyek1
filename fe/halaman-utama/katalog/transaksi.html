@@ -107,26 +107,26 @@
               <div class="checkout-form-grid two-col">
                 <div class="form-field">
                   <label for="buyerName">Nama Lengkap Penerima / Usaha <span class="req">*</span></label>
-                  <input type="text" id="buyerName" class="form-input" placeholder="Contoh: Budi Santoso / Toko Buah Segar" required value="Budi Santoso" />
+                  <input type="text" id="buyerName" class="form-input" placeholder="Masukkan nama lengkap penerima / usaha" required />
                 </div>
                 <div class="form-field">
                   <label for="buyerPhone">Nomor WhatsApp Penerima <span class="req">*</span></label>
-                  <input type="tel" id="buyerPhone" class="form-input" placeholder="Contoh: 081234567890" required value="081234567890" />
+                  <input type="tel" id="buyerPhone" class="form-input" placeholder="Contoh: 081234567890" required />
                 </div>
                 <div class="form-field">
                   <label for="buyerEmail">Email (Untuk Pengiriman Invoice)</label>
-                  <input type="email" id="buyerEmail" class="form-input" placeholder="Contoh: budi@email.com" value="budi.santoso@email.com" />
+                  <input type="email" id="buyerEmail" class="form-input" placeholder="Contoh: nama@email.com" />
                 </div>
                 <div class="form-field">
                   <label for="buyerCity">Kota / Kabupaten &amp; Provinsi <span class="req">*</span></label>
-                  <input type="text" id="buyerCity" class="form-input" placeholder="Contoh: Jakarta Selatan, DKI Jakarta" required value="Jakarta Selatan, DKI Jakarta" />
+                  <input type="text" id="buyerCity" class="form-input" placeholder="Contoh: Sleman, DI Yogyakarta" required />
                 </div>
                 <div class="form-field">
-                  <label for="buyerPostalCode">Kode Pos Tujuan (Biteship Testing) <span class="req">*</span></label>
-                  <input type="text" id="buyerPostalCode" class="form-input" placeholder="5 digit kode pos, misal: 12710" maxlength="5" required value="12710" />
+                  <label for="buyerPostalCode">Kode Pos Tujuan <span class="req">*</span></label>
+                  <input type="text" id="buyerPostalCode" class="form-input" placeholder="5 digit kode pos" maxlength="5" required />
                 </div>
                 <div class="form-field">
-                  <label>Contoh Kode Pos Testing Cepat (Klik untuk Coba):</label>
+                  <label>Pilih Kode Pos Cepat:</label>
                   <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.15rem;">
                     <button type="button" class="btn btn-outline btn-sm js-postal-preset" data-postal="12710" data-city="Jakarta Selatan, DKI Jakarta" style="font-size:0.72rem; height:2rem; padding:0 0.6rem;">12710 (Jaksel)</button>
                     <button type="button" class="btn btn-outline btn-sm js-postal-preset" data-postal="55281" data-city="Sleman, DI Yogyakarta" style="font-size:0.72rem; height:2rem; padding:0 0.6rem;">55281 (Yogyakarta)</button>
@@ -139,7 +139,7 @@
               <div class="checkout-form-grid" style="margin-top:1rem;">
                 <div class="form-field">
                   <label for="buyerAddress">Alamat Lengkap Tujuan <span class="req">*</span></label>
-                  <textarea id="buyerAddress" class="form-textarea" rows="2" placeholder="Nama jalan, nomor ruko/gudang, RT/RW, kecamatan, dan kode pos..." required>Jl. Pasar Minggu Raya No. 45, Blok B2, Kec. Pancoran</textarea>
+                  <textarea id="buyerAddress" class="form-textarea" rows="2" placeholder="Nama jalan, nomor rumah/gudang, RT/RW, kecamatan..." required></textarea>
                 </div>
               </div>
 
@@ -321,7 +321,7 @@
               </button>
 
               <p style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:0.85rem;">
-                🔒 Transaksi dilindungi Garansi Mutu 100% PT UGM Gajah Madu.
+                🔒 Transaksi dilindungi Garansi Mutu 100% UGM Gajah Madu.
               </p>
             </div>
           </div>
@@ -371,7 +371,7 @@
       </div>
       <div class="picker-modal-body">
         <p style="font-size:0.825rem; color:var(--text-muted); margin-bottom:1rem;">
-          Pilih metode pembayaran resmi PT UGM Gajah Madu Indonesia:
+          Pilih metode pembayaran resmi UGM Gajah Madu Indonesia:
         </p>
         <div class="option-cards-list" id="modalPaymentFullList"></div>
       </div>
@@ -396,13 +396,14 @@
   <footer class="footer" id="footer">
     <div class="container">
       <div class="footer-bottom" style="border-top:none; padding:1.5rem 0;">
-        <p>Copyright &copy; 2026 PT UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
+        <p>Copyright &copy; 2026 UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
       </div>
     </div>
   </footer>
 
   <!-- Scripts -->
   <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="Mid-client-NY2RLrLxdJekhmUk"></script>
+  <script src="../js/thermal-printer.js"></script>
   <script src="js/ecommerce.js"></script>
   <script src="js/main.js"></script>
   <script src="../js/wa-cs.js"></script>

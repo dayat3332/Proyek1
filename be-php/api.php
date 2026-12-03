@@ -7,14 +7,30 @@
 
 header("Content-Type: application/json; charset=utf-8");
 
+// Pastikan semua exception PHP/MySQL di API selalu mengembalikan JSON yang jelas
+set_exception_handler(function (\Throwable $e) {
+    if (!headers_sent()) {
+        http_response_code(500);
+        header("Content-Type: application/json; charset=utf-8");
+    }
+    echo json_encode(['error' => 'Server Error: ' . $e->getMessage()]);
+    exit;
+});
+
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $origin)) {
+$host_now = $_SERVER['HTTP_HOST'] ?? '';
+if (
+    $origin !== '' && (
+        preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $origin) ||
+        ($host_now !== '' && preg_match('#^https?://' . preg_quote($host_now, '#') . '$#i', $origin))
+    )
+) {
     header("Access-Control-Allow-Origin: $origin");
     header('Access-Control-Allow-Credentials: true');
     header('Vary: Origin');
 }
 header('Access-Control-Allow-Methods: GET, POST, PATCH, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, X-HTTP-Method-Override');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -47,6 +63,41 @@ if (empty($body) && !empty($_POST)) {
     $body = $_POST;
 }
 
+// Dukung method override untuk shared hosting / panel yang membatasi PUT/PATCH/DELETE
+if ($method === 'POST') {
+    $override = strtoupper((string) ($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ?? $body['_method'] ?? ''));
+    if (in_array($override, ['PUT', 'PATCH', 'DELETE'], true)) {
+        $method = $override;
+    }
+}
+
+/**
+ * Helper upload gambar produk ke storage/uploads/produk/
+ */
+function simpanGambarProduk(): ?string
+{
+    if (empty($_FILES['gambar']['tmp_name']) || !is_uploaded_file($_FILES['gambar']['tmp_name'])) {
+        return null;
+    }
+    $tmp  = $_FILES['gambar']['tmp_name'];
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+    $ext_map = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+    if (!isset($ext_map[$mime])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Format gambar produk harus JPG, PNG, WEBP, atau GIF.']);
+        exit;
+    }
+    $dir = dirname(__DIR__) . '/storage/uploads/produk';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $filename = 'produk_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext_map[$mime];
+    if (!move_uploaded_file($tmp, $dir . '/' . $filename)) {
+        return null;
+    }
+    return '/storage/uploads/produk/' . $filename;
+}
+
 /**
  * Helper menyusun state Dashboard lengkap dari tabel-tabel MySQL
  */
@@ -54,25 +105,52 @@ function ambilStateMySQL($koneksi): array
 {
     $ulasanObj = new UlasanProduk($koneksi);
 
-    // 1. ProdukMangga (varieties)
+    // 1. ProdukMangga (varieties) dengan data terjual real dari tabel pesanan
+    $sold_map = [];
+    $q_sold   = mysqli_query(
+        $koneksi,
+        "SELECT produk_id, COALESCE(SUM(jumlah_peti), 0) AS total_peti, COALESCE(SUM(jumlah_kg), 0) AS total_kg
+         FROM pesanan
+         WHERE status_pesanan != 'Dibatalkan' AND produk_id IS NOT NULL
+         GROUP BY produk_id"
+    );
+    if ($q_sold) {
+        while ($sr = mysqli_fetch_assoc($q_sold)) {
+            $sold_map[(int) $sr['produk_id']] = [
+                'peti' => (int) $sr['total_peti'],
+                'kg'   => (int) $sr['total_kg'],
+            ];
+        }
+    }
+
     $varieties = [];
-    $kode_map  = [1 => 'gedong', 2 => 'harum', 3 => 'manalagi', 4 => 'cengkir'];
     $q_prod    = mysqli_query($koneksi, "SELECT * FROM produk ORDER BY id ASC");
     if ($q_prod) {
         while ($p = mysqli_fetch_assoc($q_prod)) {
             $id_num      = (int) $p['id'];
             $stat_rating = $ulasanObj->hitungRataRating($id_num, $p['nama_varietas']);
+            $berat_peti  = max(1, (int) ($p['berat_per_peti'] ?? 10));
+            $slug        = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $p['nama_varietas']), '-'));
             $varieties[] = [
-                'id'            => $kode_map[$id_num] ?? ('var-' . $id_num),
+                'id'            => 'produk-' . $id_num,
+                'slug'          => $slug ?: ('produk-' . $id_num),
                 'id_produk'     => $id_num,
                 'name'          => $p['nama_varietas'],
                 'varian_mangga' => $p['varian_mangga'] ?: $p['nama_varietas'],
                 'stok_kg'       => (int) $p['stok_kg'],
+                'stok_peti'     => (int) floor(((int) $p['stok_kg']) / $berat_peti),
+                'berat_per_peti'=> $berat_peti,
                 'harga_eceran'  => (float) $p['harga_eceran'],
                 'harga_grosir'  => (float) $p['harga_grosir'],
                 'pricePerCrate' => (int) $p['harga_per_peti'],
-                'cratesSold'    => max(120, (int) round(1000 - ($p['stok_kg'] / 2))),
-                'origin'        => $p['asal'],
+                'cratesSold'    => (int) ($sold_map[$id_num]['peti'] ?? 0),
+                'kgSold'        => (int) ($sold_map[$id_num]['kg'] ?? 0),
+                'origin'        => $p['asal'] ?: '-',
+                'grade'         => $p['grade'] ?: 'Grade A',
+                'brix'          => $p['brix'] ?: '16 - 18° Brix',
+                'kategori'      => $p['kategori'] ?: 'premium',
+                'deskripsi'     => $p['deskripsi'] ?: '',
+                'gambar'        => $p['gambar'] ?: '',
                 'rata_rating'   => $stat_rating['rata_rating'],
                 'jumlah_ulasan' => $stat_rating['jumlah_ulasan']
             ];
@@ -150,9 +228,12 @@ function ambilStateMySQL($koneksi): array
             $stShip     = (strpos($stRaw, 'selesai') !== false || strpos($stRaw, 'tiba') !== false)
                 ? 'delivered'
                 : ((strpos($stRaw, 'kirim') !== false || !empty($ps['resi'])) ? 'transit' : 'packing');
-            $kurirLabel = !empty($ps['kurir_company'])
-                ? (strtoupper($ps['kurir_company']) . ' ' . strtoupper((string) ($ps['kurir_type'] ?? '')) . (!empty($ps['resi']) ? ' • Resi: ' . $ps['resi'] : ''))
-                : 'Truk Reefer Cold-Chain (12°C)';
+            $isPickup   = (strtolower((string) ($ps['kurir_company'] ?? '')) === 'pickup');
+            $kurirLabel = $isPickup
+                ? 'Ambil di Lokasi Mitra (COD / Tanpa Resi)'
+                : (!empty($ps['kurir_company'])
+                    ? (strtoupper($ps['kurir_company']) . ' ' . strtoupper((string) ($ps['kurir_type'] ?? '')) . (!empty($ps['resi']) ? ' • Resi: ' . $ps['resi'] : ''))
+                    : 'Truk Reefer Cold-Chain (12°C)');
 
             $ps['total_kotor']      = $totGross;
             $ps['potongan_admin']   = $adminCut;
@@ -165,16 +246,24 @@ function ambilStateMySQL($koneksi): array
                 'db_id'            => (int) $ps['id'],
                 'pesanan_id'       => (int) $ps['id'],
                 'mitra'            => ($ps['nama_pembeli'] ?: 'Pelanggan UGM') . ' (' . strtoupper($ps['tipe_pesanan'] ?: 'eceran') . ')',
-                'destination'      => $ps['alamat_tujuan'] ?: 'Indonesia',
+                'destination'      => $isPickup ? 'Ambil di Lokasi Mitra — Desa Krasak, Kec. Jatibarang, Indramayu 45273' : ($ps['alamat_tujuan'] ?: 'Indonesia'),
                 'varietyName'      => $ps['varietas'] ?: 'Mangga Grade A',
                 'crates'           => $cratesVal,
                 'jumlah_kg'        => $kgVal,
                 'fleet'            => $kurirLabel,
-                'resi'             => $ps['resi'] ?? '',
+                'kurir_company'    => $ps['kurir_company'] ?? '',
+                'is_pickup'        => $isPickup,
+                'metode_bayar'     => $ps['metode_bayar'] ?? '',
+                'no_wa'            => $ps['no_wa'] ?? '',
+                'ongkir'           => (int) ($ps['ongkir'] ?? 0),
+                'subtotal_produk'  => (float) ($ps['total_harga'] ?: $totGross),
+                'uang_tunai'       => (int) ($ps['uang_tunai'] ?? 0),
+                'uang_kembalian'   => (int) ($ps['uang_kembalian'] ?? 0),
+                'resi'             => $isPickup ? '' : ($ps['resi'] ?? ''),
                 'totalValue'       => $totGross,
                 'potongan_admin'   => $adminCut,
                 'keuntungan_mitra' => $mitraNet,
-                'status_bayar'     => $ps['status_bayar'] ?: 'lunas',
+                'status_bayar'     => $ps['status_bayar'] ?: 'belum_bayar',
                 'status'           => $stShip,
                 'updatedAt'        => $ps['dibuat_pada'] ?: $ps['tanggal_pesanan']
             ];
@@ -261,25 +350,73 @@ function ambilStateMySQL($koneksi): array
         ];
     }
 
+    // 9. Agregasi Grafik Penjualan Real dari MySQL (6 Bulan Terakhir & 7 Hari Terakhir)
+    $nama_bulan = [1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'Mei',6=>'Jun',7=>'Jul',8=>'Agu',9=>'Sep',10=>'Okt',11=>'Nov',12=>'Des'];
+    $monthly_map = [];
+    for ($i = 5; $i >= 0; $i--) {
+        $ts  = strtotime("-$i months");
+        $key = date('Y-m', $ts);
+        $monthly_map[$key] = [
+            'label'   => $nama_bulan[(int) date('n', $ts)] . ' ' . date('y', $ts),
+            'revenue' => 0,
+            'crates'  => 0,
+        ];
+    }
+    $q_mon = mysqli_query(
+        $koneksi,
+        "SELECT DATE_FORMAT(COALESCE(tanggal_pesanan, DATE(dibuat_pada)), '%Y-%m') AS ym,
+                COALESCE(SUM(CASE WHEN total_bayar > 0 THEN total_bayar ELSE total_harga END), 0) AS rev,
+                COALESCE(SUM(jumlah_peti), 0) AS crt
+         FROM pesanan
+         WHERE status_pesanan != 'Dibatalkan'
+           AND COALESCE(tanggal_pesanan, DATE(dibuat_pada)) >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+         GROUP BY ym"
+    );
+    if ($q_mon) {
+        while ($mr = mysqli_fetch_assoc($q_mon)) {
+            if (isset($monthly_map[$mr['ym']])) {
+                $monthly_map[$mr['ym']]['revenue'] = (float) $mr['rev'];
+                $monthly_map[$mr['ym']]['crates']  = (int) $mr['crt'];
+            }
+        }
+    }
+    $monthlyHistory = array_values($monthly_map);
+
+    $nama_hari  = ['Sun'=>'Min','Mon'=>'Sen','Tue'=>'Sel','Wed'=>'Rab','Thu'=>'Kam','Fri'=>'Jum','Sat'=>'Sab'];
+    $weekly_map = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $ts  = strtotime("-$i days");
+        $key = date('Y-m-d', $ts);
+        $weekly_map[$key] = [
+            'label'   => $nama_hari[date('D', $ts)] ?? date('d/m', $ts),
+            'revenue' => 0,
+            'crates'  => 0,
+        ];
+    }
+    $q_wk = mysqli_query(
+        $koneksi,
+        "SELECT COALESCE(tanggal_pesanan, DATE(dibuat_pada)) AS tgl,
+                COALESCE(SUM(CASE WHEN total_bayar > 0 THEN total_bayar ELSE total_harga END), 0) AS rev,
+                COALESCE(SUM(jumlah_peti), 0) AS crt
+         FROM pesanan
+         WHERE status_pesanan != 'Dibatalkan'
+           AND COALESCE(tanggal_pesanan, DATE(dibuat_pada)) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+         GROUP BY tgl"
+    );
+    if ($q_wk) {
+        while ($wr = mysqli_fetch_assoc($q_wk)) {
+            if (isset($weekly_map[$wr['tgl']])) {
+                $weekly_map[$wr['tgl']]['revenue'] = (float) $wr['rev'];
+                $weekly_map[$wr['tgl']]['crates']  = (int) $wr['crt'];
+            }
+        }
+    }
+    $weeklyHistory = array_values($weekly_map);
+
     return [
         'varieties'      => $varieties,
-        'monthlyHistory' => [
-            ['label' => 'Jun', 'revenue' => 312000000, 'crates' => 1180],
-            ['label' => 'Jul', 'revenue' => 358000000, 'crates' => 1340],
-            ['label' => 'Agu', 'revenue' => 394500000, 'crates' => 1490],
-            ['label' => 'Sep', 'revenue' => 428000000, 'crates' => 1610],
-            ['label' => 'Okt', 'revenue' => 465200000, 'crates' => 1745],
-            ['label' => 'Nov', 'revenue' => 515750000, 'crates' => 1875]
-        ],
-        'weeklyHistory'  => [
-            ['label' => 'Sen', 'revenue' => 64500000, 'crates' => 235],
-            ['label' => 'Sel', 'revenue' => 72800000, 'crates' => 265],
-            ['label' => 'Rab', 'revenue' => 68200000, 'crates' => 250],
-            ['label' => 'Kam', 'revenue' => 81400000, 'crates' => 295],
-            ['label' => 'Jum', 'revenue' => 92000000, 'crates' => 335],
-            ['label' => 'Sab', 'revenue' => 76500000, 'crates' => 280],
-            ['label' => 'Min', 'revenue' => 60350000, 'crates' => 215]
-        ],
+        'monthlyHistory' => $monthlyHistory,
+        'weeklyHistory'  => $weeklyHistory,
         'recentUsers'    => $recentUsers,
         'mitraList'      => $mitraList,
         'shipments'      => $shipments,
@@ -371,7 +508,7 @@ if ($method === 'POST' && $path === '/auth/login') {
     exit;
 }
 
-// 3. POST /auth/google (Pengguna::loginGoogle — OAuth 2.0 Verifikasi Token)
+// 3. POST /auth/google (Pengguna::loginGoogle — OAuth 2.0 Verifikasi Token, wajib sudah terdaftar)
 if ($method === 'POST' && $path === '/auth/google') {
     $credential = (string) ($body['credential'] ?? $body['id_token'] ?? $body['access_token'] ?? '');
     if ($credential === '') {
@@ -381,7 +518,18 @@ if ($method === 'POST' && $path === '/auth/google') {
     }
 
     $pengguna = new Pengguna($koneksi);
-    $res      = $pengguna->loginGoogle($credential);
+    $res      = $pengguna->loginGoogle($credential, '', '', false);
+
+    if (!empty($res['belum_terdaftar'])) {
+        echo json_encode([
+            'success'         => false,
+            'belum_terdaftar' => true,
+            'email'           => $res['email'] ?? '',
+            'nama'            => $res['nama'] ?? '',
+            'pesan'           => $res['pesan'] ?? 'Akun Google Anda belum terdaftar! Silakan daftar terlebih dahulu.'
+        ]);
+        exit;
+    }
 
     if (!$res['sukses']) {
         http_response_code(401);
@@ -433,38 +581,170 @@ if ($method === 'POST' && $path === '/auth/register') {
         exit;
     }
 
-    // Jika mendaftar sebagai Mitra Grosir, wajib menyetujui persyaratan & mengunggah foto KTP atau NIB
+    // Jika mendaftar sebagai Mitra Grosir, wajib validasi ketat foto KTP atau NIB (tolak jika bukan KTP/NIB)
     $nama_file_ktp = null;
     if ($is_mitra) {
+        $jenis_dok_norm = ($jenis_dok === 'NIB') ? 'NIB' : 'KTP';
+        $digits_dok     = preg_replace('/\D+/', '', $nomor_dok);
+        if ($jenis_dok_norm === 'KTP' && strlen($digits_dok) !== 16) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Nomor NIK KTP tidak sesuai! Wajib terdiri dari tepat 16 digit angka.']);
+            exit;
+        }
+        if ($jenis_dok_norm === 'NIB' && strlen($digits_dok) !== 13) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Nomor NIB tidak sesuai! Wajib terdiri dari tepat 13 digit angka.']);
+            exit;
+        }
+
         $dir_ktp = dirname(__DIR__) . '/storage/ktp';
         if (!is_dir($dir_ktp)) {
             @mkdir($dir_ktp, 0775, true);
         }
 
+        $tmp_check = null;
+        $mime_dok  = '';
+        $ext_dok   = '';
+        $is_temp_decoded = false;
+
         if (!empty($_FILES['foto_ktp_nib']['tmp_name']) && is_uploaded_file($_FILES['foto_ktp_nib']['tmp_name'])) {
-            $tmp  = $_FILES['foto_ktp_nib']['tmp_name'];
-            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
-            $ext_map = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-            if (!isset($ext_map[$mime])) {
+            $tmp_check = $_FILES['foto_ktp_nib']['tmp_name'];
+            $mime_dok  = (new finfo(FILEINFO_MIME_TYPE))->file($tmp_check);
+            $ext_map   = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            if (!isset($ext_map[$mime_dok])) {
                 http_response_code(400);
-                echo json_encode(['error' => 'File KTP/NIB harus berupa gambar JPG, PNG, atau WEBP.']);
+                echo json_encode(['error' => 'Foto tidak sesuai! File KTP/NIB harus berupa gambar JPG, PNG, atau WEBP.']);
                 exit;
             }
-            $nama_file_ktp = strtolower($jenis_dok) . '_mitra_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext_map[$mime];
-            move_uploaded_file($tmp, $dir_ktp . '/' . $nama_file_ktp);
+            $ext_dok = $ext_map[$mime_dok];
         } elseif (!empty($body['foto_base64']) && preg_match('#^data:image/(jpeg|jpg|png|webp);base64,(.+)$#i', (string)$body['foto_base64'], $m)) {
-            $ext = strtolower($m[1]) === 'jpeg' ? 'jpg' : strtolower($m[1]);
+            $ext_dok = strtolower($m[1]) === 'jpeg' ? 'jpg' : strtolower($m[1]);
+            $mime_dok = $ext_dok === 'jpg' ? 'image/jpeg' : ('image/' . $ext_dok);
             $bin = base64_decode($m[2]);
             if ($bin !== false) {
-                $nama_file_ktp = strtolower($jenis_dok) . '_mitra_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-                file_put_contents($dir_ktp . '/' . $nama_file_ktp, $bin);
+                $tmp_check = tempnam(sys_get_temp_dir(), 'ktpnib_');
+                file_put_contents($tmp_check, $bin);
+                $is_temp_decoded = true;
             }
         }
 
-        if (!$nama_file_ktp) {
+        if (!$tmp_check || !is_file($tmp_check)) {
             http_response_code(400);
             echo json_encode(['error' => 'Pendaftaran Mitra Grosir wajib mengunggah foto KTP atau NIB.']);
             exit;
+        }
+
+        // 1. Cek ukuran file (15 KB - 5 MB) & dimensi gambar asli
+        $fsize = @filesize($tmp_check) ?: 0;
+        $img_info = @getimagesize($tmp_check);
+        if ($fsize < 15360 || $fsize > 5 * 1024 * 1024 || !$img_info) {
+            if ($is_temp_decoded) @unlink($tmp_check);
+            http_response_code(400);
+            echo json_encode(['error' => 'Foto tidak sesuai! Ukuran file KTP/NIB wajib 15 KB – 5 MB dan berupa gambar valid.']);
+            exit;
+        }
+        $img_w = (int) ($img_info[0] ?? 0);
+        $img_h = (int) ($img_info[1] ?? 0);
+        if ($img_w < 400 || $img_h < 250) {
+            if ($is_temp_decoded) @unlink($tmp_check);
+            http_response_code(400);
+            echo json_encode(['error' => 'Foto tidak sesuai! Resolusi terlalu kecil (' . $img_w . 'x' . $img_h . 'px). Unggah foto ' . $jenis_dok_norm . ' yang jelas.']);
+            exit;
+        }
+        if ($jenis_dok_norm === 'KTP') {
+            $ratio = $img_h > 0 ? ($img_w / $img_h) : 0;
+            if ($ratio < 1.15 || $ratio > 2.20) {
+                if ($is_temp_decoded) @unlink($tmp_check);
+                http_response_code(400);
+                echo json_encode(['error' => 'Foto tidak sesuai! Foto KTP harus berbentuk kartu horizontal (landscape), bukan foto biasa/portrait.']);
+                exit;
+            }
+        }
+
+        // 2. Verifikasi AI Vision (Gemini API jika GEMINI_API_KEY diisi di .env)
+        $gemini_key = trim((string) (getenv('GEMINI_API_KEY') ?: ''));
+        $verified_by_ai = false;
+        if ($gemini_key !== '' && function_exists('curl_init')) {
+            $b64_img = base64_encode((string) file_get_contents($tmp_check));
+            $prompt_ai = "Periksa gambar ini dengan sangat ketat. Apakah gambar ini benar-benar foto dokumen {$jenis_dok_norm} resmi Indonesia (KTP elektronik Indonesia atau dokumen NIB/OSS Indonesia), BUKAN foto selfie, bukan foto pemandangan, bukan meme, bukan screenshot acak? Jawab HANYA dalam JSON valid tanpa markdown: {\"valid\": true/false, \"detected\": \"KTP|NIB|OTHER\", \"reason\": \"alasan singkat bahasa Indonesia\"}";
+            $payload_ai = json_encode([
+                'contents' => [[
+                    'parts' => [
+                        ['text' => $prompt_ai],
+                        ['inline_data' => ['mime_type' => $mime_dok, 'data' => $b64_img]]
+                    ]
+                ]],
+                'generationConfig' => ['temperature' => 0.0]
+            ]);
+            $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' . urlencode($gemini_key));
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => $payload_ai,
+                CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 20,
+            ]);
+            $resp_ai = curl_exec($ch);
+            $http_ai = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($http_ai === 200 && $resp_ai) {
+                $j_ai = json_decode($resp_ai, true);
+                $txt_ai = (string) ($j_ai['candidates'][0]['content']['parts'][0]['text'] ?? '');
+                if (preg_match('/\{.*\}/s', $txt_ai, $jm)) {
+                    $parsed_ai = json_decode($jm[0], true);
+                    if (is_array($parsed_ai) && array_key_exists('valid', $parsed_ai)) {
+                        $verified_by_ai = true;
+                        $det_ai = strtoupper((string) ($parsed_ai['detected'] ?? 'OTHER'));
+                        if (empty($parsed_ai['valid']) || ($det_ai !== $jenis_dok_norm)) {
+                            if ($is_temp_decoded) @unlink($tmp_check);
+                            $reason_ai = trim((string) ($parsed_ai['reason'] ?? 'Gambar bukan dokumen ' . $jenis_dok_norm . ' yang sah.'));
+                            http_response_code(400);
+                            echo json_encode(['error' => 'Foto tidak sesuai! ' . $reason_ai . ' Pendaftaran Mitra ditolak.']);
+                            exit;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Verifikasi OCR Keyword Ketat (Server Tesseract jika tersedia, atau hasil OCR klien)
+        if (!$verified_by_ai) {
+            $ocr_raw = trim((string) ($body['ocr_text'] ?? ''));
+            if (function_exists('shell_exec') && trim((string) @shell_exec('which tesseract 2>/dev/null')) !== '') {
+                $srv_ocr = @shell_exec('tesseract ' . escapeshellarg($tmp_check) . ' stdout -l ind+eng 2>/dev/null');
+                if (is_string($srv_ocr) && trim($srv_ocr) !== '') {
+                    $ocr_raw = $srv_ocr;
+                }
+            }
+            $ocr_upper = preg_replace('/\s+/', ' ', strtoupper($ocr_raw));
+            $kw_list = ($jenis_dok_norm === 'NIB')
+                ? ['NOMOR INDUK BERUSAHA', 'INDUK BERUSAHA', 'NIB', 'OSS', 'ONLINE SINGLE SUBMISSION', 'PEMERINTAH REPUBLIK INDONESIA', 'REPUBLIK INDONESIA', 'LEMBAGA OSS', 'PERIZINAN BERUSAHA', 'KBLI', 'NPWP', 'BKPM', 'INVESTASI', 'PELAKU USAHA', 'ALAMAT USAHA', 'RISIKO', 'IZIN USAHA', 'KEMENTERIAN', 'BADAN KOORDINASI']
+                : ['PROVINSI', 'KABUPATEN', 'KOTA', 'NIK', 'NAMA', 'TEMPAT', 'LAHIR', 'JENIS KELAMIN', 'KELAMIN', 'ALAMAT', 'RT/RW', 'KEL/DESA', 'DESA', 'KECAMATAN', 'AGAMA', 'STATUS PERKAWINAN', 'PERKAWINAN', 'PEKERJAAN', 'KEWARGANEGARAAN', 'BERLAKU HINGGA', 'SEUMUR HIDUP', 'WNI', 'GOL. DARAH', 'DARAH'];
+            $hits = 0;
+            foreach ($kw_list as $kw) {
+                if (strpos($ocr_upper, $kw) !== false) {
+                    $hits++;
+                }
+            }
+            $digits_in_ocr = preg_replace('/[^\d]+/', ' ', $ocr_upper);
+            $has_id_digits = ($jenis_dok_norm === 'KTP')
+                ? (bool) preg_match('/\b\d{16}\b/', $digits_in_ocr)
+                : (bool) preg_match('/\b\d{13}\b/', $digits_in_ocr);
+
+            if (!($hits >= 2 || ($has_id_digits && $hits >= 1))) {
+                if ($is_temp_decoded) @unlink($tmp_check);
+                http_response_code(400);
+                echo json_encode(['error' => 'Foto tidak sesuai! Gambar yang diunggah tidak terdeteksi sebagai foto ' . $jenis_dok_norm . ' asli/valid. Pendaftaran Mitra ditolak.']);
+                exit;
+            }
+        }
+
+        // Lolos semua verifikasi -> simpan file KTP/NIB
+        $nama_file_ktp = strtolower($jenis_dok_norm) . '_mitra_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext_dok;
+        if ($is_temp_decoded) {
+            rename($tmp_check, $dir_ktp . '/' . $nama_file_ktp);
+        } else {
+            move_uploaded_file($tmp_check, $dir_ktp . '/' . $nama_file_ktp);
         }
     }
 
@@ -495,7 +775,7 @@ if ($method === 'POST' && $path === '/auth/register') {
         mysqli_query(
             $koneksi,
             "INSERT INTO mitra (user_id, nama_usaha, pic, email, no_hp, kota, kuota_mingguan, dokumen, foto_ktp, batas_minimal, status_verifikasi, status)
-             VALUES ($user_id, '$usaha_s', '$nama_s', '$ident_s', '$wa_s', '$kota_s', '2,5 Ton / Minggu', '$dok_lbl', '$ktp_s', 20, 'disetujui', 'disetujui')"
+             VALUES ($user_id, '$usaha_s', '$nama_s', '$ident_s', '$wa_s', '$kota_s', '2,5 Ton / Minggu', '$dok_lbl', '$ktp_s', 20, 'pending', 'pending')"
         );
     }
 
@@ -513,7 +793,6 @@ if ($method === 'POST' && $path === '/auth/register') {
         'foto_ktp_nib' => $nama_file_ktp,
     ];
     $_SESSION['user'] = $user_reg;
-    @file_put_contents('/home/diding/.gemini/antigravity/brain/55271926-0d04-48e0-90d4-b2faac62d4f9/scratch/ugm_active_session.json', json_encode($user_reg));
 
     $state = ambilStateMySQL($koneksi);
     echo json_encode([
@@ -603,8 +882,19 @@ if ($method === 'POST' && $path === '/orders/eceran') {
 if ($method === 'POST' && ($path === '/orders/grosir' || $path === '/orders')) {
     $u       = wajibRole('mitra', 'admin');
     $user_id = (int) $u['id_pengguna'];
-    $map_var = ['gedong' => 1, 'harum' => 2, 'manalagi' => 3, 'cengkir' => 4];
-    $prod_id = (int) ($body['produk_id'] ?? $body['id_produk'] ?? ($map_var[$body['varietyId'] ?? 'gedong'] ?? 1));
+    $var_raw = (string) ($body['varietyId'] ?? '');
+    $var_num = (int) preg_replace('/[^0-9]/', '', $var_raw);
+    $prod_id = (int) ($body['produk_id'] ?? $body['id_produk'] ?? ($var_num > 0 ? $var_num : 0));
+    if ($prod_id <= 0) {
+        $qfp = mysqli_query($koneksi, "SELECT id FROM produk ORDER BY id ASC LIMIT 1");
+        $rfp = $qfp ? mysqli_fetch_assoc($qfp) : null;
+        $prod_id = (int) ($rfp['id'] ?? 0);
+    }
+    if ($prod_id <= 0) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Belum ada produk di database. Tambahkan produk terlebih dahulu.']);
+        exit;
+    }
     $jml_kg  = (int) ($body['jumlah_kg'] ?? ((int) ($body['crates'] ?? 10) * 10));
 
     if ($jml_kg < 20) {
@@ -654,15 +944,24 @@ if ($method === 'POST' && ($path === '/orders/grosir' || $path === '/orders')) {
     exit;
 }
 
-// 9. PATCH / POST /shipments/advance
+// 9. PATCH / POST /shipments/advance (Mendukung tabel pengiriman DAN tabel pesanan)
 if (($method === 'PATCH' || $method === 'POST') && $path === '/shipments/advance') {
     $u  = wajibRole('admin');
-    $sj = mysqli_real_escape_string($koneksi, $body['id'] ?? '');
+    $sj = mysqli_real_escape_string($koneksi, (string) ($body['id'] ?? ''));
     $q  = mysqli_query($koneksi, "SELECT * FROM pengiriman WHERE no_surat_jalan = '$sj' LIMIT 1");
     $s  = $q ? mysqli_fetch_assoc($q) : null;
     if ($s) {
         $next = $s['status'] === 'packing' ? 'transit' : 'tiba';
         mysqli_query($koneksi, "UPDATE pengiriman SET status = '$next' WHERE id = " . (int) $s['id']);
+    } else {
+        $qp = mysqli_query($koneksi, "SELECT id, status_pesanan, status FROM pesanan WHERE no_invoice = '$sj' LIMIT 1");
+        $ps = $qp ? mysqli_fetch_assoc($qp) : null;
+        if ($ps) {
+            $cur = strtolower((string) ($ps['status_pesanan'] ?: $ps['status']));
+            $next_p = (strpos($cur, 'kirim') !== false) ? 'Selesai' : 'Dikirim';
+            $next_b = ($next_p === 'Selesai') ? 'delivered' : 'dropping_off';
+            mysqli_query($koneksi, "UPDATE pesanan SET status_pesanan = '$next_p', status = '$next_p', status_biteship = '$next_b' WHERE id = " . (int) $ps['id']);
+        }
     }
     $state = ambilStateMySQL($koneksi);
     echo json_encode(['state' => saringState($state, $u)]);
@@ -842,15 +1141,28 @@ if ($method === 'POST' && $path === '/orders/sync') {
             $user_id = (int) $ru['id'];
         }
     }
-    if ($user_id <= 0) {
-        $user_id = 3; // Default pelanggan
+    $uid_sql = $user_id > 0 ? (string) $user_id : 'NULL';
+    $prod_id_sync = (int) ($body['produk_id'] ?? 0);
+    if ($prod_id_sync <= 0 && !empty($body['varietas'])) {
+        $var_find = mysqli_real_escape_string($koneksi, trim((string) $body['varietas']));
+        $qpf = mysqli_query($koneksi, "SELECT id FROM produk WHERE nama_varietas = '$var_find' LIMIT 1");
+        if ($qpf && ($rpf = mysqli_fetch_assoc($qpf))) {
+            $prod_id_sync = (int) $rpf['id'];
+        }
     }
+    $prod_sql = $prod_id_sync > 0 ? (string) $prod_id_sync : 'NULL';
 
     $no_inv   = mysqli_real_escape_string($koneksi, trim((string) ($body['no_invoice'] ?? ('INV-UGM-' . date('Ym') . '-' . rand(10000, 99999)))));
     $varietas = mysqli_real_escape_string($koneksi, trim((string) ($body['varietas'] ?? 'Mangga Gedong Gincu Super Grade A')));
     $peti     = max(1, (int) ($body['jumlah_peti'] ?? $body['crates'] ?? 1));
-    $kg       = max(10, (int) ($body['jumlah_kg'] ?? ($peti * 10)));
-    $tipe     = ($kg >= 20 || ($body['role'] ?? '') === 'mitra') ? 'grosir' : 'eceran';
+    $kg       = max(1, (int) ($body['jumlah_kg'] ?? ($peti * 10)));
+    $role_eff = (string) ($u_sess['role'] ?? ($body['role'] ?? 'user'));
+    if ($role_eff === 'user' && $kg > 19) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Pesanan melebihi batas maksimal 19 Kg untuk Pelanggan Umum. Untuk memesan 20 Kg atau lebih, silakan daftar menjadi Mitra Grosir UGM!']);
+        exit;
+    }
+    $tipe     = ($role_eff === 'mitra' || $kg >= 20) ? 'grosir' : 'eceran';
     $unit_p   = (float) ($body['unit_price'] ?? ($tipe === 'grosir' ? 275000 : 320000));
     $tot_hrg  = (float) ($body['total_harga'] ?? ($peti * $unit_p));
     $ongkir   = (float) ($body['ongkir'] ?? 25000);
@@ -872,7 +1184,7 @@ if ($method === 'POST' && $path === '/orders/sync') {
         mysqli_query(
             $koneksi,
             "INSERT INTO pesanan (no_invoice, user_id, produk_id, varietas, jumlah_kg, jumlah_peti, tipe_pesanan, total_harga, ongkir, kurir_company, kurir_type, resi, status_biteship, total_bayar, metode_bayar, alamat_tujuan, no_wa, batch_fifo, status_pesanan, status, status_cetak_mitra)
-             VALUES ('$no_inv', $user_id, 1, '$varietas', $kg, $peti, '$tipe', $tot_hrg, $ongkir, 'jne', 'reg', '$resi_c', 'confirmed', $tot_byr, '$metode', '$alamat', '$no_wa', 'BATCH-SYNC', '$status_p', '$status_p', 'antrean')"
+             VALUES ('$no_inv', $uid_sql, $prod_sql, '$varietas', $kg, $peti, '$tipe', $tot_hrg, $ongkir, 'jne', 'reg', '$resi_c', 'confirmed', $tot_byr, '$metode', '$alamat', '$no_wa', 'BATCH-SYNC', '$status_p', '$status_p', 'antrean')"
         );
         $pid = (int) mysqli_insert_id($koneksi);
         if ($pid > 0) {
@@ -925,14 +1237,6 @@ if ($method === 'POST' && $path === '/midtrans/notification') {
 // 1b. GET /auth/me (Cek status login session saat ini untuk proteksi beli di Katalog FE)
 if ($method === 'GET' && $path === '/auth/me') {
     $u = $_SESSION['user'] ?? null;
-    $sess_bridge = '/home/diding/.gemini/antigravity/brain/55271926-0d04-48e0-90d4-b2faac62d4f9/scratch/ugm_active_session.json';
-    if (empty($u['id_pengguna']) && is_file($sess_bridge)) {
-        $cached = json_decode((string) @file_get_contents($sess_bridge), true);
-        if (is_array($cached) && !empty($cached['id_pengguna'])) {
-            $_SESSION['user'] = $cached;
-            $u = $cached;
-        }
-    }
     if (!empty($u['id_pengguna'])) {
         echo json_encode([
             'loggedIn' => true,
@@ -967,16 +1271,9 @@ if ($method === 'POST' && $path === '/midtrans/snap') {
 
     // Simpan ke tabel pesanan & pembayaran + antrean cetak struk perangkat Mitra
     $u_sess = $_SESSION['user'] ?? [];
-    $sess_bridge = '/home/diding/.gemini/antigravity/brain/55271926-0d04-48e0-90d4-b2faac62d4f9/scratch/ugm_active_session.json';
-    if (empty($u_sess['id_pengguna']) && is_file($sess_bridge)) {
-        $cached = json_decode((string) @file_get_contents($sess_bridge), true);
-        if (is_array($cached) && !empty($cached['id_pengguna'])) {
-            $u_sess = $cached;
-        }
-    }
     $uid       = (int) ($u_sess['id_pengguna'] ?? 0);
     $role_sess = (string) ($u_sess['role'] ?? 'user');
-    $no_wa     = (string) ($body['phone'] ?? '081333333333');
+    $no_wa     = (string) ($body['phone'] ?? '');
     $em_input  = trim((string) ($body['email'] ?? ''));
 
     if ($uid <= 0 && $em_input !== '') {
@@ -987,15 +1284,21 @@ if ($method === 'POST' && $path === '/midtrans/snap') {
             $role_sess = (string) $ru['role'];
         }
     }
-    if ($uid <= 0) {
-        $uid = 3;
-    } else {
+    if ($uid > 0 && $no_wa !== '') {
         // Sinkronkan nomor WA terbaru ke tabel users utama agar Bot WA langsung mengenali nama pelanggan
         $wa_clean_s = mysqli_real_escape_string($koneksi, $no_wa);
         @$koneksi->query("UPDATE users SET no_wa = '$wa_clean_s', no_hp = '$wa_clean_s' WHERE id = $uid");
     }
+    $uid_param = $uid > 0 ? $uid : null;
 
-    $tipe_pes      = ($role_sess === 'mitra' || ((int)($body['total_kg'] ?? 10) >= 20)) ? 'grosir' : 'eceran';
+    $jumlah_kg_in = max(1, (int) ($body['total_kg'] ?? 10));
+    if ($role_sess === 'user' && $jumlah_kg_in > 19) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Pesanan melebihi batas maksimal 19 Kg untuk Pelanggan Umum. Untuk memesan 20 Kg atau lebih, silakan daftar menjadi Mitra Grosir UGM!']);
+        exit;
+    }
+
+    $tipe_pes      = ($role_sess === 'mitra' || ($jumlah_kg_in >= 20)) ? 'grosir' : 'eceran';
     $no_inv        = (string) ($body['invoice_no'] ?? ('INV-UGM-' . date('Ym') . '-' . random_int(10000, 99999)));
     $produk_id     = (int) ($body['produk_id'] ?? 1);
     $varietas      = (string) ($body['varietas'] ?? 'Mangga Gedong Gincu Super Grade A');
@@ -1026,7 +1329,7 @@ if ($method === 'POST' && $path === '/midtrans/snap') {
         );
         $st_p->bind_param(
             'siissiiddissssssssss',
-            $no_inv, $uid, $produk_id, $tipe_pes, $varietas, $jumlah_kg, $jumlah_peti,
+            $no_inv, $uid_param, $produk_id, $tipe_pes, $varietas, $jumlah_kg, $jumlah_peti,
             $total_produk, $gross, $ongkir, $kurir_comp, $kurir_type,
             $alamat_tujuan, $no_wa, $metode_lbl, $status_awal, $status_awal, $batch_fifo,
             $tgl_now, $payload_struk
@@ -1097,6 +1400,137 @@ if ($method === 'POST' && $path === '/midtrans/simulate-settlement') {
     echo json_encode([
         'ok'   => true,
         'data' => array_merge($res, $info),
+    ]);
+    exit;
+}
+
+// =========================================================
+// 15b. POST /orders/cod (Pesanan COD / Ambil di Mitra — Untuk Role User & Mitra)
+//      Langsung masuk database & tampil di Riwayat Invoice Admin
+// =========================================================
+if ($method === 'POST' && $path === '/orders/cod') {
+    $u_sess    = $_SESSION['user'] ?? [];
+    $uid       = (int) ($u_sess['id_pengguna'] ?? 0);
+    $role_sess = (string) ($u_sess['role'] ?? 'user');
+    $em_input  = trim((string) ($body['email'] ?? ($u_sess['email'] ?? '')));
+    if ($uid <= 0 && $em_input !== '') {
+        $em_s = mysqli_real_escape_string($koneksi, $em_input);
+        $qu   = mysqli_query($koneksi, "SELECT id, role FROM users WHERE email = '$em_s' LIMIT 1");
+        if ($qu && ($ru = mysqli_fetch_assoc($qu))) {
+            $uid       = (int) $ru['id'];
+            $role_sess = (string) $ru['role'];
+        }
+    }
+
+    $jumlah_kg = max(1, (int) ($body['total_kg'] ?? 10));
+    if ($role_sess === 'user' && $jumlah_kg > 19) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Pesanan melebihi batas maksimal 19 Kg untuk Pelanggan Umum. Untuk memesan 20 Kg atau lebih, silakan daftar menjadi Mitra Grosir UGM!']);
+        exit;
+    }
+
+    $uid_param     = $uid > 0 ? $uid : null;
+    $tipe_pes      = ($role_sess === 'mitra' || $jumlah_kg >= 20) ? 'grosir' : 'eceran';
+    $no_inv        = (string) ($body['invoice_no'] ?? ('INV-COD-' . date('Ym') . '-' . random_int(10000, 99999)));
+    $produk_id     = (int) ($body['produk_id'] ?? 1);
+    $varietas      = (string) ($body['varietas'] ?? 'Mangga Grade A');
+    $jumlah_peti   = max(1, (int) ceil($jumlah_kg / 10));
+    $gross         = max(1000, (int) ($body['gross_amount'] ?? 0));
+    $alamat_tujuan = 'Ambil di Lokasi Mitra — Desa Krasak, Kec. Jatibarang, Indramayu 45273';
+    $no_wa         = (string) ($body['phone'] ?? '');
+    $metode_lbl    = 'COD / Tunai (Ambil di Mitra)';
+    $status_awal   = 'Menunggu Pembayaran';
+    $batch_fifo    = 'PICKUP-MITRA-' . date('md');
+    $tgl_now       = date('Y-m-d');
+    $payload_struk = isset($body['receipt_payload']) ? json_encode($body['receipt_payload'], JSON_UNESCAPED_UNICODE) : null;
+
+    $st_p = $koneksi->prepare(
+        "INSERT INTO pesanan
+            (no_invoice, user_id, produk_id, tipe_pesanan, varietas, jumlah_kg, jumlah_peti,
+             total_harga, total_bayar, ongkir, kurir_company, kurir_type, resi,
+             alamat_tujuan, no_wa, metode_bayar, status_pesanan, status, batch_fifo,
+             tanggal_pesanan, status_cetak_mitra, payload_struk)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pickup', 'mitra', '', ?, ?, ?, ?, ?, ?, ?, 'antrean', ?)"
+    );
+    $st_p->bind_param(
+        'siissiiddsssssssss',
+        $no_inv, $uid_param, $produk_id, $tipe_pes, $varietas, $jumlah_kg, $jumlah_peti,
+        $gross, $gross, $alamat_tujuan, $no_wa, $metode_lbl, $status_awal, $status_awal, $batch_fifo,
+        $tgl_now, $payload_struk
+    );
+    $st_p->execute();
+    $pesanan_id = (int) $koneksi->insert_id;
+
+    $pembayaran_id = 0;
+    if ($pesanan_id > 0) {
+        $ord_id = 'COD-' . time() . '-' . random_int(100, 999);
+        $st_b   = $koneksi->prepare(
+            "INSERT INTO pembayaran (pesanan_id, order_id, token_transaksi, metode_bayar, nominal, status_bayar)
+             VALUES (?, ?, 'COD-TUNAI', 'COD / Tunai (Ambil di Mitra)', ?, 'belum_bayar')"
+        );
+        $st_b->bind_param('isd', $pesanan_id, $ord_id, $gross);
+        $st_b->execute();
+        $pembayaran_id = (int) $koneksi->insert_id;
+    }
+
+    http_response_code(201);
+    echo json_encode([
+        'ok'            => true,
+        'no_invoice'    => $no_inv,
+        'pesanan_id'    => $pesanan_id,
+        'pembayaran_id' => $pembayaran_id,
+        'status'        => $status_awal
+    ]);
+    exit;
+}
+
+// =========================================================
+// 15c. POST /orders/cash-settle (Admin Setting Uang Tunai & Kembalian + Tandai Lunas)
+// =========================================================
+if ($method === 'POST' && $path === '/orders/cash-settle') {
+    $u          = wajibRole('admin');
+    $pesanan_id = (int) ($body['pesanan_id'] ?? 0);
+    $no_invoice = trim((string) ($body['no_invoice'] ?? ''));
+    $uang_tunai = max(0, (int) ($body['uang_tunai'] ?? 0));
+
+    if ($pesanan_id <= 0 && $no_invoice !== '') {
+        $inv_s = mysqli_real_escape_string($koneksi, $no_invoice);
+        $qp    = mysqli_query($koneksi, "SELECT id, total_bayar, total_harga FROM pesanan WHERE no_invoice = '$inv_s' LIMIT 1");
+        $row   = $qp ? mysqli_fetch_assoc($qp) : null;
+    } else {
+        $qp    = mysqli_query($koneksi, "SELECT id, total_bayar, total_harga FROM pesanan WHERE id = $pesanan_id LIMIT 1");
+        $row   = $qp ? mysqli_fetch_assoc($qp) : null;
+    }
+
+    if (!$row) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Pesanan tidak ditemukan.']);
+        exit;
+    }
+
+    $pid       = (int) $row['id'];
+    $total_tag = (int) round((float) ($row['total_bayar'] ?: $row['total_harga'] ?: 0));
+    if ($uang_tunai < $total_tag) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Nominal uang tunai (Rp ' . number_format($uang_tunai, 0, ',', '.') . ') kurang dari total tagihan (Rp ' . number_format($total_tag, 0, ',', '.') . ').']);
+        exit;
+    }
+    $kembalian = $uang_tunai - $total_tag;
+
+    $st = $koneksi->prepare("UPDATE pesanan SET uang_tunai = ?, uang_kembalian = ?, status_pesanan = 'Selesai', status = 'Selesai' WHERE id = ?");
+    $st->bind_param('iii', $uang_tunai, $kembalian, $pid);
+    $st->execute();
+
+    mysqli_query($koneksi, "UPDATE pembayaran SET status_bayar = 'lunas', tanggal_bayar = NOW() WHERE pesanan_id = $pid");
+
+    $state = ambilStateMySQL($koneksi);
+    echo json_encode([
+        'ok'             => true,
+        'pesanan_id'     => $pid,
+        'total_tagihan'  => $total_tag,
+        'uang_tunai'     => $uang_tunai,
+        'uang_kembalian' => $kembalian,
+        'state'          => saringState($state, $u)
     ]);
     exit;
 }
@@ -1332,6 +1766,564 @@ if ($method === 'POST' && $path === '/wa/send-po') {
         'terkirim' => (bool) ($hasil_wa['terkirim'] ?? false),
         'pesan'    => $pesan_bot,
     ]);
+    exit;
+}
+
+// =========================================================
+// 20. CRUD PRODUK MANGGA (/produk & /produk/{id})
+// =========================================================
+if ($method === 'GET' && ($path === '/produk' || $path === '/products')) {
+    $state = saringState(ambilStateMySQL($koneksi), []);
+    echo json_encode([
+        'ok'        => true,
+        'products'  => $state['varieties'],
+        'varieties' => $state['varieties'],
+    ]);
+    exit;
+}
+
+if ($method === 'POST' && ($path === '/produk' || $path === '/products')) {
+    $u = wajibRole('admin');
+    $nama      = trim((string) ($body['nama_varietas'] ?? $body['name'] ?? ''));
+    $asal      = trim((string) ($body['asal'] ?? $body['origin'] ?? ''));
+    $grade     = trim((string) ($body['grade'] ?? 'Grade A'));
+    $brix      = trim((string) ($body['brix'] ?? '16 - 18° Brix'));
+    $kategori  = trim((string) ($body['kategori'] ?? 'premium'));
+    $deskripsi = trim((string) ($body['deskripsi'] ?? ''));
+    $berat_p   = max(1, (int) ($body['berat_per_peti'] ?? 10));
+    $stok_kg   = max(0, (int) ($body['stok_kg'] ?? 0));
+    $hrg_ecer  = max(0, (float) ($body['harga_eceran'] ?? 0));
+    $hrg_gros  = max(0, (float) ($body['harga_grosir'] ?? 0));
+    $hrg_peti  = max(0, (int) ($body['harga_per_peti'] ?? $body['pricePerCrate'] ?? ($hrg_gros > 0 ? $hrg_gros * $berat_p : $hrg_ecer * $berat_p)));
+
+    if ($nama === '') {
+        http_response_code(400);
+        echo json_encode(['error' => 'Nama varietas produk wajib diisi.']);
+        exit;
+    }
+
+    $gambar = simpanGambarProduk();
+    if ($gambar === null && !empty($body['gambar'])) {
+        $gambar = trim((string) $body['gambar']);
+    }
+
+    $st = $koneksi->prepare(
+        "INSERT INTO produk (nama_varietas, varian_mangga, asal, grade, brix, kategori, deskripsi, gambar, berat_per_peti, stok_kg, harga_eceran, harga_grosir, harga_per_peti)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    );
+    $st->bind_param('ssssssssiiddi', $nama, $nama, $asal, $grade, $brix, $kategori, $deskripsi, $gambar, $berat_p, $stok_kg, $hrg_ecer, $hrg_gros, $hrg_peti);
+    $st->execute();
+    $new_id = (int) $koneksi->insert_id;
+
+    $state = ambilStateMySQL($koneksi);
+    http_response_code(201);
+    echo json_encode(['ok' => true, 'id' => $new_id, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+if (in_array($method, ['PUT', 'PATCH', 'POST'], true) && preg_match('#^/produ(?:k|cts)/(\d+)$#', $path, $m)) {
+    $u      = wajibRole('admin');
+    $pid    = (int) $m[1];
+    $q_old  = mysqli_query($koneksi, "SELECT * FROM produk WHERE id = $pid LIMIT 1");
+    $old    = $q_old ? mysqli_fetch_assoc($q_old) : null;
+    if (!$old) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Produk tidak ditemukan.']);
+        exit;
+    }
+
+    $nama      = trim((string) ($body['nama_varietas'] ?? $body['name'] ?? $old['nama_varietas']));
+    $asal      = trim((string) ($body['asal'] ?? $body['origin'] ?? $old['asal']));
+    $grade     = trim((string) ($body['grade'] ?? $old['grade'] ?? 'Grade A'));
+    $brix      = trim((string) ($body['brix'] ?? $old['brix'] ?? '16 - 18° Brix'));
+    $kategori  = trim((string) ($body['kategori'] ?? $old['kategori'] ?? 'premium'));
+    $deskripsi = trim((string) ($body['deskripsi'] ?? $old['deskripsi'] ?? ''));
+    $berat_p   = max(1, (int) ($body['berat_per_peti'] ?? $old['berat_per_peti'] ?? 10));
+    $stok_kg   = max(0, (int) ($body['stok_kg'] ?? $old['stok_kg']));
+    $hrg_ecer  = max(0, (float) ($body['harga_eceran'] ?? $old['harga_eceran']));
+    $hrg_gros  = max(0, (float) ($body['harga_grosir'] ?? $old['harga_grosir']));
+    $hrg_peti  = max(0, (int) ($body['harga_per_peti'] ?? $body['pricePerCrate'] ?? $old['harga_per_peti']));
+
+    $gambar = simpanGambarProduk();
+    if ($gambar === null) {
+        $gambar = isset($body['gambar']) && trim((string) $body['gambar']) !== '' ? trim((string) $body['gambar']) : ($old['gambar'] ?? '');
+    }
+
+    $st = $koneksi->prepare(
+        "UPDATE produk SET nama_varietas=?, varian_mangga=?, asal=?, grade=?, brix=?, kategori=?, deskripsi=?, gambar=?, berat_per_peti=?, stok_kg=?, harga_eceran=?, harga_grosir=?, harga_per_peti=?
+         WHERE id=?"
+    );
+    $st->bind_param('ssssssssiiddii', $nama, $nama, $asal, $grade, $brix, $kategori, $deskripsi, $gambar, $berat_p, $stok_kg, $hrg_ecer, $hrg_gros, $hrg_peti, $pid);
+    $st->execute();
+
+    $state = ambilStateMySQL($koneksi);
+    echo json_encode(['ok' => true, 'id' => $pid, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+if ($method === 'DELETE' && preg_match('#^/produ(?:k|cts)/(\d+)$#', $path, $m)) {
+    $u   = wajibRole('admin');
+    $pid = (int) $m[1];
+    $st  = $koneksi->prepare("DELETE FROM produk WHERE id = ?");
+    $st->bind_param('i', $pid);
+    $st->execute();
+
+    $state = ambilStateMySQL($koneksi);
+    echo json_encode(['ok' => true, 'deleted_id' => $pid, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+// =========================================================
+// 21. CRUD USERS (/users & /users/{id})
+// =========================================================
+if ($method === 'GET' && $path === '/users') {
+    wajibRole('admin');
+    $rows = [];
+    $q    = mysqli_query($koneksi, "SELECT id, nama, email, no_hp, no_wa, kota, role, status, dibuat_pada FROM users ORDER BY id DESC");
+    if ($q) {
+        while ($r = mysqli_fetch_assoc($q)) $rows[] = $r;
+    }
+    echo json_encode(['ok' => true, 'users' => $rows]);
+    exit;
+}
+
+if ($method === 'POST' && $path === '/users') {
+    $u      = wajibRole('admin');
+    $nama   = trim((string) ($body['nama'] ?? $body['name'] ?? ''));
+    $email  = trim((string) ($body['email'] ?? ''));
+    $pass   = (string) ($body['password'] ?? '123456');
+    $no_hp  = trim((string) ($body['no_hp'] ?? $body['no_wa'] ?? ''));
+    $kota   = trim((string) ($body['kota'] ?? ''));
+    $role   = in_array($body['role'] ?? 'user', ['admin', 'mitra', 'user'], true) ? $body['role'] : 'user';
+    $status = ($body['status'] ?? 'aktif') === 'nonaktif' ? 'nonaktif' : 'aktif';
+
+    if ($nama === '' || $email === '') {
+        http_response_code(400);
+        echo json_encode(['error' => 'Nama dan email wajib diisi.']);
+        exit;
+    }
+    $em_s = mysqli_real_escape_string($koneksi, $email);
+    $cek  = mysqli_query($koneksi, "SELECT id FROM users WHERE email = '$em_s' LIMIT 1");
+    if ($cek && mysqli_num_rows($cek) > 0) {
+        http_response_code(409);
+        echo json_encode(['error' => 'Email sudah terdaftar.']);
+        exit;
+    }
+    $hash       = password_hash($pass !== '' ? $pass : '123456', PASSWORD_DEFAULT);
+    $batas_maks = $role === 'user' ? 19 : 0;
+    $batas_min  = $role === 'mitra' ? 20 : 0;
+
+    $st = $koneksi->prepare(
+        "INSERT INTO users (nama, email, password, no_hp, no_wa, kota, role, batas_maksimal, batas_minimal, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    );
+    $st->bind_param('sssssssiis', $nama, $email, $hash, $no_hp, $no_hp, $kota, $role, $batas_maks, $batas_min, $status);
+    $st->execute();
+
+    $state = ambilStateMySQL($koneksi);
+    http_response_code(201);
+    echo json_encode(['ok' => true, 'id' => (int) $koneksi->insert_id, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+if (in_array($method, ['PUT', 'PATCH'], true) && preg_match('#^/users/(\d+)$#', $path, $m)) {
+    $u   = wajibRole('admin');
+    $uid = (int) $m[1];
+    $q   = mysqli_query($koneksi, "SELECT * FROM users WHERE id = $uid LIMIT 1");
+    $old = $q ? mysqli_fetch_assoc($q) : null;
+    if (!$old) {
+        http_response_code(404);
+        echo json_encode(['error' => 'User tidak ditemukan.']);
+        exit;
+    }
+    $nama   = trim((string) ($body['nama'] ?? $body['name'] ?? $old['nama']));
+    $email  = trim((string) ($body['email'] ?? $old['email']));
+    $no_hp  = trim((string) ($body['no_hp'] ?? $body['no_wa'] ?? $old['no_hp']));
+    $kota   = trim((string) ($body['kota'] ?? $old['kota']));
+    $role   = in_array($body['role'] ?? $old['role'], ['admin', 'mitra', 'user'], true) ? ($body['role'] ?? $old['role']) : $old['role'];
+    $status = in_array($body['status'] ?? $old['status'], ['aktif', 'nonaktif'], true) ? ($body['status'] ?? $old['status']) : $old['status'];
+
+    $st = $koneksi->prepare("UPDATE users SET nama=?, email=?, no_hp=?, no_wa=?, kota=?, role=?, status=? WHERE id=?");
+    $st->bind_param('sssssssi', $nama, $email, $no_hp, $no_hp, $kota, $role, $status, $uid);
+    $st->execute();
+
+    if (!empty($body['password'])) {
+        $hash = password_hash((string) $body['password'], PASSWORD_DEFAULT);
+        $sp   = $koneksi->prepare("UPDATE users SET password=? WHERE id=?");
+        $sp->bind_param('si', $hash, $uid);
+        $sp->execute();
+    }
+
+    $state = ambilStateMySQL($koneksi);
+    echo json_encode(['ok' => true, 'id' => $uid, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+if ($method === 'DELETE' && preg_match('#^/users/(\d+)$#', $path, $m)) {
+    $u   = wajibRole('admin');
+    $uid = (int) $m[1];
+    if ($uid === (int) $u['id_pengguna']) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Tidak dapat menghapus akun admin yang sedang login.']);
+        exit;
+    }
+    $st = $koneksi->prepare("DELETE FROM users WHERE id = ?");
+    $st->bind_param('i', $uid);
+    $st->execute();
+
+    $state = ambilStateMySQL($koneksi);
+    echo json_encode(['ok' => true, 'deleted_id' => $uid, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+// =========================================================
+// 22. DELETE MITRA & SHIPMENTS & ORDERS
+// =========================================================
+if ($method === 'DELETE' && preg_match('#^/mitra/(\d+)$#', $path, $m)) {
+    $u   = wajibRole('admin');
+    $mid = (int) $m[1];
+    $st  = $koneksi->prepare("DELETE FROM mitra WHERE id = ?");
+    $st->bind_param('i', $mid);
+    $st->execute();
+
+    $state = ambilStateMySQL($koneksi);
+    echo json_encode(['ok' => true, 'deleted_id' => $mid, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+if ($method === 'DELETE' && preg_match('#^/shipments/(.+)$#', $path, $m)) {
+    $u   = wajibRole('admin');
+    $key = urldecode($m[1]);
+    $ks  = mysqli_real_escape_string($koneksi, $key);
+    mysqli_query($koneksi, "DELETE FROM pengiriman WHERE no_surat_jalan = '$ks'");
+    if (mysqli_affected_rows($koneksi) === 0) {
+        mysqli_query($koneksi, "DELETE FROM pesanan WHERE no_invoice = '$ks'");
+    }
+    $state = ambilStateMySQL($koneksi);
+    echo json_encode(['ok' => true, 'state' => saringState($state, $u)]);
+    exit;
+}
+
+if ($method === 'DELETE' && preg_match('#^/orders/(.+)$#', $path, $m)) {
+    $u   = wajibLogin();
+    $key = urldecode($m[1]);
+    $ks  = mysqli_real_escape_string($koneksi, $key);
+    $uid = (int) $u['id_pengguna'];
+    $cond = (($u['role'] ?? '') === 'admin') ? '' : " AND user_id = $uid";
+    if (ctype_digit($key)) {
+        mysqli_query($koneksi, "DELETE FROM pesanan WHERE id = " . (int) $key . $cond);
+    } else {
+        mysqli_query($koneksi, "DELETE FROM pesanan WHERE no_invoice = '$ks'" . $cond);
+    }
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+// =========================================================
+// 23. CRUD STOK MITRA (/stok & /stok/{id})
+// =========================================================
+if ($method === 'GET' && $path === '/stok') {
+    $u    = wajibLogin();
+    $uid  = (int) $u['id_pengguna'];
+    $where = (($u['role'] ?? '') === 'admin') ? '1=1' : "user_id = $uid";
+    $rows = [];
+    $q    = mysqli_query($koneksi, "SELECT * FROM stok WHERE $where ORDER BY id DESC");
+    if ($q) {
+        while ($r = mysqli_fetch_assoc($q)) $rows[] = $r;
+    }
+    echo json_encode(['ok' => true, 'stok' => $rows]);
+    exit;
+}
+
+if ($method === 'POST' && $path === '/stok') {
+    $u       = wajibRole('mitra', 'admin');
+    $uid     = (int) $u['id_pengguna'];
+    $prod_id = !empty($body['produk_id']) ? (int) $body['produk_id'] : null;
+    $kode    = trim((string) ($body['kode_batch'] ?? ('BATCH-' . date('ymd') . '-' . rand(100, 999))));
+    $var     = trim((string) ($body['varietas'] ?? $body['variety'] ?? ''));
+    $kebun   = trim((string) ($body['asal_kebun'] ?? $body['origin'] ?? ''));
+    $grade   = in_array($body['grade'] ?? 'Grade A', ['Grade AA', 'Grade A', 'Grade B'], true) ? ($body['grade'] ?? 'Grade A') : 'Grade A';
+    $brix    = trim((string) ($body['brix'] ?? '16 - 18° Brix'));
+    $hrg     = max(0, (int) ($body['harga_per_peti'] ?? $body['pricePerCrate'] ?? 0));
+    $peti    = max(0, (int) ($body['jumlah_peti'] ?? $body['crates'] ?? 0));
+    $kg      = max(0, (int) ($body['stok_kg'] ?? ($peti * 10)));
+    $status  = in_array($body['status'] ?? 'Siap Kirim', ['Siap Kirim', 'Panen Besok', 'Stok Menipis', 'Habis'], true) ? ($body['status'] ?? 'Siap Kirim') : 'Siap Kirim';
+
+    if ($var === '') {
+        http_response_code(400);
+        echo json_encode(['error' => 'Nama varietas stok wajib diisi.']);
+        exit;
+    }
+    $st = $koneksi->prepare(
+        "INSERT INTO stok (user_id, produk_id, kode_batch, varietas, asal_kebun, grade, brix, harga_per_peti, jumlah_peti, stok_kg, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    );
+    $st->bind_param('iisssssiiis', $uid, $prod_id, $kode, $var, $kebun, $grade, $brix, $hrg, $peti, $kg, $status);
+    $st->execute();
+    http_response_code(201);
+    echo json_encode(['ok' => true, 'id' => (int) $koneksi->insert_id]);
+    exit;
+}
+
+if (in_array($method, ['PUT', 'PATCH'], true) && preg_match('#^/stok/(\d+)$#', $path, $m)) {
+    $u   = wajibRole('mitra', 'admin');
+    $sid = (int) $m[1];
+    $uid = (int) $u['id_pengguna'];
+    $cond = (($u['role'] ?? '') === 'admin') ? '' : " AND user_id = $uid";
+    $q   = mysqli_query($koneksi, "SELECT * FROM stok WHERE id = $sid $cond LIMIT 1");
+    $old = $q ? mysqli_fetch_assoc($q) : null;
+    if (!$old) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Data stok tidak ditemukan.']);
+        exit;
+    }
+    $var    = trim((string) ($body['varietas'] ?? $body['variety'] ?? $old['varietas']));
+    $kebun  = trim((string) ($body['asal_kebun'] ?? $body['origin'] ?? $old['asal_kebun']));
+    $grade  = in_array($body['grade'] ?? $old['grade'], ['Grade AA', 'Grade A', 'Grade B'], true) ? ($body['grade'] ?? $old['grade']) : $old['grade'];
+    $brix   = trim((string) ($body['brix'] ?? $old['brix']));
+    $hrg    = max(0, (int) ($body['harga_per_peti'] ?? $body['pricePerCrate'] ?? $old['harga_per_peti']));
+    $peti   = max(0, (int) ($body['jumlah_peti'] ?? $body['crates'] ?? $old['jumlah_peti']));
+    $kg     = max(0, (int) ($body['stok_kg'] ?? ($peti * 10)));
+    $status = in_array($body['status'] ?? $old['status'], ['Siap Kirim', 'Panen Besok', 'Stok Menipis', 'Habis'], true) ? ($body['status'] ?? $old['status']) : $old['status'];
+
+    $st = $koneksi->prepare("UPDATE stok SET varietas=?, asal_kebun=?, grade=?, brix=?, harga_per_peti=?, jumlah_peti=?, stok_kg=?, status=? WHERE id=?");
+    $st->bind_param('ssssiiisi', $var, $kebun, $grade, $brix, $hrg, $peti, $kg, $status, $sid);
+    $st->execute();
+    echo json_encode(['ok' => true, 'id' => $sid]);
+    exit;
+}
+
+if ($method === 'DELETE' && preg_match('#^/stok/(\d+)$#', $path, $m)) {
+    $u   = wajibRole('mitra', 'admin');
+    $sid = (int) $m[1];
+    $uid = (int) $u['id_pengguna'];
+    $cond = (($u['role'] ?? '') === 'admin') ? '' : " AND user_id = $uid";
+    mysqli_query($koneksi, "DELETE FROM stok WHERE id = $sid $cond");
+    echo json_encode(['ok' => true, 'deleted_id' => $sid]);
+    exit;
+}
+
+// =========================================================
+// 24. CRUD KONTRAK PO MITRA (/po & /po/{id})
+// =========================================================
+if ($method === 'GET' && $path === '/po') {
+    $u    = wajibLogin();
+    $uid  = (int) $u['id_pengguna'];
+    $where = (($u['role'] ?? '') === 'admin') ? '1=1' : "user_id = $uid";
+    $rows = [];
+    $q    = mysqli_query($koneksi, "SELECT * FROM po WHERE $where ORDER BY id DESC");
+    if ($q) {
+        while ($r = mysqli_fetch_assoc($q)) $rows[] = $r;
+    }
+    echo json_encode(['ok' => true, 'po' => $rows]);
+    exit;
+}
+
+if ($method === 'POST' && $path === '/po') {
+    $u      = wajibRole('mitra', 'admin');
+    $uid    = (int) $u['id_pengguna'];
+    $no_po  = trim((string) ($body['no_po'] ?? ('PO-MTR-' . date('ymd') . '-' . rand(100, 999))));
+    $tujuan = trim((string) ($body['tujuan'] ?? $body['destination'] ?? ''));
+    $var    = trim((string) ($body['varietas'] ?? $body['variety'] ?? ''));
+    $peti   = max(1, (int) ($body['jumlah_peti'] ?? $body['crates'] ?? 1));
+    $total  = max(0, (int) ($body['total_nilai'] ?? $body['totalValue'] ?? 0));
+    $jadwal = trim((string) ($body['jadwal_kirim'] ?? $body['schedule'] ?? date('Y-m-d')));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $jadwal)) {
+        $jadwal = date('Y-m-d');
+    }
+    $armada = trim((string) ($body['armada'] ?? $body['fleet'] ?? 'Truk Reefer Cold-Chain (12°C)'));
+    $status = in_array($body['status'] ?? 'Terjadwal', ['Terjadwal', 'Dikirim', 'Selesai'], true) ? ($body['status'] ?? 'Terjadwal') : 'Terjadwal';
+
+    $st = $koneksi->prepare(
+        "INSERT INTO po (user_id, no_po, tujuan, varietas, jumlah_peti, total_nilai, jadwal_kirim, armada, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    );
+    $st->bind_param('isssiisss', $uid, $no_po, $tujuan, $var, $peti, $total, $jadwal, $armada, $status);
+    $st->execute();
+    http_response_code(201);
+    echo json_encode(['ok' => true, 'id' => (int) $koneksi->insert_id, 'no_po' => $no_po]);
+    exit;
+}
+
+if (in_array($method, ['PUT', 'PATCH'], true) && preg_match('#^/po/(\d+)$#', $path, $m)) {
+    $u    = wajibRole('mitra', 'admin');
+    $poid = (int) $m[1];
+    $uid  = (int) $u['id_pengguna'];
+    $cond = (($u['role'] ?? '') === 'admin') ? '' : " AND user_id = $uid";
+    $q    = mysqli_query($koneksi, "SELECT * FROM po WHERE id = $poid $cond LIMIT 1");
+    $old  = $q ? mysqli_fetch_assoc($q) : null;
+    if (!$old) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Kontrak PO tidak ditemukan.']);
+        exit;
+    }
+    $tujuan = trim((string) ($body['tujuan'] ?? $body['destination'] ?? $old['tujuan']));
+    $var    = trim((string) ($body['varietas'] ?? $body['variety'] ?? $old['varietas']));
+    $peti   = max(1, (int) ($body['jumlah_peti'] ?? $body['crates'] ?? $old['jumlah_peti']));
+    $total  = max(0, (int) ($body['total_nilai'] ?? $body['totalValue'] ?? $old['total_nilai']));
+    $jadwal = trim((string) ($body['jadwal_kirim'] ?? $old['jadwal_kirim'] ?? date('Y-m-d')));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $jadwal)) $jadwal = $old['jadwal_kirim'] ?: date('Y-m-d');
+    $armada = trim((string) ($body['armada'] ?? $body['fleet'] ?? $old['armada']));
+    $status = in_array($body['status'] ?? $old['status'], ['Terjadwal', 'Dikirim', 'Selesai'], true) ? ($body['status'] ?? $old['status']) : $old['status'];
+
+    $st = $koneksi->prepare("UPDATE po SET tujuan=?, varietas=?, jumlah_peti=?, total_nilai=?, jadwal_kirim=?, armada=?, status=? WHERE id=?");
+    $st->bind_param('ssiisssi', $tujuan, $var, $peti, $total, $jadwal, $armada, $status, $poid);
+    $st->execute();
+    echo json_encode(['ok' => true, 'id' => $poid]);
+    exit;
+}
+
+if ($method === 'DELETE' && preg_match('#^/po/(\d+)$#', $path, $m)) {
+    $u    = wajibRole('mitra', 'admin');
+    $poid = (int) $m[1];
+    $uid  = (int) $u['id_pengguna'];
+    $cond = (($u['role'] ?? '') === 'admin') ? '' : " AND user_id = $uid";
+    mysqli_query($koneksi, "DELETE FROM po WHERE id = $poid $cond");
+    echo json_encode(['ok' => true, 'deleted_id' => $poid]);
+    exit;
+}
+
+// =========================================================
+// 25. CRUD ALAMAT USER (/alamat & /alamat/{id})
+// =========================================================
+if ($method === 'GET' && $path === '/alamat') {
+    $u    = wajibLogin();
+    $uid  = (int) $u['id_pengguna'];
+    $rows = [];
+    $q    = mysqli_query($koneksi, "SELECT * FROM alamat WHERE user_id = $uid ORDER BY utama DESC, id DESC");
+    if ($q) {
+        while ($r = mysqli_fetch_assoc($q)) $rows[] = $r;
+    }
+    echo json_encode(['ok' => true, 'addresses' => $rows]);
+    exit;
+}
+
+if ($method === 'POST' && $path === '/alamat') {
+    $u       = wajibLogin();
+    $uid     = (int) $u['id_pengguna'];
+    $label   = trim((string) ($body['label'] ?? 'Alamat'));
+    $penerima = trim((string) ($body['nama_penerima'] ?? $body['recipient'] ?? ($u['nama'] ?? '')));
+    $no_hp   = trim((string) ($body['no_hp'] ?? $body['phone'] ?? ($u['no_wa'] ?? '')));
+    $alamat  = trim((string) ($body['alamat_lengkap'] ?? $body['fullAddress'] ?? ''));
+    $kota    = trim((string) ($body['kota'] ?? $body['city'] ?? ''));
+    $kp      = preg_replace('/\D+/', '', (string) ($body['kode_pos'] ?? ''));
+    $utama   = !empty($body['utama']) || !empty($body['isPrimary']) ? 1 : 0;
+
+    if ($alamat === '') {
+        http_response_code(400);
+        echo json_encode(['error' => 'Alamat lengkap wajib diisi.']);
+        exit;
+    }
+    if ($utama === 1) {
+        mysqli_query($koneksi, "UPDATE alamat SET utama = 0 WHERE user_id = $uid");
+    }
+    $st = $koneksi->prepare(
+        "INSERT INTO alamat (user_id, label, nama_penerima, no_hp, alamat_lengkap, kota, kode_pos, utama)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    );
+    $st->bind_param('issssssi', $uid, $label, $penerima, $no_hp, $alamat, $kota, $kp, $utama);
+    $st->execute();
+    http_response_code(201);
+    echo json_encode(['ok' => true, 'id' => (int) $koneksi->insert_id]);
+    exit;
+}
+
+if (in_array($method, ['PUT', 'PATCH'], true) && preg_match('#^/alamat/(\d+)$#', $path, $m)) {
+    $u   = wajibLogin();
+    $aid = (int) $m[1];
+    $uid = (int) $u['id_pengguna'];
+    $q   = mysqli_query($koneksi, "SELECT * FROM alamat WHERE id = $aid AND user_id = $uid LIMIT 1");
+    $old = $q ? mysqli_fetch_assoc($q) : null;
+    if (!$old) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Alamat tidak ditemukan.']);
+        exit;
+    }
+    $label    = trim((string) ($body['label'] ?? $old['label']));
+    $penerima = trim((string) ($body['nama_penerima'] ?? $body['recipient'] ?? $old['nama_penerima']));
+    $no_hp    = trim((string) ($body['no_hp'] ?? $body['phone'] ?? $old['no_hp']));
+    $alamat   = trim((string) ($body['alamat_lengkap'] ?? $body['fullAddress'] ?? $old['alamat_lengkap']));
+    $kota     = trim((string) ($body['kota'] ?? $body['city'] ?? $old['kota']));
+    $kp       = preg_replace('/\D+/', '', (string) ($body['kode_pos'] ?? $old['kode_pos'] ?? ''));
+    $utama    = isset($body['utama']) || isset($body['isPrimary'])
+        ? ((!empty($body['utama']) || !empty($body['isPrimary'])) ? 1 : 0)
+        : (int) $old['utama'];
+
+    if ($utama === 1) {
+        mysqli_query($koneksi, "UPDATE alamat SET utama = 0 WHERE user_id = $uid");
+    }
+    $st = $koneksi->prepare("UPDATE alamat SET label=?, nama_penerima=?, no_hp=?, alamat_lengkap=?, kota=?, kode_pos=?, utama=? WHERE id=? AND user_id=?");
+    $st->bind_param('ssssssiii', $label, $penerima, $no_hp, $alamat, $kota, $kp, $utama, $aid, $uid);
+    $st->execute();
+    echo json_encode(['ok' => true, 'id' => $aid]);
+    exit;
+}
+
+if ($method === 'DELETE' && preg_match('#^/alamat/(\d+)$#', $path, $m)) {
+    $u   = wajibLogin();
+    $aid = (int) $m[1];
+    $uid = (int) $u['id_pengguna'];
+    mysqli_query($koneksi, "DELETE FROM alamat WHERE id = $aid AND user_id = $uid");
+    echo json_encode(['ok' => true, 'deleted_id' => $aid]);
+    exit;
+}
+
+// =========================================================
+// 26. PROFILE USER & MITRA (GET / PUT / POST /profile)
+// =========================================================
+if ($method === 'GET' && $path === '/profile') {
+    $u   = wajibLogin();
+    $uid = (int) $u['id_pengguna'];
+    $qu  = mysqli_query($koneksi, "SELECT id, nama, email, no_hp, no_wa, kota, role, status, dibuat_pada FROM users WHERE id = $uid LIMIT 1");
+    $usr = $qu ? mysqli_fetch_assoc($qu) : null;
+    $mitra_data = null;
+    if ($usr && $usr['role'] === 'mitra') {
+        $qm = mysqli_query($koneksi, "SELECT * FROM mitra WHERE user_id = $uid ORDER BY id DESC LIMIT 1");
+        $mitra_data = $qm ? mysqli_fetch_assoc($qm) : null;
+    }
+    echo json_encode(['ok' => true, 'user' => $usr, 'mitra' => $mitra_data]);
+    exit;
+}
+
+if (in_array($method, ['PUT', 'PATCH', 'POST'], true) && $path === '/profile') {
+    $u   = wajibLogin();
+    $uid = (int) $u['id_pengguna'];
+    $qu  = mysqli_query($koneksi, "SELECT * FROM users WHERE id = $uid LIMIT 1");
+    $old = $qu ? mysqli_fetch_assoc($qu) : null;
+    if (!$old) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Akun tidak ditemukan.']);
+        exit;
+    }
+    $nama  = trim((string) ($body['nama'] ?? $body['name'] ?? $body['pic'] ?? $old['nama']));
+    $email = trim((string) ($body['email'] ?? $old['email']));
+    $no_hp = trim((string) ($body['no_hp'] ?? $body['no_wa'] ?? $body['phone'] ?? $old['no_hp']));
+    $kota  = trim((string) ($body['kota'] ?? $body['city'] ?? $old['kota']));
+
+    $st = $koneksi->prepare("UPDATE users SET nama=?, email=?, no_hp=?, no_wa=?, kota=? WHERE id=?");
+    $st->bind_param('sssssi', $nama, $email, $no_hp, $no_hp, $kota, $uid);
+    $st->execute();
+
+    $_SESSION['user']['nama']  = $nama;
+    $_SESSION['user']['name']  = $nama;
+    $_SESSION['user']['email'] = $email;
+    $_SESSION['user']['no_wa'] = $no_hp;
+    $_SESSION['user']['kota']  = $kota;
+
+    if ($old['role'] === 'mitra') {
+        $company = trim((string) ($body['company'] ?? $body['nama_usaha'] ?? ''));
+        $quota   = trim((string) ($body['quota'] ?? $body['kuota_mingguan'] ?? ''));
+        $docs    = trim((string) ($body['docs'] ?? $body['dokumen'] ?? $body['nib'] ?? ''));
+        $qm = mysqli_query($koneksi, "SELECT id FROM mitra WHERE user_id = $uid LIMIT 1");
+        if ($qm && ($rm = mysqli_fetch_assoc($qm))) {
+            $mid = (int) $rm['id'];
+            $sm  = $koneksi->prepare("UPDATE mitra SET nama_usaha=COALESCE(NULLIF(?, ''), nama_usaha), pic=?, email=?, no_hp=?, kota=?, kuota_mingguan=COALESCE(NULLIF(?, ''), kuota_mingguan), dokumen=COALESCE(NULLIF(?, ''), dokumen) WHERE id=?");
+            $sm->bind_param('sssssssi', $company, $nama, $email, $no_hp, $kota, $quota, $docs, $mid);
+            $sm->execute();
+        }
+    }
+
+    echo json_encode(['ok' => true, 'user' => $_SESSION['user']]);
     exit;
 }
 

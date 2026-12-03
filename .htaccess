@@ -1,0 +1,21 @@
+Options -Indexes
+RewriteEngine On
+
+# Blokir akses publik ke file sensitif (.env, .git, docs, script)
+RewriteRule ^(\.env|\.git|docs/|start-all\.sh|WA-AKG-business/) - [F,L]
+
+# 1. REST API (/api/*) -> be-php/api.php
+RewriteRule ^api/?(.*)$ be-php/api.php?endpoint=/$1 [QSA,L]
+
+# 2. Root '/' -> Halaman Beranda Frontend
+RewriteRule ^$ fe/halaman-utama/beranda/index.html [L]
+
+# 3. Jika file/folder langsung ada di root (termasuk be-php/, fe/, storage/uploads/), layani langsung
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# 4. Fallback: cari file statis di dalam folder fe/ (misal /dashboard-admin/ -> fe/dashboard-admin/)
+RewriteCond %{DOCUMENT_ROOT}/fe/$1 -f [OR]
+RewriteCond %{DOCUMENT_ROOT}/fe/$1 -d
+RewriteRule ^(.*)$ fe/$1 [L]

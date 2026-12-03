@@ -129,8 +129,8 @@
           <div class="showcase-ticker">
             <span class="pulse-indicator"></span>
             <div class="ticker-text">
-              <span class="ticker-title">18.5 Ton Siap Kirim Hari Ini</span>
-              <span class="ticker-sub">Sentra Indramayu, Probolinggo &amp; Situbondo</span>
+              <span class="ticker-title" id="catalogLiveStockTicker">Memuat stok live...</span>
+              <span class="ticker-sub">Sinkronisasi real-time dari Database Produk</span>
             </div>
           </div>
         </div>
@@ -163,215 +163,15 @@
         </div>
       </div>
 
-      <!-- 8 Product Grid (Matching Mockup Layout) -->
+      <!-- Live Product Grid (Diisi dinamis dari Database MySQL melalui /api/produk) -->
       <div class="products-catalog-grid" id="productsGrid">
-        <!-- Card 1: Gedong Gincu -->
-        <div class="catalog-card animate-up" data-category="grade-a supermarket" data-product-id="gedong-gincu">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade A
-            </span>
-            <img src="../gallery/c497e83b-ffaf-40d5-8c89-ca39a0c70a8f.jpeg" alt="Mangga Gedong Gincu Super Grade A" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Gedong Gincu Super Grade A</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 320.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="gedong-gincu" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=gedong-gincu" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Harum Manis Probolinggo -->
-        <div class="catalog-card animate-up" data-category="grade-a supermarket industri" data-product-id="harum-manis">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade A
-            </span>
-            <img src="../gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg" alt="Mangga Harum Manis Probolinggo Super" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Harum Manis Probolinggo Super</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 275.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="harum-manis" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=harum-manis" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 3: Manalagi Situbondo -->
-        <div class="catalog-card animate-up" data-category="grade-a supermarket industri" data-product-id="manalagi">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade AA
-            </span>
-            <img src="../gallery/e6e502d3-eb47-4ee3-a547-6f963b644a94.jpeg" alt="Mangga Manalagi Situbondo Grade AA" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Manalagi Situbondo Grade AA</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 240.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="manalagi" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=manalagi" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 4: Cengkir Indramayu -->
-        <div class="catalog-card animate-up" data-category="grade-b tradisional" data-product-id="cengkir">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade A
-            </span>
-            <img src="../gallery/ba3b43f8-af15-4ec6-a00d-ca59af7fa1c1.jpeg" alt="Mangga Cengkir Indramayu Pilihan" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Cengkir Indramayu Pilihan</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 210.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="cengkir" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=cengkir" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 5: Gedong Gincu (Baris 2) -->
-        <div class="catalog-card animate-up" data-category="grade-a supermarket" data-product-id="gedong-gincu-2">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade A
-            </span>
-            <img src="../gallery/93fb7807-1fc1-452b-92c3-8dc05039ad7d.jpeg" alt="Mangga Gedong Gincu Super Grade A" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Gedong Gincu Super Grade A (Batch Pagi)</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 320.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="gedong-gincu-2" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=gedong-gincu-2" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 6: Harum Manis Probolinggo (Baris 2) -->
-        <div class="catalog-card animate-up" data-category="grade-a supermarket industri" data-product-id="harum-manis-2">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade A
-            </span>
-            <img src="../gallery/b9e387df-c226-4d0c-bd36-5c9260cb08af.jpeg" alt="Mangga Harum Manis Probolinggo Super" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Harum Manis Probolinggo Super (Peti Kayu)</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 275.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="harum-manis-2" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=harum-manis-2" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 7: Manalagi Situbondo (Baris 2) -->
-        <div class="catalog-card animate-up" data-category="grade-a supermarket industri" data-product-id="manalagi-2">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade AA
-            </span>
-            <img src="../gallery/a307c2a0-b695-454a-b232-c984b9b54407.jpeg" alt="Mangga Manalagi Situbondo Grade AA" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Manalagi Situbondo Grade AA (Master Box)</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 240.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="manalagi-2" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=manalagi-2" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 8: Cengkir Indramayu (Baris 2) -->
-        <div class="catalog-card animate-up" data-category="grade-b tradisional" data-product-id="cengkir-2">
-          <div class="catalog-img-wrap">
-            <span class="catalog-grade-badge">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Grade A
-            </span>
-            <img src="../gallery/f7d93bb9-65c5-4d90-bd69-fb0806130576.jpeg" alt="Mangga Cengkir Indramayu Pilihan" />
-          </div>
-          <div class="catalog-card-body">
-            <h3 class="catalog-product-title">Mangga Cengkir Indramayu Pilihan (Sortir Super)</h3>
-            <div class="catalog-price-row">
-              <span class="catalog-price">Rp 210.000</span>
-              <span class="catalog-unit">/ Peti (10 kg)</span>
-            </div>
-            <p class="catalog-min-order">Min. Pemesanan 1 Peti</p>
-            <div class="catalog-card-actions">
-              <button type="button" class="btn-add-cart-icon" data-add-cart="cengkir-2" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
-              </button>
-              <a href="pesan-sekarang.html?id=cengkir-2" class="btn btn-primary btn-block btn-booking">Pesan Sekarang</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Empty State if search yields no results -->
-        <div class="catalog-empty" id="catalogEmpty">
+        <!-- Empty State if database has no products or search yields no results -->
+        <div class="catalog-empty" id="catalogEmpty" style="display:block;grid-column:1 / -1;">
           <div class="catalog-empty-icon">
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </div>
-          <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem;">Varian Mangga Tidak Ditemukan</h4>
-          <p style="font-size: 0.875rem; color: var(--text-muted); max-width: 24rem; margin: 0 auto;">Coba gunakan kata kunci lain seperti "Gedong Gincu", "Probolinggo", atau pilih opsi "Semua Pasokan".</p>
+          <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem;" id="catalogEmptyTitle">Memuat Katalog Produk...</h4>
+          <p style="font-size: 0.875rem; color: var(--text-muted); max-width: 24rem; margin: 0 auto;" id="catalogEmptyDesc">Menghubungkan ke database produk UGM Gajah Madu.</p>
         </div>
       </div>
     </div>
@@ -483,7 +283,6 @@
           <p class="footer-about">
             Pusat perdagangan pasokan mangga terverifikasi B2B di Indonesia. Menghubungkan perkebunan binaan terpadu langsung ke pasar ritel modern dan eksportir nasional.
           </p>
-          <span class="footer-badge">✓ Terdaftar &amp; Teruji Standar GAP-SNI</span>
         </div>
 
         <!-- Kolom 2: Navigasi Cepat -->
@@ -533,7 +332,7 @@
           <h4 class="footer-heading">Hubungi Kami</h4>
           <ul class="footer-contact">
             <li>
-              <strong>Hub Indramayu:</strong> Jl. Raya Cisantana Blok 04, Pasekan, Indramayu, Jawa Barat.
+              <strong>Lokasi Mitra:</strong> Desa Krasak, Kec. Jatibarang, Kabupaten Indramayu, Jawa Barat 45273.
             </li>
             <li>
               <strong>Email:</strong> <a href="mailto:info@ugmgajahmadu.co.id">info@ugmgajahmadu.co.id</a>
@@ -548,7 +347,7 @@
 
     <div class="footer-bottom">
       <div class="container">
-        <p>Copyright &copy; 2026 PT UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
+        <p>Copyright &copy; 2026 UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
       </div>
     </div>
   </footer>

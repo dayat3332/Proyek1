@@ -54,7 +54,25 @@ if ($rel_php !== null) {
     }
 }
 
-// 3. Redirect root '/' ke halaman beranda FE
+// 3. Layani file upload gambar produk (/storage/uploads/*)
+if (strpos($uri_path, '/storage/uploads/') === 0) {
+    $upload_file = realpath(__DIR__ . '/..') . $uri_path;
+    if (file_exists($upload_file) && is_file($upload_file)) {
+        $ext = strtolower(pathinfo($upload_file, PATHINFO_EXTENSION));
+        $mime_up = [
+            'png'  => 'image/png',
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            'gif'  => 'image/gif',
+        ];
+        header('Content-Type: ' . ($mime_up[$ext] ?? 'application/octet-stream'));
+        readfile($upload_file);
+        return true;
+    }
+}
+
+// 4. Redirect root '/' ke halaman beranda FE
 if ($uri_path === '/' || $uri_path === '') {
     $uri_path = '/halaman-utama/beranda/index.html';
 }

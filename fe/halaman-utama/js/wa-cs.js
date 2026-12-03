@@ -8,9 +8,9 @@
 (function () {
   'use strict';
 
-  var API_BASE = (window.location.port === '5000')
-    ? '/api'
-    : ('http://' + (window.location.hostname || 'localhost') + ':5000/api');
+  var API_BASE = (window.location.port === '5500')
+    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
+    : '/api';
 
   // Diisi dari API. Jika API gagal, nomorCs tetap null → link wa.me lama tidak diubah
   var nomorCs = null;
@@ -57,7 +57,7 @@
           '<button type="button" class="wa-cs-close" aria-label="Tutup">&times;</button>' +
         '</div>' +
         '<div class="wa-cs-body">' +
-          '<div class="wa-cs-bubble">Halo! Saya AI Bot Otomatis PT UGM Gajah Madu. Awal chat akan dilayani oleh AI. Ketik <b>/nota</b> untuk kirim nota otomatis, <b>/resi</b> untuk kirim resi otomatis, atau <b>/admin</b> untuk ngobrol langsung dengan Admin.</div>' +
+          '<div class="wa-cs-bubble">Halo! Saya AI Bot Otomatis UGM Gajah Madu. Awal chat akan dilayani oleh AI. Ketik <b>/nota</b> untuk kirim nota otomatis, <b>/resi</b> untuk kirim resi otomatis, atau <b>/admin</b> untuk ngobrol langsung dengan Admin.</div>' +
           '<div class="wa-cs-topics">' + topikHtml + '</div>' +
         '</div>' +
         '<div class="wa-cs-foot">+' + nomorCs + ' • WhatsApp</div>' +

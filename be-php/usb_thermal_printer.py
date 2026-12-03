@@ -196,7 +196,7 @@ def build_escpos_58mm(payload):
             out += b"\n"
         except Exception:
             pass
-    out += BOLD_ON + line("PT UGM GAJAH MADU") + BOLD_OFF
+    out += BOLD_ON + line("UGM GAJAH MADU") + BOLD_OFF
     out += line("PUSAT MANGGA SEGAR & GROSIR")
     out += line("WA: +62 812-3456-7890")
     out += line("=" * 32)

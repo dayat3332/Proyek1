@@ -131,7 +131,6 @@
                 id="regPassword"
                 class="auth-input"
                 placeholder="Minimal 6 karakter"
-                value="123456"
                 required
               />
             </div>
@@ -170,11 +169,15 @@
             </div>
 
             <div class="auth-field" style="margin-bottom:0;">
-              <label class="auth-label" for="regKtpNibFile">Upload Foto KTP atau NIB (JPG / PNG) <span style="color:#dc2626;">*</span></label>
+              <label class="auth-label" for="regKtpNibFile">Upload Foto KTP atau NIB Asli (JPG / PNG / WEBP) <span style="color:#dc2626;">*</span></label>
               <input type="file" id="regKtpNibFile" accept="image/jpeg,image/png,image/webp" class="auth-input" style="padding:0.45rem; background:#fff;" />
-              <div id="regKtpNibPreviewWrap" style="display:none; margin-top:0.55rem; text-align:center; background:#fff; padding:0.5rem; border-radius:0.55rem; border:1px dashed #86efac;">
-                <img id="regKtpNibPreviewImg" src="" alt="Preview KTP/NIB" style="max-height:130px; max-width:100%; border-radius:0.4rem; object-fit:contain;" />
-                <div id="regKtpNibFileName" style="font-size:0.73rem; color:#15803d; font-weight:700; margin-top:0.25rem;"></div>
+              <div style="font-size:0.72rem; color:#475569; margin-top:0.25rem;">
+                ⚠️ Sistem akan memindai otomatis. Foto selain KTP (landscape) atau dokumen NIB/OSS asli akan <strong>otomatis ditolak</strong>.
+              </div>
+              <div id="regKtpNibPreviewWrap" style="display:none; margin-top:0.55rem; text-align:center; background:#fff; padding:0.6rem; border-radius:0.55rem; border:1.5px dashed #86efac;">
+                <img id="regKtpNibPreviewImg" src="" alt="Preview KTP/NIB" style="max-height:140px; max-width:100%; border-radius:0.4rem; object-fit:contain;" />
+                <div id="regKtpNibFileName" style="font-size:0.73rem; color:#334155; font-weight:700; margin-top:0.3rem;"></div>
+                <div id="regKtpNibVerifyStatus" style="font-size:0.76rem; font-weight:700; margin-top:0.35rem; padding:0.4rem 0.6rem; border-radius:0.45rem;"></div>
               </div>
             </div>
           </div>
@@ -197,6 +200,18 @@
             Daftar
           </button>
         </form>
+
+        <!-- Divider & Google Sign-In -->
+        <div class="auth-divider"><span>atau daftar dengan</span></div>
+        <button type="button" class="btn-google">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          Daftar dengan Google
+        </button>
       </div>
     </div>
   </div>
@@ -230,7 +245,7 @@
 
           <label style="display:flex; align-items:flex-start; gap:0.65rem; padding:0.75rem; border:1.5px solid #e2e8f0; border-radius:0.65rem; cursor:pointer; background:#f8fafc; font-size:0.82rem; color:#1e293b; line-height:1.45;">
             <input type="checkbox" class="js-mitra-req-check" style="margin-top:0.2rem; width:17px; height:17px; accent-color:#16a34a; flex-shrink:0;" />
-            <span><strong>3. Standar Mutu &amp; Distribusi:</strong> Menyetujui standar penanganan buah segar serta prosedur pembayaran &amp; ekspedisi resmi PT UGM Gajah Madu Indonesia.</span>
+            <span><strong>3. Standar Mutu &amp; Distribusi:</strong> Menyetujui standar penanganan buah segar serta prosedur pembayaran &amp; ekspedisi resmi UGM Gajah Madu Indonesia.</span>
           </label>
         </div>
 
@@ -251,6 +266,8 @@
   </div>
 
   <!-- Scripts -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>

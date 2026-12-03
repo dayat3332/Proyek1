@@ -302,23 +302,10 @@
           </ul>
         </div>
 
-        <!-- Tab 3: Ulasan -->
+        <!-- Tab 3: Ulasan (Dimuat dinamis dari Database MySQL /api/reviews) -->
         <div class="ecom-tab-content" id="tabReviews">
-          <div style="display:grid; gap:1rem;">
-            <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--gray-50);">
-              <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
-                <strong>Budi Santoso — Toko Buah Segar Jaya (Jakarta)</strong>
-                <span style="color:#eab308; font-weight:700;">★★★★★ 5.0</span>
-              </div>
-              <p style="font-size:0.875rem; color:var(--text-secondary);">"Kualitas sortirannya sangat rapi, ukuran buah seragam dan tingkat kematangannya pas saat tiba di toko kami."</p>
-            </div>
-            <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--gray-50);">
-              <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
-                <strong>Sari Dewi — Distributor Horeca (Surabaya)</strong>
-                <span style="color:#eab308; font-weight:700;">★★★★★ 5.0</span>
-              </div>
-              <p style="font-size:0.875rem; color:var(--text-secondary);">"Peti kayunya kokoh dan buah tidak ada yang memar. Kadar manis sesuai klaim lab UGM."</p>
-            </div>
+          <div style="display:grid; gap:1rem;" id="dynamicProductReviewsList">
+            <p style="font-size:0.875rem; color:var(--text-secondary);">Belum ada ulasan untuk produk ini.</p>
           </div>
         </div>
       </div>
@@ -339,7 +326,7 @@
   <footer class="footer" id="footer">
     <div class="container">
       <div class="footer-bottom" style="border-top:none; padding:1.5rem 0;">
-        <p>Copyright &copy; 2026 PT UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
+        <p>Copyright &copy; 2026 UGM Gajah Madu Indonesia. Seluruh hak cipta dilindungi undang-undang.</p>
       </div>
     </div>
   </footer>

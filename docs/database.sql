@@ -47,6 +47,12 @@ CREATE TABLE produk (
   nama_varietas  VARCHAR(100) NOT NULL,
   varian_mangga  VARCHAR(100) NOT NULL,
   asal           VARCHAR(100),
+  grade          VARCHAR(50) DEFAULT 'Grade A',
+  brix           VARCHAR(50) DEFAULT '16 - 18° Brix',
+  kategori       VARCHAR(50) DEFAULT 'premium',
+  deskripsi      TEXT NULL,
+  gambar         VARCHAR(255) NULL,
+  berat_per_peti INT NOT NULL DEFAULT 10,
   stok_kg        INT NOT NULL DEFAULT 0,
   harga_eceran   DOUBLE NOT NULL DEFAULT 0,
   harga_grosir   DOUBLE NOT NULL DEFAULT 0,
@@ -146,6 +152,8 @@ CREATE TABLE pesanan (
   total_harga       DOUBLE NOT NULL DEFAULT 0,
   ongkir            INT NOT NULL DEFAULT 0,
   total_bayar       BIGINT NOT NULL DEFAULT 0,
+  uang_tunai        BIGINT NOT NULL DEFAULT 0,
+  uang_kembalian    BIGINT NOT NULL DEFAULT 0,
   alamat_id         INT NULL,
   alamat_tujuan     VARCHAR(255) NOT NULL,
   no_wa             VARCHAR(20) DEFAULT NULL,
@@ -277,56 +285,20 @@ FROM produk;
 
 
 -- =========================================================
--- DATA CONTOH
--- Password semua akun contoh = 123456
+-- DATA AWAL PRODUKSI (Admin Default + Produk Utama + Ulasan)
+-- Email Admin : admin@gajahmadu.id
+-- Password    : 123456 (segera ganti setelah login di panel)
 -- =========================================================
 
 INSERT INTO users (nama, email, password, no_hp, no_wa, kota, role, batas_maksimal, batas_minimal) VALUES
-('Admin Gajah Madu', 'admin@gajahmadu.id', '$2y$12$BJpBqhr98Fc/XLrR1AZXfeqDOC9UknSenuwT9x1O4i29Op04wNiUC', '081111111111', '081111111111', 'Yogyakarta', 'admin', 0, 0),
-('Hendra Wijaya (Mitra Grosir)', 'hendra@segarretail.co.id', '$2y$12$BJpBqhr98Fc/XLrR1AZXfeqDOC9UknSenuwT9x1O4i29Op04wNiUC', '081222222222', '081222222222', 'Jakarta', 'mitra', 0, 20),
-('Budi Santoso (Pelanggan Umum)', 'budi.santoso99@gmail.com', '$2y$12$BJpBqhr98Fc/XLrR1AZXfeqDOC9UknSenuwT9x1O4i29Op04wNiUC', '081333333333', '081333333333', 'Yogyakarta', 'user', 19, 0);
+('Admin Gajah Madu', 'admin@gajahmadu.id', '$2y$12$BJpBqhr98Fc/XLrR1AZXfeqDOC9UknSenuwT9x1O4i29Op04wNiUC', '', '', 'Indramayu', 'admin', 0, 0);
 
-INSERT INTO produk (id, nama_varietas, varian_mangga, asal, stok_kg, harga_eceran, harga_grosir, harga_per_peti) VALUES
-(1, 'Mangga Gedong Gincu Super Grade A', 'Mangga Gedong Gincu Super Grade A', 'Indramayu & Majalengka', 1200, 38000, 32000, 320000),
-(2, 'Mangga Harum Manis Probolinggo Super', 'Mangga Harum Manis Probolinggo Super', 'Probolinggo', 300, 32000, 27500, 275000),
-(3, 'Mangga Manalagi Situbondo Grade AA', 'Mangga Manalagi Situbondo Grade AA', 'Situbondo', 500, 29000, 24000, 240000),
-(4, 'Mangga Cengkir Indramayu Pilihan', 'Mangga Cengkir Indramayu Pilihan', 'Indramayu', 400, 25000, 21000, 210000);
-
-INSERT INTO mitra (user_id, nama_usaha, pic, email, no_hp, kota, kuota_mingguan, dokumen, foto_ktp, batas_minimal, status_verifikasi, status) VALUES
-(NULL, 'PT Berkah Buah Tropis', 'Irwan Setiawan', 'irwan@berkahbuahtropis.co.id', '08112345678', 'Jakarta Barat', '4,5 Ton / Minggu', 'NIB, NPWP, SIUP', 'ktp_irwan_sample.jpg', 20, 'pending', 'pending'),
-(2, 'CV Panen Raya Distribusi', 'Hendra Wijaya', 'hendra@segarretail.co.id', '081222222222', 'Jakarta', '3,0 Ton / Minggu', 'NIB, NPWP, KTP', 'ktp_hendra_verified.jpg', 20, 'disetujui', 'disetujui');
-
-INSERT INTO pengiriman (no_surat_jalan, nama_mitra, kota_tujuan, varietas, jumlah_peti, armada, total_nilai, status) VALUES
-('SJ-UGM-261108', 'PT Segar Retailindo Utama', 'Jakarta Selatan', 'Mangga Gedong Gincu Super Grade A', 80, 'Truk Reefer Cold-Chain (12°C)', 25600000, 'transit');
-
-INSERT INTO stok (user_id, produk_id, kode_batch, varietas, asal_kebun, grade, brix, harga_per_peti, jumlah_peti, stok_kg, status, dibuat_pada) VALUES
-(2, 1, 'BATCH-001', 'Mangga Gedong Gincu Super Grade A', 'Majalengka Blok A1 (Batch Lama)', 'Grade A', '16 - 18° Brix', 320000, 50, 500, 'Siap Kirim', '2026-11-10 08:00:00'),
-(2, 1, 'BATCH-002', 'Mangga Gedong Gincu Super Grade A', 'Indramayu Blok B2 (Batch Baru)', 'Grade A', '16 - 18° Brix', 320000, 70, 700, 'Siap Kirim', '2026-11-12 09:00:00'),
-(2, 2, 'BATCH-003', 'Mangga Harum Manis Probolinggo Super', 'Probolinggo Blok C1', 'Grade AA', '17 - 19° Brix', 275000, 30, 300, 'Stok Menipis', '2026-11-11 10:00:00'),
-(2, 3, 'BATCH-004', 'Mangga Manalagi Situbondo Grade AA', 'Situbondo Blok D1', 'Grade AA', '16 - 18° Brix', 240000, 50, 500, 'Siap Kirim', '2026-11-12 11:00:00'),
-(2, 4, 'BATCH-005', 'Mangga Cengkir Indramayu Pilihan', 'Indramayu Blok E1', 'Grade A', '15 - 17° Brix', 210000, 40, 400, 'Siap Kirim', '2026-11-12 14:00:00');
-
-INSERT INTO po (user_id, no_po, tujuan, varietas, jumlah_peti, total_nilai, jadwal_kirim, armada, status) VALUES
-(2, 'PO-001', 'Gudang Distribusi Cilandak, Jakarta', 'Mangga Gedong Gincu Super Grade A', 50, 16000000, '2026-11-20', 'Truk Reefer Cold-Chain (12°C)', 'Terjadwal');
-
-INSERT INTO pesanan (id, user_id, produk_id, no_invoice, tipe_pesanan, varietas, jumlah_kg, jumlah_peti, total_harga, total_bayar, alamat_tujuan, no_wa, metode_bayar, batch_fifo, status_pesanan, status, tanggal_pesanan) VALUES
-(1, 3, 2, 'INV-20261113-001', 'eceran', 'Mangga Harum Manis Probolinggo Super', 10, 1, 320000, 320000, 'Jl. Kaliurang Km 7, Sleman, DIY', '081333333333', 'Midtrans Snap (QRIS)', 'BATCH-003 (10 Kg)', 'Selesai', 'Selesai', '2026-11-13'),
-(2, 2, 1, 'INV-20261113-002', 'grosir', 'Mangga Gedong Gincu Super Grade A', 50, 5, 1600000, 1600000, 'Gudang Segar Retail, Jakarta', '081222222222', 'Midtrans Snap (VA BCA)', 'BATCH-001 (50 Kg)', 'Selesai', 'Selesai', '2026-11-13'),
-(3, 3, 1, 'INV-20261114-003', 'eceran', 'Mangga Gedong Gincu Super Grade A', 5, 1, 190000, 190000, 'Jl. Kaliurang Km 7, Sleman, DIY', '081333333333', 'Midtrans Snap (QRIS)', 'BATCH-001 (5 Kg)', 'Selesai', 'Selesai', '2026-11-14');
-
-INSERT INTO pembayaran (pesanan_id, order_id, token_transaksi, tanggal_bayar, nominal, metode_bayar, status_bayar) VALUES
-(1, 'MID-INV-20261113-001', 'SNAP-7f8a9b10-ec01-4d22-a111', '2026-11-13 10:15:00', 320000, 'Midtrans Snap (QRIS)', 'lunas'),
-(2, 'MID-INV-20261113-002', 'SNAP-9c2d3e40-gr02-4f99-b222', '2026-11-13 14:30:00', 1600000, 'Midtrans Snap (VA BCA)', 'lunas'),
-(3, 'MID-INV-20261114-003', 'SNAP-3a4b5c60-ec03-4d88-c333', '2026-11-14 08:20:00', 190000, 'Midtrans Snap (QRIS)', 'lunas');
-
-INSERT INTO notifikasi_wa (pesanan_id, no_wa, format_pesan, isi_pesan, status_kirim) VALUES
-(1, '081333333333', 'NOTIFIKASI_ECERAN_LUNAS', 'Halo Budi Santoso, pesanan eceran #INV-20261113-001 (10 Kg Mangga Harum Manis Probolinggo Super) senilai Rp 320.000 telah LUNAS via Midtrans. Stok diambil FIFO dari BATCH-003 (10 Kg).', 'terkirim'),
-(2, '081222222222', 'NOTIFIKASI_GROSIR_LUNAS', 'Halo Hendra Wijaya, pesanan grosir #INV-20261113-002 (50 Kg Mangga Gedong Gincu Super Grade A) senilai Rp 1.600.000 telah LUNAS via Midtrans. Stok diambil FIFO dari BATCH-001 (50 Kg).', 'terkirim'),
-(3, '081333333333', 'NOTIFIKASI_ECERAN_LUNAS', 'Halo Budi Santoso, pesanan eceran #INV-20261114-003 (5 Kg Mangga Gedong Gincu Super Grade A) senilai Rp 190.000 telah LUNAS via Midtrans. Stok diambil FIFO dari BATCH-001 (5 Kg).', 'terkirim');
-
-INSERT INTO alamat (user_id, label, nama_penerima, no_hp, alamat_lengkap, kota, kode_pos, utama) VALUES
-(3, 'Rumah Utama', 'Budi Santoso', '081333333333', 'Jl. Kaliurang Km 7 No. 12', 'Sleman', '55581', 1);
+INSERT INTO produk (id, nama_varietas, varian_mangga, asal, grade, brix, kategori, deskripsi, gambar, berat_per_peti, stok_kg, harga_eceran, harga_grosir, harga_per_peti) VALUES
+(1, 'Mangga Gedong Gincu Super Grade A', 'Mangga Gedong Gincu Super Grade A', 'Indramayu & Majalengka', 'Grade A', '16° – 18° Brix', 'premium', 'Mangga Gedong Gincu Super Grade A dengan semburat kulit merah-oranye khas eksotik, aroma harum tajam, daging buah tebal berserat halus, dan tingkat kemanisan tinggi terukur 16°–18° Brix.', '/halaman-utama/gallery/c497e83b-ffaf-40d5-8c89-ca39a0c70a8f.jpeg', 10, 1200, 38000, 32000, 320000),
+(2, 'Mangga Harum Manis Probolinggo Super', 'Mangga Harum Manis Probolinggo Super', 'Probolinggo', 'Grade A', '15° – 17° Brix', 'manis', 'Varietas Mangga Harum Manis (Arumanis) asli Probolinggo dengan daging buah tebal berwarna kuning tua, tekstur lembut lumer di lidah, dan biji tipis.', '/halaman-utama/gallery/0ad0a27d-9195-41fc-a175-12d9d61790b8.jpeg', 10, 300, 32000, 27500, 275000),
+(3, 'Mangga Manalagi Situbondo Grade AA', 'Mangga Manalagi Situbondo Grade AA', 'Situbondo', 'Grade AA', '17° – 19° Brix', 'manis', 'Mangga Manalagi Situbondo Grade AA terkenal karena rasanya yang sudah manis meskipun tekstur daging buah masih renyah (mengkal), sangat tahan pengiriman jarak jauh.', '/halaman-utama/gallery/e6e502d3-eb47-4ee3-a547-6f963b644a94.jpeg', 10, 500, 29000, 24000, 240000),
+(4, 'Mangga Cengkir Indramayu Pilihan', 'Mangga Cengkir Indramayu Pilihan', 'Indramayu', 'Grade A', '14° – 16° Brix', 'jumbo', 'Mangga Cengkir / Dermayu asli Indramayu dengan ukuran buah jumbo, daging buah tebal agak kenyal, dan cita rasa manis segar yang konsisten.', '/halaman-utama/gallery/ba3b43f8-af15-4ec6-a00d-ca59af7fa1c1.jpeg', 10, 400, 25000, 21000, 210000);
 
 INSERT INTO ulasan (pesanan_id, produk_id, user_id, nama_pengulas, role_pengulas, varietas, rating, komentar, tanggal_ulasan) VALUES
-(1, 2, 3, 'Budi Santoso', 'Pelanggan Umum', 'Mangga Harum Manis Probolinggo Super', 5, 'Mangganya manis sekali, ukuran rata dan segar sampai di rumah!', '2026-11-13'),
-(2, 1, 2, 'Hendra Wijaya (PT Segar Retailindo)', 'Mitra Grosir', 'Mangga Gedong Gincu Super Grade A', 5, 'Kualitas Grade A konsisten, harga grosir sangat kompetitif dan pengiriman cold-chain terjaga.', '2026-11-13');
+(1, 2, NULL, 'Budi Santoso', 'Pelanggan Umum', 'Mangga Harum Manis Probolinggo Super', 5, 'Mangganya manis sekali, ukuran rata dan segar sampai di rumah!', '2026-11-13'),
+(2, 1, NULL, 'Hendra Wijaya (PT Segar Retailindo)', 'Mitra Grosir', 'Mangga Gedong Gincu Super Grade A', 5, 'Kualitas Grade A konsisten, harga grosir sangat kompetitif dan pengiriman cold-chain terjaga.', '2026-11-13');

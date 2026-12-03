@@ -188,7 +188,7 @@ $tgl_str = $data['tanggal_pesanan'] ?: $data['dibuat_pada'];
 <div class="struk-box">
     <div class="alfa-center">
         <img src="/fe/halaman-utama/gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="display:block; max-width:170px; width:80%; height:auto; margin:0 auto 5px auto; object-fit:contain;">
-        <div class="alfa-bold" style="font-size: 13.5px;">PT UGM GAJAH MADU</div>
+        <div class="alfa-bold" style="font-size: 13.5px;">UGM GAJAH MADU</div>
         <div style="font-size: 10.5px;">PUSAT MANGGA SEGAR &amp; GROSIR</div>
         <div style="font-size: 10.5px;">WA: +62 812-3456-7890</div>
     </div>

@@ -156,9 +156,9 @@
   // 6. Dynamic Public Testimonials (Rating User & Mitra)
   // ==========================================
 
-  var API_BASE = (window.location.port === '5000')
-    ? '/api'
-    : ('http://' + (window.location.hostname || 'localhost') + ':5000/api');
+  var API_BASE = (window.location.port === '5500')
+    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
+    : '/api';
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -208,6 +208,8 @@
     });
 
     if (!combined.length) return;
+    var emptyMsg = document.getElementById('emptyTestimonialsMsg');
+    if (emptyMsg) emptyMsg.style.display = 'none';
 
     var fragment = document.createDocumentFragment();
     combined.slice(0, 9).forEach(function (rev) {
@@ -272,6 +274,53 @@
     });
   }
 
+  function initBerandaProducts() {
+    var grid = document.getElementById('berandaProductsGrid');
+    if (!grid) return;
+
+    fetch(API_BASE + '/produk', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var list = (data && Array.isArray(data.varieties)) ? data.varieties : [];
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1 / -1;text-align:center;padding:2.5rem;color:#64748b;">Belum ada produk yang ditambahkan. Admin dapat menambahkan produk melalui Dashboard Admin.</div>';
+          return;
+        }
+        grid.innerHTML = list.slice(0, 4).map(function (p) {
+          var rawImg = (p.gambar && String(p.gambar).trim() !== '') ? String(p.gambar).trim() : '../gallery/logo-gajah-madu.png';
+          var img = rawImg;
+          if (rawImg.indexOf('/halaman-utama/gallery/') === 0) {
+            img = '../gallery/' + rawImg.slice('/halaman-utama/gallery/'.length);
+          } else if (rawImg.indexOf('/storage/uploads/') === 0 && window.location.port === '5500') {
+            img = 'http://' + (window.location.hostname || 'localhost') + ':5000' + rawImg;
+          }
+          var stokKg = Number(p.stok_kg || 0);
+          var badgeClass = stokKg > 0 ? 'badge-green' : 'badge-yellow';
+          var badgeText = stokKg > 0 ? 'Tersedia' : 'Pre-Order';
+          var price = Number(p.pricePerCrate || (p.harga_grosir ? p.harga_grosir * (p.berat_per_peti || 10) : 0));
+          var berat = Number(p.berat_per_peti || 10);
+          var slug = p.slug || ('produk-' + p.id_produk);
+          return (
+            '<div class="product-card animate-up is-visible">' +
+              '<div class="product-img">' +
+                '<span class="badge ' + badgeClass + '">' + badgeText + '</span>' +
+                '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.name) + '" />' +
+              '</div>' +
+              '<div class="product-body">' +
+                '<h3 class="product-name">' + escapeHtml(p.name) + '</h3>' +
+                '<p class="product-price">Rp ' + price.toLocaleString('id-ID') + ' <span class="product-unit">/peti (' + berat + ' kg)</span></p>' +
+                '<p class="product-stock">Stok: ' + stokKg.toLocaleString('id-ID') + ' Kg • ' + escapeHtml(p.origin || '-') + '</p>' +
+                '<a href="../katalog/pesan-sekarang.html?id=' + encodeURIComponent(slug) + '" class="btn btn-primary btn-block">Pesan Sekarang</a>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      })
+      .catch(function () {
+        grid.innerHTML = '<div style="grid-column:1 / -1;text-align:center;padding:2rem;color:#64748b;">Gagal memuat produk dari server.</div>';
+      });
+  }
+
   // ==========================================
   // Init
   // ==========================================
@@ -282,6 +331,7 @@
     initFaqAccordion();
     initNavbarScroll();
     initHeroThemeToggle();
+    initBerandaProducts();
     initPublicTestimonials();
   });
 })();

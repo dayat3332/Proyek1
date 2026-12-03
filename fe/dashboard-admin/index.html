@@ -50,6 +50,15 @@
           <p class="nav-group-label">Kelola Data</p>
           <ul class="nav-list">
             <li>
+              <button class="nav-item-btn" data-view="produk">
+                <span class="nav-item-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                  Produk
+                </span>
+                <span class="nav-count count-green" id="navCountProducts">0</span>
+              </button>
+            </li>
+            <li>
               <button class="nav-item-btn" data-view="revenue">
                 <span class="nav-item-left">
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -98,7 +107,7 @@
               <button type="button" class="nav-item-btn js-export-sales-excel" style="cursor:pointer;">
                 <span class="nav-item-left">
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
-                  Rekap Penjualan (Excel)
+                  Rekap Penjualan (Spreadsheet)
                 </span>
               </button>
             </li>
@@ -130,7 +139,6 @@
 
       <!-- Sidebar Footer -->
       <div class="sidebar-footer">
-        <button type="button" id="resetDemoBtn" style="display:none;"></button>
         <a href="../halaman-utama/auth/login.html" class="btn-sidebar-logout" onclick="localStorage.removeItem('ugm_logged_user');localStorage.removeItem('ugm_logged_profile');">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
           LOGOUT
@@ -159,7 +167,7 @@
           </div>
           <button type="button" class="js-export-sales-excel" id="topbarRekapExcelBtn" style="background:#16a34a;color:#ffffff;display:inline-flex;align-items:center;gap:7px;font-size:0.8rem;font-weight:700;border-radius:10px;padding:8px 14px;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(22,163,74,0.24);">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
-            Rekap Penjualan (Excel)
+            Rekap Penjualan (Spreadsheet)
           </button>
           <button type="button" id="openNewOrderModalBtn" style="display:none;"></button>
           <span class="soft-role-pill">ADMIN</span>
@@ -194,15 +202,14 @@
             </div>
           </div>
           <div class="automation-banner-actions">
-            <button class="btn btn-banner-white btn-sm js-export-sales-excel" id="bannerRekapExcelBtn">
+            <button class="btn btn-banner-white btn-sm" id="bannerAddProductBtn" type="button">
+              + Tambah Produk Baru
+            </button>
+            <button class="btn btn-banner-glass btn-sm js-export-sales-excel" id="bannerRekapExcelBtn" type="button">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
-              Rekap Penjualan via Excel
+              Rekap Penjualan Spreadsheet
             </button>
-            <button class="btn btn-banner-glass btn-sm" id="simulateAutoOrderBtn">
-              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              Simulasi Transaksi Otomatis
-            </button>
-            <button class="btn btn-banner-glass btn-sm" id="exportLedgerCsvBtn">
+            <button class="btn btn-banner-glass btn-sm" id="exportLedgerCsvBtn" type="button">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
               Unduh Log Sistem CSV
             </button>
@@ -221,8 +228,8 @@
             </div>
             <div class="kpi-value" id="kpiTotalRevenue">Rp 0</div>
             <div class="kpi-footer">
-              <span class="kpi-trend up">▲ +18,4%</span>
-              <span class="kpi-sub">vs bulan lalu</span>
+              <span class="kpi-trend up" id="kpiRevenueBadge">Live MySQL</span>
+              <span class="kpi-sub">Total pesanan tercatat</span>
             </div>
           </div>
 
@@ -286,14 +293,53 @@
             </div>
           </div>
 
-          <!-- KPI 6: Rekap Penjualan via Excel -->
+          <!-- KPI 6: Rekap Penjualan Spreadsheet -->
           <div class="kpi-card js-export-sales-excel" style="border:1.5px solid #bbf7d0 !important;background:linear-gradient(135deg,#ffffff 0%,#f0fdf4 100%) !important;cursor:pointer;">
             <div class="kpi-top">
-              <span class="kpi-label" style="color:#15803d !important;font-weight:700 !important;">Rekap Penjualan (Excel)</span>
+              <span class="kpi-label" style="color:#15803d !important;font-weight:700 !important;">Rekap Penjualan (Spreadsheet)</span>
             </div>
             <div class="kpi-value" style="color:#16a34a !important;display:flex;align-items:center;gap:8px;font-size:1.2rem !important;">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
-              <span>Buka &amp; Unduh Excel</span>
+              <span>Buka Spreadsheet</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== MODULE 0: KELOLA PRODUK MANGGA (CRUD LIVE MYSQL) ========== -->
+        <section class="panel-card view-section" id="sectionProducts" data-section="produk">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                Kelola Produk Mangga (Terhubung Katalog &amp; Database)
+              </h3>
+              <p class="panel-subtitle">Tambah, ubah, atau hapus varietas mangga. Perubahan langsung tampil di Katalog, Beranda, Mitra, dan Pelanggan.</p>
+            </div>
+            <div class="panel-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-xs" id="openNewProductModalBtn" type="button">
+                + Tambah Produk
+              </button>
+            </div>
+          </div>
+          <div class="table-toolbar">
+            <input type="text" class="table-search-input" id="productSearchInput" placeholder="Cari varietas, asal sentra, atau grade..." />
+          </div>
+          <div class="panel-body no-padding">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Produk &amp; Asal</th>
+                    <th>Grade &amp; Brix</th>
+                    <th>Stok Tersedia</th>
+                    <th>Harga Eceran / Grosir</th>
+                    <th>Harga per Peti</th>
+                    <th>Terjual</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -313,7 +359,7 @@
               <div class="panel-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary btn-xs js-export-sales-excel" style="background:#16a34a;color:#fff;display:inline-flex;align-items:center;gap:6px;font-weight:700;">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
-                  Rekap Penjualan (Excel)
+                  Rekap Penjualan (Spreadsheet)
                 </button>
                 <div class="filter-pills" id="chartPeriodFilter">
                   <button class="filter-pill" data-period="weekly">7 Hari</button>
@@ -324,19 +370,19 @@
             <div class="panel-body">
               <div class="chart-summary-strip">
                 <div class="chart-stat-box">
-                  <div class="chart-stat-label">Pendapatan Bersih (Setelah Logistik)</div>
+                  <div class="chart-stat-label">Pendapatan Bersih Mitra (90%)</div>
                   <div class="chart-stat-val" id="statNetRevenue">Rp 0</div>
-                  <div class="chart-stat-sub">Margin rata-rata 88,5%</div>
+                  <div class="chart-stat-sub">Komisi platform 10%</div>
                 </div>
                 <div class="chart-stat-box">
                   <div class="chart-stat-label">Rata-Rata Nilai Pesanan (AOV)</div>
                   <div class="chart-stat-val" id="statAvgOrder">Rp 0</div>
-                  <div class="chart-stat-sub">Min. order grosir 10–150 peti</div>
+                  <div class="chart-stat-sub">Berdasarkan transaksi tercatat</div>
                 </div>
                 <div class="chart-stat-box">
-                  <div class="chart-stat-label">Total Kuota Terpenuhi</div>
-                  <div class="chart-stat-val" id="statFulfillmentRate">96,8%</div>
-                  <div class="chart-stat-sub">Sentra Indramayu, Probolinggo, Situbondo</div>
+                  <div class="chart-stat-label">Tingkat Penyelesaian Kirim</div>
+                  <div class="chart-stat-val" id="statFulfillmentRate">0%</div>
+                  <div class="chart-stat-sub">Pesanan tiba / total pengiriman</div>
                 </div>
               </div>
 
@@ -375,8 +421,8 @@
                 <p class="panel-subtitle">Pantauan sesi masuk pelanggan &amp; mitra grosir secara real-time</p>
               </div>
               <div class="panel-actions">
-                <button class="btn btn-soft-green btn-xs" id="simulateUserLoginBtn">
-                  + Simulasi Login Baru
+                <button class="btn btn-soft-green btn-xs" id="openNewUserModalBtn" type="button">
+                  + Tambah User
                 </button>
               </div>
             </div>
@@ -397,8 +443,9 @@
                     <tr>
                       <th>Pengguna</th>
                       <th>Peran</th>
-                      <th>Waktu Login &amp; Perangkat</th>
+                      <th>Terdaftar &amp; Kota</th>
                       <th>Status</th>
+                      <th>Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="recentUsersTableBody"></tbody>
@@ -418,8 +465,8 @@
                 <p class="panel-subtitle">Validasi legalitas usaha (NIB/NPWP) &amp; kuota pasokan mitra B2B</p>
               </div>
               <div class="panel-actions">
-                <button class="btn btn-outline btn-xs" id="simulateNewMitraBtn">
-                  + Pengajuan Mitra Baru
+                <button class="btn btn-outline btn-xs" id="openNewMitraModalBtn" type="button">
+                  + Tambah Mitra
                 </button>
               </div>
             </div>
@@ -582,10 +629,7 @@
             <div class="form-group">
               <label class="form-label" for="orderVariety">Pilih Varietas Mangga</label>
               <select id="orderVariety" class="form-control" required>
-                <option value="gedong" data-price="320000" data-name="Mangga Gedong Gincu Super Grade A">Gedong Gincu Grade A (Rp 320.000/peti)</option>
-                <option value="harum" data-price="275000" data-name="Mangga Harum Manis Probolinggo Super">Harum Manis Probolinggo (Rp 275.000/peti)</option>
-                <option value="manalagi" data-price="240000" data-name="Mangga Manalagi Situbondo Grade AA">Manalagi Situbondo AA (Rp 240.000/peti)</option>
-                <option value="cengkir" data-price="210000" data-name="Mangga Cengkir Indramayu Pilihan">Cengkir Indramayu (Rp 210.000/peti)</option>
+                <option value="">-- Memuat produk dari database --</option>
               </select>
             </div>
             <div class="form-group">
@@ -655,9 +699,216 @@
     </div>
   </div>
 
+  <!-- ========== MODAL 3: TAMBAH / EDIT PRODUK MANGGA ========== -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="productModalTitle">Tambah Produk Mangga Baru</h3>
+        <button class="modal-close" id="closeProductModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="productForm" enctype="multipart/form-data">
+        <input type="hidden" id="prodEditId" value="" />
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="prodName">Nama Varietas Mangga *</label>
+              <input type="text" id="prodName" class="form-control" placeholder="Contoh: Mangga Gedong Gincu Super" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prodOrigin">Asal Sentra Kebun *</label>
+              <input type="text" id="prodOrigin" class="form-control" placeholder="Contoh: Indramayu & Majalengka" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="prodGrade">Grade Kualitas</label>
+              <select id="prodGrade" class="form-control">
+                <option value="Grade AA">Grade AA (Ekspor / Super)</option>
+                <option value="Grade A" selected>Grade A (Premium)</option>
+                <option value="Grade B">Grade B (Standar Pasar)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prodBrix">Tingkat Kemanisan (Brix)</label>
+              <input type="text" id="prodBrix" class="form-control" placeholder="16 - 18° Brix" value="16 - 18° Brix" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="prodKategori">Kategori Katalog</label>
+              <select id="prodKategori" class="form-control">
+                <option value="premium">Premium &amp; Eksotis</option>
+                <option value="manis">Manis &amp; Populer</option>
+                <option value="jumbo">Jumbo &amp; Spesial</option>
+                <option value="ekonomis">Ekonomis</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prodStokKg">Stok Tersedia (Kg) *</label>
+              <input type="number" id="prodStokKg" class="form-control" min="0" value="500" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="prodHargaEceran">Harga Eceran / Kg (Rp) *</label>
+              <input type="number" id="prodHargaEceran" class="form-control" min="0" value="35000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prodHargaGrosir">Harga Grosir / Kg (Rp) *</label>
+              <input type="number" id="prodHargaGrosir" class="form-control" min="0" value="28000" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="prodHargaPeti">Harga per Peti (Rp) *</label>
+              <input type="number" id="prodHargaPeti" class="form-control" min="0" value="280000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prodBeratPeti">Berat per Peti (Kg)</label>
+              <input type="number" id="prodBeratPeti" class="form-control" min="1" value="10" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prodDeskripsi">Deskripsi Produk</label>
+            <textarea id="prodDeskripsi" class="form-control" rows="2" placeholder="Keunggulan rasa, aroma, tekstur daging buah..."></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="prodGambarFile">Upload Foto Produk (JPG/PNG/WEBP)</label>
+              <input type="file" id="prodGambarFile" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prodGambarUrl">Atau Path / URL Foto</label>
+              <input type="text" id="prodGambarUrl" class="form-control" placeholder="/storage/uploads/produk/..." />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelProductModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="submitProductBtn">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL 4: TAMBAH / EDIT USER ========== -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="userModalTitle">Tambah Pengguna Baru</h3>
+        <button class="modal-close" id="closeUserModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="userForm">
+        <input type="hidden" id="userEditId" value="" />
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="userNama">Nama Lengkap *</label>
+              <input type="text" id="userNama" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="userEmail">Email *</label>
+              <input type="email" id="userEmail" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="userNoWa">Nomor HP / WhatsApp</label>
+              <input type="text" id="userNoWa" class="form-control" placeholder="08..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="userKota">Kota</label>
+              <input type="text" id="userKota" class="form-control" placeholder="Yogyakarta" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="userRole">Peran (Role)</label>
+              <select id="userRole" class="form-control">
+                <option value="user">Pelanggan Umum</option>
+                <option value="mitra">Mitra Grosir</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="userStatus">Status Akun</label>
+              <select id="userStatus" class="form-control">
+                <option value="aktif">Aktif</option>
+                <option value="nonaktif">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="userPassword">Password <small>(kosongkan jika tidak ingin mengubah saat edit)</small></label>
+            <input type="password" id="userPassword" class="form-control" placeholder="Minimal 6 karakter" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelUserModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL 5: TAMBAH MITRA GROSIR ========== -->
+  <div class="modal-backdrop" id="newMitraModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Tambah Pengajuan Mitra Grosir</h3>
+        <button class="modal-close" id="closeNewMitraModalBtn" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="newMitraForm">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mitraCompany">Nama Usaha / PT / CV *</label>
+              <input type="text" id="mitraCompany" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mitraPic">Nama PIC *</label>
+              <input type="text" id="mitraPic" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mitraContact">Email / No. WA *</label>
+              <input type="text" id="mitraContact" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mitraCity">Kota *</label>
+              <input type="text" id="mitraCity" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mitraQuota">Estimasi Kuota Mingguan</label>
+              <input type="text" id="mitraQuota" class="form-control" placeholder="Contoh: 2,5 Ton / Minggu" value="2,5 Ton / Minggu" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mitraDocs">Dokumen Legalitas</label>
+              <input type="text" id="mitraDocs" class="form-control" placeholder="NIB, NPWP, KTP" value="NIB, NPWP, KTP" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelNewMitraModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Mitra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="../halaman-utama/js/thermal-printer.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

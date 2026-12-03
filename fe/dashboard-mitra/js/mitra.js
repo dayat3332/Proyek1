@@ -10,113 +10,35 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'ugm_gajah_madu_mitra_crud_v1';
+  var API_BASE = (window.location.port === '5500')
+    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
+    : '/api';
 
   function getInitialMitraState() {
     return {
       profile: {
-        company: 'PT Segar Retailindo Utama',
-        pic: 'Hendra Wijaya',
-        contact: 'hendra.procurement@segarretail.co.id • 0811-8899-2211',
-        city: 'Cilandak, Jakarta Selatan',
-        quota: '6,0 Ton / Minggu',
-        nib: 'NIB: 9120300451829 • NPWP: 01.345.678.9-012.000'
+        company: '',
+        pic: '',
+        contact: '',
+        city: '',
+        quota: '',
+        nib: ''
       },
-      stokList: [
-        {
-          id: 'STK-101',
-          variety: 'Mangga Gedong Gincu Super Grade A',
-          origin: 'Kebun Binaan Majalengka Blok A1',
-          grade: 'Grade A',
-          brix: '16 - 18° Brix',
-          price: 320000,
-          crates: 185,
-          status: 'Siap Kirim'
-        },
-        {
-          id: 'STK-102',
-          variety: 'Mangga Harum Manis Probolinggo Super',
-          origin: 'Sentra Probolinggo Blok C4',
-          grade: 'Grade A',
-          brix: '15 - 17° Brix',
-          price: 275000,
-          crates: 140,
-          status: 'Siap Kirim'
-        },
-        {
-          id: 'STK-103',
-          variety: 'Mangga Manalagi Situbondo Ekspor',
-          origin: 'Sentra Situbondo Timur',
-          grade: 'Grade AA',
-          brix: '18 - 20° Brix',
-          price: 240000,
-          crates: 95,
-          status: 'Panen Besok'
-        },
-        {
-          id: 'STK-104',
-          variety: 'Mangga Cengkir Indramayu Pilihan',
-          origin: 'Sentra Jatibarang, Indramayu',
-          grade: 'Grade B',
-          brix: '14 - 16° Brix',
-          price: 210000,
-          crates: 60,
-          status: 'Stok Menipis'
-        }
-      ],
-      poList: [
-        {
-          id: 'PO-MTR-2601',
-          destination: 'Gudang Distribusi Cilandak, Jakarta Selatan',
-          variety: 'Mangga Gedong Gincu Super Grade A',
-          crates: 80,
-          unitPrice: 320000,
-          schedule: '11 Nov 2026, 09:00 WIB',
-          fleet: 'Truk Reefer Cold-Chain (12°C)',
-          status: 'Dikirim'
-        },
-        {
-          id: 'PO-MTR-2602',
-          destination: 'DC Superindo Regional Barat, Tangerang',
-          variety: 'Mangga Harum Manis Probolinggo Super',
-          crates: 65,
-          unitPrice: 275000,
-          schedule: '12 Nov 2026, 06:30 WIB',
-          fleet: 'Wingbox Pendingin Ekspor (10°C)',
-          status: 'Terjadwal'
-        },
-        {
-          id: 'PO-MTR-2603',
-          destination: 'Lotte Grosir Pasar Rebo, Jakarta Timur',
-          variety: 'Mangga Manalagi Situbondo Grade AA',
-          crates: 50,
-          unitPrice: 240000,
-          schedule: '09 Nov 2026, 14:00 WIB',
-          fleet: 'Truk Reefer Cold-Chain (12°C)',
-          status: 'Selesai'
-        }
-      ]
+      stokList: [],
+      poList: []
     };
   }
 
-  var state = loadState();
+  var state = getInitialMitraState();
   var currentGradeFilter = 'all';
   var currentPOStatusFilter = 'all';
 
   function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    var initial = getInitialMitraState();
-    saveState(initial);
-    return initial;
+    return state;
   }
 
-  function saveState(custom) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(custom || state));
-    } catch (e) {}
+  function saveState() {
+    // Disimpan langsung ke Database MySQL melalui REST API
   }
 
   function formatRupiah(num) {
@@ -272,12 +194,16 @@
   }
 
   function deleteStokItem(id) {
-    var idx = state.stokList.findIndex(function (s) { return s.id === id; });
-    if (idx === -1) return;
-    var removed = state.stokList.splice(idx, 1)[0];
-    saveState();
-    renderAll();
-    showToast('Pasokan <strong>' + removed.variety + ' (' + removed.id + ')</strong> berhasil dihapus.');
+    var item = state.stokList.find(function (s) { return String(s.id) === String(id); });
+    if (!item) return;
+    if (!confirm('Hapus stok pasokan ' + item.variety + ' dari database?')) return;
+    fetch(API_BASE + '/stok/' + item.dbId, { method: 'DELETE', credentials: 'include' })
+      .then(function (r) { return r.json(); })
+      .then(function () {
+        loadMitraStokFromDatabase();
+        showToast('Pasokan <strong>' + item.variety + '</strong> berhasil dihapus dari database.');
+      })
+      .catch(function () { showToast('Gagal menghapus stok dari server.'); });
   }
 
   // ==========================================
@@ -375,12 +301,19 @@
   }
 
   function deletePOItem(id) {
-    var idx = state.poList.findIndex(function (p) { return p.id === id; });
-    if (idx === -1) return;
-    var removed = state.poList.splice(idx, 1)[0];
-    saveState();
-    renderAll();
-    showToast('Kontrak PO <strong>' + removed.id + '</strong> berhasil dihapus.');
+    var item = state.poList.find(function (p) { return String(p.id) === String(id); });
+    if (!item) return;
+    if (!confirm('Hapus kontrak PO ' + item.id + ' dari database?')) return;
+    var endpoint = item.source === 'po' && item.poDbId
+      ? ('/po/' + item.poDbId)
+      : ('/orders/' + encodeURIComponent(item.dbId || item.id));
+    fetch(API_BASE + endpoint, { method: 'DELETE', credentials: 'include' })
+      .then(function (r) { return r.json(); })
+      .then(function () {
+        syncMitraOrdersFromDatabase();
+        showToast('Kontrak PO <strong>' + item.id + '</strong> berhasil dihapus dari database.');
+      })
+      .catch(function () { showToast('Gagal menghapus PO dari server.'); });
   }
 
   // ==========================================
@@ -483,33 +416,38 @@
       if (el) el.addEventListener('click', function () { document.getElementById('stokModal').classList.remove('is-open'); });
     });
 
-    // Submit Stok Form (Create / Update)
+    // Submit Stok Form (Create / Update ke MySQL /api/stok)
     document.getElementById('stokForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var editId = document.getElementById('stokIdInput').value;
+      var existingItem = editId ? state.stokList.find(function (s) { return String(s.id) === String(editId); }) : null;
       var payload = {
-        id: editId || ('STK-' + Math.floor(105 + Math.random() * 890)),
-        variety: document.getElementById('stokVariety').value.trim(),
-        origin: document.getElementById('stokOrigin').value.trim(),
+        varietas: document.getElementById('stokVariety').value.trim(),
+        asal_kebun: document.getElementById('stokOrigin').value.trim(),
         grade: document.getElementById('stokGrade').value,
         brix: document.getElementById('stokBrix').value.trim(),
-        price: Number(document.getElementById('stokPrice').value || 250000),
-        crates: Number(document.getElementById('stokCrates').value || 0),
+        harga_per_peti: Number(document.getElementById('stokPrice').value || 0),
+        jumlah_peti: Number(document.getElementById('stokCrates').value || 0),
         status: document.getElementById('stokStatus').value
       };
 
-      if (editId) {
-        var idx = state.stokList.findIndex(function (s) { return s.id === editId; });
-        if (idx !== -1) state.stokList[idx] = payload;
-        showToast('Data stok <strong>' + payload.id + '</strong> berhasil diperbarui (Update)!');
-      } else {
-        state.stokList.unshift(payload);
-        showToast('Pasokan baru <strong>' + payload.variety + '</strong> berhasil ditambahkan (Create)!');
-      }
-
-      saveState();
-      renderAll();
-      document.getElementById('stokModal').classList.remove('is-open');
+      var url = (existingItem && existingItem.dbId) ? (API_BASE + '/stok/' + existingItem.dbId) : (API_BASE + '/stok');
+      var method = (existingItem && existingItem.dbId) ? 'PUT' : 'POST';
+      fetch(url, {
+        method: method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Gagal'); return d; }); })
+        .then(function () {
+          document.getElementById('stokModal').classList.remove('is-open');
+          loadMitraStokFromDatabase();
+          showToast(existingItem ? 'Data stok berhasil diperbarui di database!' : 'Pasokan baru berhasil disimpan ke database!');
+        })
+        .catch(function (err) {
+          showToast('Gagal menyimpan stok: ' + (err.message || 'Pastikan Anda login sebagai Mitra.'));
+        });
     });
 
     // Open Create PO Modal
@@ -522,57 +460,65 @@
       });
     });
 
-    // Submit PO Form (Create / Update)
+    // Submit PO Form (Create / Update ke MySQL /api/po & /api/orders/sync)
     document.getElementById('poForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var editId = document.getElementById('poIdInput').value;
       var varSelect = document.getElementById('poVariety');
       var selectedOpt = varSelect.options[varSelect.selectedIndex];
-      var unitPrice = Number(selectedOpt ? selectedOpt.getAttribute('data-price') : 320000);
+      var unitPrice = Number(selectedOpt ? selectedOpt.getAttribute('data-price') : 0);
+      var produkId = Number(selectedOpt ? selectedOpt.getAttribute('data-produk-id') : 0);
+      var crates = Math.max(1, Number(document.getElementById('poCrates').value || 10));
+      var poCode = editId || ('PO-MTR-' + Date.now().toString().slice(-6));
+      var existingPo = editId ? state.poList.find(function (p) { return String(p.id) === String(editId); }) : null;
 
-      var payload = {
-        id: editId || ('PO-MTR-' + Math.floor(2610 + Math.random() * 890)),
-        destination: document.getElementById('poDestination').value.trim(),
-        schedule: document.getElementById('poSchedule').value.trim(),
-        variety: varSelect.value,
-        crates: Number(document.getElementById('poCrates').value || 10),
-        unitPrice: unitPrice,
-        fleet: document.getElementById('poFleet').value,
+      var poPayload = {
+        no_po: poCode,
+        tujuan: document.getElementById('poDestination').value.trim(),
+        jadwal_kirim: document.getElementById('poSchedule').value.trim(),
+        varietas: varSelect.value,
+        jumlah_peti: crates,
+        total_nilai: crates * unitPrice,
+        armada: document.getElementById('poFleet').value,
         status: document.getElementById('poStatus').value
       };
 
-      if (editId) {
-        var idx = state.poList.findIndex(function (p) { return p.id === editId; });
-        if (idx !== -1) state.poList[idx] = payload;
-        showToast('Kontrak PO <strong>' + payload.id + '</strong> berhasil diperbarui &amp; disinkronkan ke Admin!');
-      } else {
-        state.poList.unshift(payload);
-        showToast('Kontrak PO baru <strong>' + payload.id + '</strong> berhasil dibuat &amp; masuk ke Dashboard Admin!');
-      }
+      var poUrl = (existingPo && existingPo.poDbId) ? (API_BASE + '/po/' + existingPo.poDbId) : (API_BASE + '/po');
+      var poMethod = (existingPo && existingPo.poDbId) ? 'PUT' : 'POST';
 
-      fetch(API_BASE + '/orders/sync', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          no_invoice: payload.id,
-          varietas: payload.variety,
-          jumlah_peti: payload.crates,
-          jumlah_kg: payload.crates * 10,
-          unit_price: payload.unitPrice,
-          total_harga: payload.crates * payload.unitPrice,
-          alamat_tujuan: payload.destination,
-          metode_bayar: 'Kontrak PO Mitra B2B (' + payload.fleet + ')',
-          status_pesanan: payload.status === 'Terjadwal' ? 'Diproses' : payload.status,
-          role: 'mitra'
+      Promise.all([
+        fetch(poUrl, {
+          method: poMethod,
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(poPayload)
+        }),
+        fetch(API_BASE + '/orders/sync', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            no_invoice: poCode,
+            produk_id: produkId,
+            varietas: poPayload.varietas,
+            jumlah_peti: crates,
+            jumlah_kg: crates * 10,
+            unit_price: unitPrice,
+            total_harga: crates * unitPrice,
+            alamat_tujuan: poPayload.tujuan,
+            metode_bayar: 'Kontrak PO Mitra B2B (' + poPayload.armada + ')',
+            status_pesanan: poPayload.status === 'Terjadwal' ? 'Diproses' : poPayload.status,
+            role: 'mitra'
+          })
         })
-      }).then(function () {
+      ]).then(function () {
+        document.getElementById('poModal').classList.remove('is-open');
+        syncMitraOrdersFromDatabase();
         loadMitraPrintQueue();
-      }).catch(function () {});
-
-      saveState();
-      renderAll();
-      document.getElementById('poModal').classList.remove('is-open');
+        showToast('Kontrak PO <strong>' + poCode + '</strong> berhasil disimpan ke Database &amp; disinkronkan ke Admin!');
+      }).catch(function () {
+        showToast('Gagal menyimpan kontrak PO ke server.');
+      });
     });
 
     // Delegated Table Actions (Edit / Delete)
@@ -620,37 +566,43 @@
       }
     });
 
-    // Profile Update Form
+    // Profile Update Form -> PUT /api/profile
     document.getElementById('mitraProfileForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      state.profile = {
+      var profPayload = {
         company: document.getElementById('profCompany').value.trim(),
         pic: document.getElementById('profPic').value.trim(),
-        contact: document.getElementById('profContact').value.trim(),
+        phone: document.getElementById('profContact').value.trim(),
         city: document.getElementById('profCity').value.trim(),
         quota: document.getElementById('profQuota').value.trim(),
         nib: document.getElementById('profNib').value.trim()
       };
-      saveState();
-      renderKPIs();
-      showToast('Profil & Legalitas <strong>' + state.profile.company + '</strong> berhasil diperbarui!');
-    });
-
-    // Reset Demo
-    document.getElementById('resetMitraDemoBtn').addEventListener('click', function () {
-      state = getInitialMitraState();
-      saveState(state);
-      renderAll();
-      showToast('Data simulasi Dashboard Mitra direset ke awal.');
+      fetch(API_BASE + '/profile', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profPayload)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function () {
+          state.profile = {
+            company: profPayload.company,
+            pic: profPayload.pic,
+            contact: profPayload.phone,
+            city: profPayload.city,
+            quota: profPayload.quota,
+            nib: profPayload.nib
+          };
+          renderKPIs();
+          showToast('Profil &amp; Legalitas <strong>' + state.profile.company + '</strong> berhasil disimpan ke database!');
+        })
+        .catch(function () { showToast('Gagal menyimpan profil mitra.'); });
     });
   }
 
   // ==========================================
   // ANTREAN CETAK STRUK PRINTER THERMAL & RIWAYAT RATING MITRA
   // ==========================================
-  var API_BASE = (window.location.port === '5000')
-    ? '/api'
-    : ('http://' + (window.location.hostname || 'localhost') + ':5000/api');
 
   function openMitraRatingModal(poId) {
     var po = state.poList.find(function (item) { return item.id === poId; });
@@ -821,51 +773,129 @@
     modal.classList.add('is-open');
   }
 
-  function syncMitraOrdersFromDatabase() {
-    fetch(API_BASE + '/orders/history', { credentials: 'include' })
+  function loadMitraProductsForDropdown() {
+    fetch(API_BASE + '/produk', { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (res) {
-        if (!res || !Array.isArray(res.orders) || !res.orders.length) return;
-        var changed = false;
-        res.orders.forEach(function (dbOrd) {
-          var code = dbOrd.kode_pesanan || ('PO-DB-' + dbOrd.id);
-          var existing = state.poList.find(function (x) { return x.id === code; });
-          var crates = Math.max(1, Math.round((Number(dbOrd.jumlah_kg) || 10) / 10));
-          var total = Number(dbOrd.total_harga) || 320000;
-          var unitP = Math.round(total / crates);
-          if (!existing) {
-            state.poList.unshift({
-              id: code,
-              dbId: Number(dbOrd.id),
-              produkId: Number(dbOrd.produk_id) || 1,
-              destination: dbOrd.alamat_kirim || 'Gudang Mitra',
-              schedule: dbOrd.created_at || 'Hari Ini',
-              variety: dbOrd.varietas || 'Mangga Gedong Gincu Grade A',
-              crates: crates,
-              unitPrice: unitP,
-              totalPrice: total,
-              fleet: (dbOrd.ekspedisi_nama || 'Reefer Truck UGM') + (dbOrd.resi_pengiriman ? ' • Resi: ' + dbOrd.resi_pengiriman : ''),
-              status: dbOrd.status_pesanan === 'Menunggu Pembayaran' ? 'Terjadwal' : (dbOrd.status_pesanan || 'Terjadwal'),
-              rating: dbOrd.rating_ulasan ? Number(dbOrd.rating_ulasan) : null,
-              reviewComment: dbOrd.komentar_ulasan || ''
-            });
-            changed = true;
-          } else {
-            existing.dbId = Number(dbOrd.id);
-            existing.produkId = Number(dbOrd.produk_id) || 1;
-            if (dbOrd.rating_ulasan) {
-              existing.rating = Number(dbOrd.rating_ulasan);
-              existing.reviewComment = dbOrd.komentar_ulasan || existing.reviewComment;
-              changed = true;
-            }
-          }
-        });
-        if (changed) {
-          saveState();
-          renderAll();
+        var list = (res && Array.isArray(res.varieties)) ? res.varieties : [];
+        var sel = document.getElementById('poVariety');
+        if (!sel) return;
+        if (!list.length) {
+          sel.innerHTML = '<option value="" data-price="0" data-produk-id="0">-- Belum ada produk di database --</option>';
+          return;
         }
+        sel.innerHTML = list.map(function (v) {
+          return '<option value="' + v.name + '" data-price="' + (v.pricePerCrate || 0) + '" data-produk-id="' + v.id_produk + '">' +
+            v.name + ' (' + formatRupiah(v.pricePerCrate || 0) + '/peti)</option>';
+        }).join('');
       })
       .catch(function () {});
+  }
+
+  function loadMitraProfileFromDatabase() {
+    fetch(API_BASE + '/profile', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (!res || !res.user) return;
+        var u = res.user;
+        var m = res.mitra || {};
+        state.profile = {
+          company: m.nama_usaha || u.nama || 'Mitra Grosir',
+          pic: m.pic || u.nama || '',
+          contact: m.no_hp || u.no_wa || u.email || '',
+          city: m.kota || u.kota || '',
+          quota: m.kuota_mingguan || '-',
+          nib: m.dokumen || '-'
+        };
+        renderKPIs();
+        renderProfileForm();
+      })
+      .catch(function () {});
+  }
+
+  function loadMitraStokFromDatabase() {
+    fetch(API_BASE + '/stok', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (!res || !Array.isArray(res.stok)) return;
+        state.stokList = res.stok.map(function (s) {
+          return {
+            id: s.kode_batch || ('STK-' + s.id),
+            dbId: Number(s.id),
+            variety: s.varietas || '-',
+            origin: s.asal_kebun || '-',
+            grade: s.grade || 'Grade A',
+            brix: s.brix || '-',
+            price: Number(s.harga_per_peti || 0),
+            crates: Number(s.jumlah_peti || 0),
+            status: s.status || 'Siap Kirim'
+          };
+        });
+        renderAll();
+      })
+      .catch(function () {});
+  }
+
+  function syncMitraOrdersFromDatabase() {
+    Promise.all([
+      fetch(API_BASE + '/po', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : { po: [] }; }).catch(function () { return { po: [] }; }),
+      fetch(API_BASE + '/orders/history', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : { orders: [] }; }).catch(function () { return { orders: [] }; })
+    ]).then(function (results) {
+      var poRows = (results[0] && Array.isArray(results[0].po)) ? results[0].po : [];
+      var ordRows = (results[1] && Array.isArray(results[1].orders)) ? results[1].orders : [];
+      var merged = [];
+      var seen = {};
+
+      ordRows.forEach(function (dbOrd) {
+        var code = dbOrd.kode_pesanan || ('INV-' + dbOrd.id);
+        seen[code] = true;
+        var crates = Math.max(1, Number(dbOrd.jumlah_peti) || Math.round((Number(dbOrd.jumlah_kg) || 10) / 10));
+        var total = Number(dbOrd.total_harga || dbOrd.total_bayar || 0);
+        merged.push({
+          id: code,
+          dbId: Number(dbOrd.id),
+          source: 'order',
+          produkId: Number(dbOrd.produk_id) || 0,
+          destination: dbOrd.alamat_kirim || '-',
+          schedule: dbOrd.created_at || '-',
+          variety: dbOrd.varietas || '-',
+          crates: crates,
+          unitPrice: crates > 0 ? Math.round(total / crates) : 0,
+          totalPrice: total,
+          fleet: (dbOrd.ekspedisi_nama || 'Armada Cold-Chain') + (dbOrd.resi_pengiriman ? ' • Resi: ' + dbOrd.resi_pengiriman : ''),
+          status: dbOrd.status_pesanan === 'Menunggu Pembayaran' ? 'Terjadwal' : (dbOrd.status_pesanan || 'Terjadwal'),
+          rating: dbOrd.rating_ulasan ? Number(dbOrd.rating_ulasan) : null,
+          reviewComment: dbOrd.komentar_ulasan || ''
+        });
+      });
+
+      poRows.forEach(function (p) {
+        var code = p.no_po || ('PO-' + p.id);
+        var existing = merged.find(function (x) { return x.id === code; });
+        if (existing) {
+          existing.poDbId = Number(p.id);
+          return;
+        }
+        var crates = Math.max(1, Number(p.jumlah_peti) || 1);
+        var total = Number(p.total_nilai) || 0;
+        merged.push({
+          id: code,
+          poDbId: Number(p.id),
+          source: 'po',
+          destination: p.tujuan || '-',
+          schedule: p.jadwal_kirim || '-',
+          variety: p.varietas || '-',
+          crates: crates,
+          unitPrice: crates > 0 ? Math.round(total / crates) : 0,
+          totalPrice: total,
+          fleet: p.armada || 'Truk Reefer Cold-Chain (12°C)',
+          status: p.status || 'Terjadwal'
+        });
+      });
+
+      state.poList = merged;
+      renderAll();
+    });
   }
 
   var printQueueItems = [];
@@ -879,9 +909,53 @@
       .replace(/"/g, '&quot;');
   }
 
+  var mitraPrinterBound = false;
   function checkMitraPrinterBridge() {
     var badge = document.getElementById('mitraPrinterBridgeBadge');
     if (!badge) return;
+
+    var updateBadgeFromBrowser = function (st) {
+      if (st && st.connected) {
+        badge.style.background = '#dcfce7';
+        badge.style.color = '#15803d';
+        badge.textContent = '🖨️ ' + (st.name || st.transport.toUpperCase()) + ' (Siap)';
+        return true;
+      }
+      return false;
+    };
+
+    if (window.UGMThermalPrinter && !mitraPrinterBound) {
+      mitraPrinterBound = true;
+      window.UGMThermalPrinter.onStatusChange(function (st) {
+        if (!updateBadgeFromBrowser(st)) {
+          badge.style.background = '#fef3c7';
+          badge.style.color = '#92400e';
+          badge.textContent = 'Printer: Belum Terhubung';
+        }
+      });
+      var bindBtn = function (id, methodName, label) {
+        var b = document.getElementById(id);
+        if (!b) return;
+        b.addEventListener('click', function () {
+          window.UGMThermalPrinter[methodName]()
+            .then(function (info) {
+              showToast('Printer ' + label + ' terhubung: <strong>' + escapeHtmlSafe(info.name || label) + '</strong>');
+            })
+            .catch(function (err) {
+              if (err && err.name === 'NotFoundError') return;
+              showToast((err && err.message) ? err.message : ('Gagal menghubungkan printer ' + label));
+            });
+        });
+      };
+      bindBtn('btnMitraConnectUsb', 'connectUsb', 'USB');
+      bindBtn('btnMitraConnectBt', 'connectBluetooth', 'Bluetooth');
+      bindBtn('btnMitraConnectSerial', 'connectSerial', 'Serial/COM');
+    }
+
+    if (window.UGMThermalPrinter && updateBadgeFromBrowser(window.UGMThermalPrinter.getStatus())) {
+      return;
+    }
+
     fetch(API_BASE + '/printers', { credentials: 'include' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -891,9 +965,9 @@
           badge.style.color = '#15803d';
           badge.textContent = list[0].name + ' — Siap Cetak';
         } else {
-          badge.style.background = '#dcfce7';
-          badge.style.color = '#15803d';
-          badge.textContent = 'Invoice & Struk Thermal Siap';
+          badge.style.background = '#fef3c7';
+          badge.style.color = '#92400e';
+          badge.textContent = 'Printer: Klik USB / BT';
         }
       })
       .catch(function () {});
@@ -1205,7 +1279,7 @@
             '<img src="../halaman-utama/gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:42px;width:auto;object-fit:contain;" />' +
             '<div>' +
               '<h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#0f172a;">INVOICE RESMI &amp; RINCIAN BAGI HASIL MITRA</h3>' +
-              '<p style="margin:2px 0 0;font-size:0.78rem;color:#64748b;">PT UGM Gajah Madu Indonesia • #' + escapeHtmlSafe(trx.invoiceNo) + '</p>' +
+              '<p style="margin:2px 0 0;font-size:0.78rem;color:#64748b;">UGM Gajah Madu Indonesia • #' + escapeHtmlSafe(trx.invoiceNo) + '</p>' +
             '</div>' +
           '</div>' +
           '<button type="button" id="closeMitraInvoiceModalBtn" style="background:transparent;border:none;color:#64748b;cursor:pointer;padding:6px;">✕</button>' +
@@ -1309,7 +1383,32 @@
       grandTotal: trx.grossTotal
     };
 
-    showToast('Mengirim struk <strong>' + escapeHtmlSafe(trx.invoiceNo) + '</strong> ke Printer Thermal POS58...');
+    showToast('Mengirim struk <strong>' + escapeHtmlSafe(trx.invoiceNo) + '</strong> ke Printer Thermal 58mm...');
+
+    var markPrintedIfNeeded = function () {
+      if (trx && trx.dbId) {
+        fetch(API_BASE + '/print-queue/mark-printed', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pesanan_id: trx.dbId })
+        }).catch(function () {});
+      }
+    };
+
+    if (window.UGMThermalPrinter && window.UGMThermalPrinter.getStatus().connected) {
+      window.UGMThermalPrinter.printReceipt(payload)
+        .then(function (res) {
+          markPrintedIfNeeded();
+          showToast('Struk <strong>' + escapeHtmlSafe(trx.invoiceNo) + '</strong> berhasil dicetak ke ' + escapeHtmlSafe(res.printer || 'Printer Thermal') + '!');
+        })
+        .catch(function (err) {
+          showToast((err && err.message) || 'Gagal mencetak langsung, membuka modal invoice...');
+          openMitraInvoiceModal(trx);
+        });
+      return;
+    }
+
     fetch(API_BASE + '/printers/print-thermal', {
       method: 'POST',
       credentials: 'include',
@@ -1319,6 +1418,7 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok) {
+          markPrintedIfNeeded();
           showToast('Struk <strong>' + escapeHtmlSafe(trx.invoiceNo) + '</strong> berhasil dicetak ke ' + (res.printer || 'POS58 Printer') + '!');
         } else {
           showToast('Membuka dialog cetak struk...');
@@ -1364,6 +1464,9 @@
 
     initEvents();
     renderAll();
+    loadMitraProductsForDropdown();
+    loadMitraProfileFromDatabase();
+    loadMitraStokFromDatabase();
     syncMitraOrdersFromDatabase();
     checkMitraPrinterBridge();
     loadMitraPrintQueue();

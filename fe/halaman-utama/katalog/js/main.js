@@ -21,6 +21,7 @@
     var currentKeyword = '';
 
     function filterProducts() {
+      var productCards = document.querySelectorAll('.catalog-card');
       var visibleCount = 0;
 
       productCards.forEach(function (card) {
@@ -39,6 +40,7 @@
       });
 
       if (emptyState) {
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
         if (visibleCount === 0) {
           emptyState.classList.add('is-active');
         } else {
@@ -67,36 +69,18 @@
     });
   }
 
-  // 2. Pesan Sekarang Action (Navigate to E-Commerce Product Order Page)
+  // 2. Pesan Sekarang Action (Delegated untuk kartu dinamis dari database)
   function initBookingButtons() {
-    var buttons = document.querySelectorAll('.btn-booking');
-    buttons.forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        var href = btn.getAttribute('href');
-        if (href && href.indexOf('pesan-sekarang.html') !== -1) {
-          // Let anchor navigate naturally to pesan-sekarang.html
-          return;
-        }
-        e.preventDefault();
-        var card = btn.closest('.catalog-card');
-        var productId = card ? (card.getAttribute('data-product-id') || 'gedong-gincu') : 'gedong-gincu';
+    var grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    grid.addEventListener('click', function (e) {
+      if (e.target.closest('button') || e.target.closest('a')) return;
+      var card = e.target.closest('.catalog-card');
+      if (!card) return;
+      var productId = card.getAttribute('data-product-id');
+      if (productId) {
         window.location.href = 'pesan-sekarang.html?id=' + encodeURIComponent(productId);
-      });
-    });
-
-    // Click on image or title also opens product page
-    var cards = document.querySelectorAll('.catalog-card');
-    cards.forEach(function (card) {
-      var productId = card.getAttribute('data-product-id') || 'gedong-gincu';
-      var imgWrap = card.querySelector('.catalog-img-wrap');
-      var titleEl = card.querySelector('.catalog-product-title');
-      [imgWrap, titleEl].forEach(function (el) {
-        if (!el) return;
-        el.style.cursor = 'pointer';
-        el.addEventListener('click', function () {
-          window.location.href = 'pesan-sekarang.html?id=' + encodeURIComponent(productId);
-        });
-      });
+      }
     });
   }
 

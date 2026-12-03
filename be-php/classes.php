@@ -193,7 +193,7 @@ class Pengguna
             'no_wa'       => $row['no_wa'],
             'role'        => $row['role'],   // hanya dari database
         ];
-        @file_put_contents('/home/diding/.gemini/antigravity/brain/55271926-0d04-48e0-90d4-b2faac62d4f9/scratch/ugm_active_session.json', json_encode($_SESSION['user']));
+        // Session aktif tersimpan di $_SESSION['user']
         return ['sukses' => true, 'user' => $_SESSION['user']];
     }
 
@@ -280,7 +280,7 @@ class Pengguna
             'no_wa'       => $this->no_wa,
             'role'        => $user['role']
         ];
-        @file_put_contents('/home/diding/.gemini/antigravity/brain/55271926-0d04-48e0-90d4-b2faac62d4f9/scratch/ugm_active_session.json', json_encode($_SESSION['user']));
+        // Session aktif tersimpan di $_SESSION['user']
 
         return ['sukses' => true, 'belum_terdaftar' => false, 'user' => $_SESSION['user']];
     }
@@ -294,7 +294,7 @@ class Pengguna
             session_start();
         }
         unset($_SESSION['user']);
-        @unlink('/home/diding/.gemini/antigravity/brain/55271926-0d04-48e0-90d4-b2faac62d4f9/scratch/ugm_active_session.json');
+        // Session dihapus oleh session_destroy()
         session_destroy();
     }
 }

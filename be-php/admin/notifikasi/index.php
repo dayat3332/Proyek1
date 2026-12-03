@@ -186,7 +186,7 @@ if (isset($_POST['kirim_manual'])) {
 }
 
 // 3. Fitur Clear / Bersihkan Daftar Kirim Nota & Riwayat Pengiriman AI Bot
-$clear_file = '/home/diding/.gemini/antigravity/brain/55271926-0d04-48e0-90d4-b2faac62d4f9/scratch/wa_console_cleared.json';
+$clear_file = dirname(__DIR__, 3) . '/storage/wa_console_cleared.json';
 $cleared_ids = [];
 if (is_file($clear_file)) {
     $parsed_clear = json_decode((string) @file_get_contents($clear_file), true);

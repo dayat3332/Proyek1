@@ -13,323 +13,57 @@
   'use strict';
 
   var STORAGE_KEY = 'ugm_gajah_madu_admin_v1';
-  var API_BASE = (window.location.port === '5000')
-    ? '/api'
-    : ('http://' + (window.location.hostname || 'localhost') + ':5000/api');
+  var API_BASE = (window.location.port === '5500')
+    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
+    : '/api';
 
   function callBackendApi(endpoint, method, payload) {
-    return fetch(API_BASE + endpoint, {
+    var isFormData = (typeof FormData !== 'undefined' && payload instanceof FormData);
+    var opts = {
       method: method || 'GET',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload ? JSON.stringify(payload) : undefined
-    })
+      credentials: 'include'
+    };
+    if (isFormData) {
+      opts.body = payload;
+    } else if (payload !== undefined && payload !== null) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(payload);
+    }
+    return fetch(API_BASE + endpoint, opts)
       .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
+        return res.json().then(function (data) {
+          if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+          return data;
+        });
       })
       .then(function (data) {
         var incoming = (data && data.state) ? data.state : ((data && data.varieties) ? data : null);
         if (incoming) {
-          // Pertahankan transaksi lokal dari localStorage yang belum ada di daftar server
-          var localShips = (state && Array.isArray(state.shipments)) ? state.shipments : [];
-          var serverShips = Array.isArray(incoming.shipments) ? incoming.shipments : [];
-          var seenIds = {};
-          var mergedShips = [];
-          serverShips.forEach(function (s) {
-            if (!s || !s.id) return;
-            seenIds[s.id] = true;
-            mergedShips.push(s);
-          });
-          localShips.forEach(function (s) {
-            if (!s || !s.id || seenIds[s.id]) return;
-            seenIds[s.id] = true;
-            mergedShips.unshift(s);
-          });
-          incoming.shipments = mergedShips;
           state = incoming;
-          saveState(state);
           renderAll();
         }
         return data;
       })
-      .catch(function () {
-        // Fallback ke localStorage jika server BE belum dijalankan
-        return null;
+      .catch(function (err) {
+        console.warn('[Admin API]', endpoint, err && err.message ? err.message : err);
+        return { _error: (err && err.message) || 'Gagal terhubung ke server' };
       });
   }
 
-  // Data awal (Seed Data) yang realistis sesuai domain B2B Grosir Mangga UGM Gajah Madu
+  // State awal kosong (100% data diambil langsung dari MySQL tanpa data dummy)
   function getInitialState() {
     return {
-      varieties: [
-        {
-          id: 'gedong',
-          name: 'Mangga Gedong Gincu Super Grade A',
-          pricePerCrate: 320000,
-          cratesSold: 680,
-          origin: 'Indramayu & Majalengka'
-        },
-        {
-          id: 'harum',
-          name: 'Mangga Harum Manis Probolinggo Super',
-          pricePerCrate: 275000,
-          cratesSold: 540,
-          origin: 'Probolinggo'
-        },
-        {
-          id: 'manalagi',
-          name: 'Mangga Manalagi Situbondo Grade AA',
-          pricePerCrate: 240000,
-          cratesSold: 390,
-          origin: 'Situbondo'
-        },
-        {
-          id: 'cengkir',
-          name: 'Mangga Cengkir Indramayu Pilihan',
-          pricePerCrate: 210000,
-          cratesSold: 265,
-          origin: 'Indramayu'
-        }
-      ],
-      monthlyHistory: [
-        { label: 'Jun', revenue: 312000000, crates: 1180 },
-        { label: 'Jul', revenue: 358000000, crates: 1340 },
-        { label: 'Agu', revenue: 394500000, crates: 1490 },
-        { label: 'Sep', revenue: 428000000, crates: 1610 },
-        { label: 'Okt', revenue: 465200000, crates: 1745 },
-        { label: 'Nov', revenue: 515750000, crates: 1875 }
-      ],
-      weeklyHistory: [
-        { label: 'Sen', revenue: 64500000, crates: 235 },
-        { label: 'Sel', revenue: 72800000, crates: 265 },
-        { label: 'Rab', revenue: 68200000, crates: 250 },
-        { label: 'Kam', revenue: 81400000, crates: 295 },
-        { label: 'Jum', revenue: 92000000, crates: 335 },
-        { label: 'Sab', revenue: 76500000, crates: 280 },
-        { label: 'Min', revenue: 60350000, crates: 215 }
-      ],
-      recentUsers: [
-        {
-          id: 'USR-901',
-          name: 'Hendra Wijaya (PT Segar Retailindo)',
-          identifier: 'hendra.procurement@segarretail.co.id',
-          role: 'mitra-grosir',
-          loginTime: 'Baru saja (2 menit lalu)',
-          device: 'Chrome macOS • Jakarta',
-          status: 'online'
-        },
-        {
-          id: 'USR-902',
-          name: 'Siti Rahmawati (CV Buah Nusantara)',
-          identifier: '0812-8890-4412',
-          role: 'mitra-grosir',
-          loginTime: '9 menit lalu',
-          device: 'Safari iPhone • Surabaya',
-          status: 'online'
-        },
-        {
-          id: 'USR-903',
-          name: 'Budi Santoso',
-          identifier: 'budi.santoso99@gmail.com',
-          role: 'pelanggan',
-          loginTime: '24 menit lalu',
-          device: 'Chrome Android • Yogyakarta',
-          status: 'online'
-        },
-        {
-          id: 'USR-904',
-          name: 'Kevin Prasetyo (Superindo Fresh Buyer)',
-          identifier: 'k.prasetyo@freshmart.id',
-          role: 'mitra-grosir',
-          loginTime: '41 menit lalu',
-          device: 'Edge Windows • Bandung',
-          status: 'active'
-        },
-        {
-          id: 'USR-905',
-          name: 'Dewi Lestari',
-          identifier: 'dewi.lestari.kuliner@gmail.com',
-          role: 'pelanggan',
-          loginTime: '1 jam lalu',
-          device: 'Chrome Android • Semarang',
-          status: 'active'
-        }
-      ],
-      mitraList: [
-        {
-          id: 'MTR-2026-01',
-          company: 'PT Berkah Buah Tropis',
-          pic: 'Irwan Setiawan',
-          contact: 'irwan@berkahbuahtropis.co.id • 0811-2345-678',
-          city: 'Jakarta Barat',
-          quota: '4,5 Ton / Minggu',
-          docs: ['NIB', 'NPWP', 'SIUP'],
-          submittedAt: '11 Nov 2026, 08:30 WIB',
-          status: 'pending'
-        },
-        {
-          id: 'MTR-2026-02',
-          company: 'CV Panen Raya Distribusi',
-          pic: 'Hj. Nurhayati',
-          contact: 'nurhayati@panenraya.id • 0813-9088-1122',
-          city: 'Surabaya',
-          quota: '3,0 Ton / Minggu',
-          docs: ['NIB', 'NPWP'],
-          submittedAt: '11 Nov 2026, 07:45 WIB',
-          status: 'pending'
-        },
-        {
-          id: 'MTR-2026-03',
-          company: 'UD Sari Mangga Mandiri',
-          pic: 'Wahyu Hidayat',
-          contact: '0857-2211-9090',
-          city: 'Bandung',
-          quota: '1,8 Ton / Minggu',
-          docs: ['NIB', 'NPWP', 'SIUP'],
-          submittedAt: '10 Nov 2026, 16:20 WIB',
-          status: 'pending'
-        },
-        {
-          id: 'MTR-2026-04',
-          company: 'PT Segar Retailindo Utama',
-          pic: 'Hendra Wijaya',
-          contact: 'hendra.procurement@segarretail.co.id',
-          city: 'Jakarta Selatan',
-          quota: '6,0 Ton / Minggu',
-          docs: ['NIB', 'NPWP', 'SIUP'],
-          submittedAt: '08 Nov 2026, 10:15 WIB',
-          status: 'verified'
-        },
-        {
-          id: 'MTR-2026-05',
-          company: 'CV Buah Nusantara Jaya',
-          pic: 'Siti Rahmawati',
-          contact: 'siti@buahnusantara.co.id',
-          city: 'Sidoarjo',
-          quota: '2,5 Ton / Minggu',
-          docs: ['NIB', 'NPWP', 'SIUP'],
-          submittedAt: '06 Nov 2026, 14:00 WIB',
-          status: 'verified'
-        }
-      ],
-      shipments: [
-        {
-          id: 'SJ-UGM-261108',
-          mitra: 'PT Segar Retailindo Utama',
-          destination: 'Gudang Distribusi Cilandak, Jakarta Selatan',
-          varietyName: 'Mangga Gedong Gincu Super Grade A',
-          crates: 80,
-          fleet: 'Truk Reefer Cold-Chain (12°C)',
-          totalValue: 25600000,
-          status: 'transit',
-          updatedAt: '11 Nov 2026, 09:15 WIB'
-        },
-        {
-          id: 'SJ-UGM-261107',
-          mitra: 'CV Buah Nusantara Jaya',
-          destination: 'Pasar Induk Osowilangun, Surabaya',
-          varietyName: 'Mangga Harum Manis Probolinggo Super',
-          crates: 60,
-          fleet: 'Wingbox Pendingin Ekspor (10°C)',
-          totalValue: 16500000,
-          status: 'packing',
-          updatedAt: '11 Nov 2026, 08:50 WIB'
-        },
-        {
-          id: 'SJ-UGM-261106',
-          mitra: 'Superindo Fresh Buyer (Regional DIY)',
-          destination: 'DC Sleman, Yogyakarta',
-          varietyName: 'Mangga Manalagi Situbondo Grade AA',
-          crates: 45,
-          fleet: 'Truk Reefer Cold-Chain (12°C)',
-          totalValue: 10800000,
-          status: 'transit',
-          updatedAt: '11 Nov 2026, 07:30 WIB'
-        },
-        {
-          id: 'SJ-UGM-261105',
-          mitra: 'PT Kuliner Jus Nusantara',
-          destination: 'Kawasan Industri Cikarang, Bekasi',
-          varietyName: 'Mangga Cengkir Indramayu Pilihan',
-          crates: 110,
-          fleet: 'Wingbox Pendingin Ekspor (10°C)',
-          totalValue: 23100000,
-          status: 'delivered',
-          updatedAt: '10 Nov 2026, 19:40 WIB'
-        },
-        {
-          id: 'SJ-UGM-261104',
-          mitra: 'Lotte Grosir Pasar Rebo',
-          destination: 'Jakarta Timur',
-          varietyName: 'Mangga Gedong Gincu Super Grade A',
-          crates: 50,
-          fleet: 'Truk Reefer Cold-Chain (12°C)',
-          totalValue: 16000000,
-          status: 'delivered',
-          updatedAt: '10 Nov 2026, 15:10 WIB'
-        }
-      ],
-      autoLedger: [
-        {
-          id: 'AUTO-TRX-8825',
-          timestamp: '11 Nov 2026, 09:15:22',
-          category: 'penjualan',
-          description: 'Pencatatan otomatis penjualan 80 peti Mangga Gedong Gincu Grade A ke PT Segar Retailindo Utama (SJ-UGM-261108)',
-          amountText: '+ Rp 25.600.000',
-          isPositive: true,
-          trigger: 'Auto-Invoice & Order B2B'
-        },
-        {
-          id: 'AUTO-SHP-8824',
-          timestamp: '11 Nov 2026, 09:15:25',
-          category: 'pengiriman',
-          description: 'Surat Jalan SJ-UGM-261108 diterbitkan otomatis • Armada Truk Reefer (12°C) menuju Jakarta Selatan (800 Kg)',
-          amountText: '80 Peti (0,8 Ton)',
-          isPositive: false,
-          trigger: 'Sistem Gudang & Cold-Chain'
-        },
-        {
-          id: 'AUTO-USR-8823',
-          timestamp: '11 Nov 2026, 09:12:04',
-          category: 'login',
-          description: 'Sesi login terdeteksi: Hendra Wijaya (PT Segar Retailindo) melalui Chrome macOS',
-          amountText: 'Sesi Terautentikasi',
-          isPositive: false,
-          trigger: 'Auth Session Monitor'
-        },
-        {
-          id: 'AUTO-TRX-8822',
-          timestamp: '11 Nov 2026, 08:50:10',
-          category: 'penjualan',
-          description: 'Pencatatan otomatis pemesanan 60 peti Mangga Harum Manis Probolinggo ke CV Buah Nusantara Jaya (SJ-UGM-261107)',
-          amountText: '+ Rp 16.500.000',
-          isPositive: true,
-          trigger: 'Auto-Invoice & Order B2B'
-        },
-        {
-          id: 'AUTO-MTR-8821',
-          timestamp: '11 Nov 2026, 08:30:00',
-          category: 'verifikasi',
-          description: 'Pendaftaran Mitra Grosir baru diterima: PT Berkah Buah Tropis (Kuota 4,5 Ton/Minggu) menunggu verifikasi dokumen',
-          amountText: 'Dokumen NIB/NPWP/SIUP',
-          isPositive: false,
-          trigger: 'Onboarding Mitra Otomatis'
-        },
-        {
-          id: 'AUTO-SHP-8820',
-          timestamp: '10 Nov 2026, 19:40:18',
-          category: 'pengiriman',
-          description: 'Konfirmasi tiba otomatis SJ-UGM-261105 (110 Peti Cengkir Indramayu) diterima oleh PT Kuliner Jus Nusantara',
-          amountText: '110 Peti Selesai',
-          isPositive: true,
-          trigger: 'Bukti Terima Digital (POD)'
-        }
-      ]
+      varieties: [],
+      monthlyHistory: [],
+      weeklyHistory: [],
+      recentUsers: [],
+      mitraList: [],
+      shipments: [],
+      autoLedger: []
     };
   }
 
-  var state = loadState();
+  var state = getInitialState();
   var currentChartPeriod = 'monthly';
   var currentUserRoleFilter = 'all';
   var currentMitraStatusFilter = 'all';
@@ -337,25 +71,11 @@
   var currentLedgerCategoryFilter = 'all';
 
   function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        return JSON.parse(raw);
-      }
-    } catch (e) {
-      console.warn('Gagal membaca state dari localStorage:', e);
-    }
-    var initial = getInitialState();
-    saveState(initial);
-    return initial;
+    return state;
   }
 
-  function saveState(customState) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(customState || state));
-    } catch (e) {
-      console.warn('Gagal menyimpan state ke localStorage:', e);
-    }
+  function saveState() {
+    // State disimpan permanen di Database MySQL (tidak lagi menyimpan data dummy di localStorage)
   }
 
   // Sinkronisasi otomatis dengan data login/registrasi dari halaman ../auth/login.html & register.html
@@ -560,16 +280,21 @@
     document.getElementById('kpiAutoLogsCount').textContent = totals.ledgerCount + ' Log Sistem';
 
     // Sidebar badges
+    var navProd = document.getElementById('navCountProducts');
+    if (navProd) navProd.textContent = (state.varieties || []).length;
     document.getElementById('navCountUsers').textContent = totals.onlineUsers;
     document.getElementById('navCountPendingMitra').textContent = totals.pendingMitra;
     document.getElementById('navCountShipments').textContent = state.shipments.length;
     document.getElementById('navCountLedger').textContent = totals.ledgerCount;
 
-    // Sub-stats inside Revenue section
-    var netRev = Math.round(totals.totalRevenue * 0.885);
-    var avgOrder = Math.round(totals.totalRevenue / Math.max(1, state.shipments.length + 28));
+    // Sub-stats inside Revenue section (100% dari data real)
+    var netRev = Math.round(totals.totalRevenue * 0.90);
+    var avgOrder = state.shipments.length > 0 ? Math.round(totals.totalRevenue / state.shipments.length) : 0;
+    var fulfillPct = state.shipments.length > 0 ? Math.round((totals.deliveredShipments / state.shipments.length) * 100) : 0;
     document.getElementById('statNetRevenue').textContent = formatRupiah(netRev);
     document.getElementById('statAvgOrder').textContent = formatRupiah(avgOrder);
+    var fulfillEl = document.getElementById('statFulfillmentRate');
+    if (fulfillEl) fulfillEl.textContent = fulfillPct + '%';
   }
 
   function renderRevenueChart() {
@@ -655,19 +380,19 @@
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Tidak ada sesi login user yang cocok dengan filter.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Belum ada pengguna terdaftar yang cocok dengan filter.</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(function (u) {
-      var initials = u.name.split(' ').slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+      var initials = (u.name || 'U').split(' ').slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
       var roleBadge = u.role === 'mitra-grosir'
         ? '<span class="badge badge-blue">Mitra Grosir</span>'
-        : '<span class="badge badge-gray">Pelanggan</span>';
+        : (u.role === 'admin' ? '<span class="badge badge-green">Admin</span>' : '<span class="badge badge-gray">Pelanggan</span>');
 
       var statusBadge = u.status === 'online'
-        ? '<span class="badge badge-green"><span class="badge-dot"></span>Baru Login</span>'
-        : '<span class="badge badge-gray">Sesi Aktif</span>';
+        ? '<span class="badge badge-green"><span class="badge-dot"></span>Aktif</span>'
+        : '<span class="badge badge-gray">Nonaktif</span>';
 
       return (
         '<tr>' +
@@ -682,10 +407,16 @@
           '</td>' +
           '<td>' + roleBadge + '</td>' +
           '<td>' +
-            '<div class="user-info-main">' + u.loginTime + '</div>' +
-            '<div class="user-info-sub">' + u.device + '</div>' +
+            '<div class="user-info-main">' + (u.loginTime || '-') + '</div>' +
+            '<div class="user-info-sub">' + (u.device || '-') + '</div>' +
           '</td>' +
           '<td>' + statusBadge + '</td>' +
+          '<td>' +
+            '<div class="row-actions">' +
+              '<button class="btn btn-outline btn-xs" data-action="edit-user" data-id="' + (u.id_pengguna || '') + '">Edit</button>' +
+              '<button class="btn btn-soft-red btn-xs" data-action="delete-user" data-id="' + (u.id_pengguna || '') + '">Hapus</button>' +
+            '</div>' +
+          '</td>' +
         '</tr>'
       );
     }).join('');
@@ -735,11 +466,13 @@
             '<button class="btn btn-primary btn-xs" data-action="verify-mitra" data-id="' + m.id + '">Verifikasi</button>' +
             '<button class="btn btn-soft-red btn-xs" data-action="reject-mitra" data-id="' + m.id + '">Tolak</button>' +
             '<button class="btn btn-outline btn-xs" data-action="detail-mitra" data-id="' + m.id + '">Detail</button>' +
+            '<button class="btn btn-soft-red btn-xs" data-action="delete-mitra" data-id="' + (m.id_mitra || '') + '">Hapus</button>' +
           '</div>';
       } else {
         actionBtns =
           '<div class="row-actions">' +
             '<button class="btn btn-outline btn-xs" data-action="detail-mitra" data-id="' + m.id + '">Lihat Berkas</button>' +
+            '<button class="btn btn-soft-red btn-xs" data-action="delete-mitra" data-id="' + (m.id_mitra || '') + '">Hapus</button>' +
           '</div>';
       }
 
@@ -981,14 +714,48 @@
       document.body.appendChild(modal);
     }
 
+    var isPickupOrCod = !!(
+      s.is_pickup ||
+      String(s.kurir_company || '').toLowerCase() === 'pickup' ||
+      String(s.metode_bayar || '').toLowerCase().indexOf('cod') !== -1 ||
+      String(s.metode_bayar || '').toLowerCase().indexOf('tunai') !== -1
+    );
+    var uangTunaiNow = Number(s.uang_tunai || 0);
+    var uangKembalianNow = Number(s.uang_kembalian || 0);
+    var isPaidNow = String(s.status_bayar || '').toLowerCase() === 'lunas';
+
+    var cashSectionHtml =
+      '<div id="adminCashControlBox" style="margin-top:16px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:14px;padding:14px 16px;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+          '<strong style="font-size:0.86rem;color:#92400e;">💵 Kasir Tunai &amp; Uang Kembalian (Ambil di Mitra / COD)</strong>' +
+          '<span id="adminCashBadge" style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:' + (isPaidNow ? '#dcfce7;color:#15803d;' : '#fef3c7;color:#b45309;') + '">' + (isPaidNow ? 'LUNAS' : 'BELUM LUNAS') + '</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;">' +
+          '<div>' +
+            '<label for="adminCashPaidInput" style="display:block;font-size:0.76rem;font-weight:700;color:#78350f;margin-bottom:4px;">Nominal Uang Tunai Diterima (Rp)</label>' +
+            '<input type="number" id="adminCashPaidInput" class="form-control" min="0" value="' + (uangTunaiNow > 0 ? uangTunaiNow : gross) + '" style="background:#fff;" />' +
+          '</div>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="btnSaveAdminCashSettle" style="background:#16a34a;height:38px;">Simpan Lunas &amp; Hitung Kembalian</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' +
+          '<button type="button" class="btn btn-outline btn-xs js-cash-preset" data-val="' + gross + '">Uang Pas (' + formatRupiah(gross) + ')</button>' +
+          '<button type="button" class="btn btn-outline btn-xs js-cash-preset" data-val="' + (Math.ceil(gross / 50000) * 50000) + '">Bulatkan 50rb</button>' +
+          '<button type="button" class="btn btn-outline btn-xs js-cash-preset" data-val="' + (Math.ceil(gross / 100000) * 100000) + '">Bulatkan 100rb</button>' +
+        '</div>' +
+        '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #fcd34d;display:flex;justify-content:space-between;font-size:0.95rem;font-weight:800;color:#14532d;">' +
+          '<span>Uang Kembalian pada Nota:</span>' +
+          '<span id="adminCashChangePreview">' + formatRupiah(uangTunaiNow >= gross ? (uangTunaiNow - gross) : uangKembalianNow) + '</span>' +
+        '</div>' +
+      '</div>';
+
     modal.innerHTML =
-      '<div class="modal-card" style="max-width:620px;width:100%;border-radius:20px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 24px 48px rgba(15,23,42,0.16);overflow:hidden;padding:0;">' +
+      '<div class="modal-card" style="max-width:640px;width:100%;border-radius:20px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 24px 48px rgba(15,23,42,0.16);overflow:hidden;padding:0;max-height:92vh;overflow-y:auto;">' +
         '<div style="padding:18px 24px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:#f8fafc;">' +
           '<div style="display:flex;align-items:center;gap:12px;">' +
             '<img src="../halaman-utama/gallery/logo-gajah-madu.png" alt="Logo Gajah Madu" style="height:42px;width:auto;object-fit:contain;" />' +
             '<div>' +
               '<h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#0f172a;">INVOICE TRANSAKSI RESMI — ADMIN UGM</h3>' +
-              '<p style="margin:2px 0 0;font-size:0.78rem;color:#64748b;">PT UGM Gajah Madu Indonesia • #' + esc(invNo) + '</p>' +
+              '<p style="margin:2px 0 0;font-size:0.78rem;color:#64748b;">UGM Gajah Madu Indonesia • #' + esc(invNo) + '</p>' +
             '</div>' +
           '</div>' +
           '<button type="button" id="closeAdminInvoiceModalBtn" style="background:transparent;border:none;color:#64748b;cursor:pointer;padding:6px;">✕</button>' +
@@ -1001,9 +768,10 @@
               '<div style="font-weight:800;color:#0f172a;margin-top:4px;">No: ' + esc(invNo) + '</div>' +
               '<div style="color:#475569;margin-top:2px;">Waktu: ' + esc(s.updatedAt || 'Hari Ini') + '</div>' +
               '<div style="color:#15803d;font-weight:700;margin-top:2px;">Status: ' + esc(stText) + '</div>' +
+              (s.metode_bayar ? '<div style="color:#475569;margin-top:2px;font-size:0.77rem;">Metode: ' + esc(s.metode_bayar) + '</div>' : '') +
             '</div>' +
             '<div style="background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;">' +
-              '<div style="font-size:0.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Pembeli / Mitra &amp; Tujuan</div>' +
+              '<div style="font-size:0.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Pembeli / Mitra &amp; ' + (isPickupOrCod ? 'Pengambilan' : 'Tujuan') + '</div>' +
               '<div style="font-weight:800;color:#0f172a;margin-top:4px;">' + esc(s.mitra) + '</div>' +
               '<div style="color:#475569;margin-top:2px;">' + esc(s.destination) + '</div>' +
               '<div style="color:#475569;margin-top:2px;font-size:0.77rem;">' + esc(s.fleet) + '</div>' +
@@ -1043,6 +811,7 @@
               '<span>' + formatRupiah(mitraNet) + '</span>' +
             '</div>' +
           '</div>' +
+          (isPickupOrCod ? cashSectionHtml : '') +
         '</div>' +
 
         '<div style="padding:14px 24px;border-top:1px solid #f1f5f9;display:flex;justify-content:flex-end;gap:10px;background:#ffffff;flex-wrap:wrap;">' +
@@ -1057,47 +826,435 @@
     document.getElementById('btnCancelAdminInvoice').onclick = closeFn;
     modal.onclick = function (ev) { if (ev.target === modal) closeFn(); };
 
-    document.getElementById('btnPrintAdminInvoicePdf').onclick = function () {
-      window.print();
+    var cashInp = document.getElementById('adminCashPaidInput');
+    var changeEl = document.getElementById('adminCashChangePreview');
+    var updateCashPreview = function () {
+      if (!cashInp || !changeEl) return;
+      var paid = Math.max(0, Number(cashInp.value || 0));
+      var chg = Math.max(0, paid - gross);
+      changeEl.textContent = paid < gross ? ('Kurang ' + formatRupiah(gross - paid)) : formatRupiah(chg);
+      changeEl.style.color = paid < gross ? '#dc2626' : '#14532d';
     };
-    document.getElementById('btnPrintAdminThermalStruk').onclick = function () {
-      var payload = {
-        invoiceNo: invNo,
-        createdAt: s.updatedAt || 'Hari Ini',
-        orderId: invNo,
-        buyerName: s.mitra,
-        buyerAddress: s.destination,
-        buyerCity: '',
-        statusText: 'LUNAS',
-        resi: s.resi || '-',
-        items: [{
-          name: s.varietyName,
-          packLabel: '10 Kg/Peti',
-          qty: crates,
-          unitPrice: unitPrice
-        }],
-        totalKg: kg,
-        subtotalProducts: gross,
-        wholesaleDisc: 0,
-        shippingCost: 0,
-        serviceFee: 0,
-        grandTotal: gross
-      };
-      fetch(API_BASE + '/printers/print-thermal', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (res && res.ok) {
-            showToast('Struk <strong>' + esc(invNo) + '</strong> berhasil dicetak ke ' + (res.printer || 'POS58 Printer') + '!');
-          } else {
-            window.print();
+    if (cashInp) {
+      cashInp.addEventListener('input', updateCashPreview);
+      modal.querySelectorAll('.js-cash-preset').forEach(function (pb) {
+        pb.addEventListener('click', function () {
+          cashInp.value = pb.getAttribute('data-val');
+          updateCashPreview();
+        });
+      });
+    }
+    var btnCashSave = document.getElementById('btnSaveAdminCashSettle');
+    if (btnCashSave && cashInp) {
+      btnCashSave.addEventListener('click', function () {
+        var paidVal = Math.max(0, Number(cashInp.value || 0));
+        if (paidVal < gross) {
+          showToast('Nominal uang tunai masih kurang dari total tagihan (' + formatRupiah(gross) + ').');
+          return;
+        }
+        callBackendApi('/orders/cash-settle', 'POST', {
+          pesanan_id: s.pesanan_id || s.db_id || 0,
+          no_invoice: invNo,
+          uang_tunai: paidVal
+        }).then(function (res) {
+          if (res && res._error) {
+            showToast('Gagal menyimpan pembayaran tunai: ' + res._error);
+            return;
           }
+          uangTunaiNow = paidVal;
+          uangKembalianNow = paidVal - gross;
+          isPaidNow = true;
+          var badge = document.getElementById('adminCashBadge');
+          if (badge) {
+            badge.textContent = 'LUNAS';
+            badge.style.background = '#dcfce7';
+            badge.style.color = '#15803d';
+          }
+          showToast('Pembayaran Tunai LUNAS! Kembalian <strong>' + formatRupiah(uangKembalianNow) + '</strong> siap dicetak pada struk.');
+        });
+      });
+    }
+
+    function printHtmlInCleanFrame(docHtml, docTitle) {
+      var iframe = document.getElementById('adminCleanPrintFrame');
+      if (iframe) iframe.remove();
+      iframe = document.createElement('iframe');
+      iframe.id = 'adminCleanPrintFrame';
+      iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+      document.body.appendChild(iframe);
+      var iDoc = iframe.contentWindow.document;
+      iDoc.open();
+      iDoc.write(docHtml);
+      iDoc.close();
+      var prevTitle = document.title;
+      if (docTitle) document.title = docTitle;
+      setTimeout(function () {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(function () {
+          document.title = prevTitle;
+        }, 500);
+      }, 300);
+    }
+
+    function buildShopeeStyleA4InvoiceHtml(paidVal, changeVal) {
+      var logoAbsUrl = new URL('../halaman-utama/gallery/logo-gajah-madu.png', window.location.href).href;
+      var buyerClean = String(s.mitra || 'Pelanggan').replace(/\s*\((ECERAN|GROSIR)\)\s*$/i, '');
+      var shipCost = isPickupOrCod ? 0 : Number(s.ongkir || 0);
+      var subProd = Number(s.subtotal_produk || (gross - shipCost));
+      if (subProd <= 0 || subProd > gross) subProd = Math.max(0, gross - shipCost);
+      var svcFee = Math.max(0, gross - subProd - shipCost);
+      var kurirRaw = String(s.kurir_company || s.fleet || '').toLowerCase();
+      var jasaKirim = isPickupOrCod
+        ? 'Ambil di Mitra'
+        : (kurirRaw.indexOf('jnt') !== -1 || kurirRaw.indexOf('j&t') !== -1 ? 'J&T'
+          : (kurirRaw.indexOf('jne') !== -1 ? 'JNE'
+            : (kurirRaw.indexOf('sicepat') !== -1 ? 'SiCepat'
+              : (kurirRaw.indexOf('pos') !== -1 ? 'POS' : (s.kurir_company ? String(s.kurir_company).toUpperCase() : 'Kurir UGM')))));
+      var metodeClean = isPickupOrCod
+        ? 'Tunai (COD Mitra)'
+        : String(s.metode_bayar || 'Transfer Online').replace(/\s*Sandbox/gi, '').replace(/Midtrans\s*Snap/gi, 'Transfer Online');
+      var tglClean = String(s.updatedAt || '').slice(0, 10) || new Date().toLocaleDateString('id-ID');
+
+      var extraSummaryRows = '';
+      if (isPickupOrCod && paidVal > 0) {
+        extraSummaryRows =
+          '<tr><td style="padding:5px 0;color:#475569;">Tunai Diterima</td><td style="padding:5px 0;text-align:right;font-weight:600;">' + formatRupiah(paidVal) + '</td></tr>' +
+          '<tr><td style="padding:5px 0;color:#15803d;font-weight:700;">Uang Kembalian</td><td style="padding:5px 0;text-align:right;color:#15803d;font-weight:800;">' + formatRupiah(changeVal) + '</td></tr>';
+      }
+      var resiBlock = (!isPickupOrCod && s.resi)
+        ? '<div style="margin-top:4px;font-size:12px;color:#334155;"><strong>No. Resi:</strong> ' + esc(s.resi) + '</div>'
+        : '';
+
+      return '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">' +
+        '<title>Nota Pesanan ' + esc(invNo) + '</title>' +
+        '<style>' +
+          '@page { size: A4; margin: 16mm 18mm; }' +
+          '* { box-sizing: border-box; }' +
+          'body { margin:0; font-family: Arial, Helvetica, sans-serif; color:#111827; font-size:12.5px; line-height:1.5; background:#fff; }' +
+          '.logo-top { text-align:center; margin-bottom:14px; }' +
+          '.logo-top img { height:64px; width:auto; object-fit:contain; }' +
+          '.nota-title { font-size:16px; font-weight:600; color:#111827; margin:0 0 12px; }' +
+          '.buyer-box { background:#f5f5f5; padding:14px 16px; border-radius:4px; margin-bottom:18px; }' +
+          '.buyer-top { display:flex; justify-content:space-between; gap:16px; margin-bottom:8px; }' +
+          '.meta-grid { display:grid; grid-template-columns:1.2fr 1fr 1.1fr 1fr; gap:12px; margin-bottom:22px; }' +
+          '.meta-lbl { font-weight:700; font-size:12px; color:#111827; margin-bottom:3px; }' +
+          '.meta-val { font-size:12px; color:#1f2937; }' +
+          '.sec-title { font-weight:700; font-size:13px; margin:0 0 8px; }' +
+          'table.items { width:100%; border-collapse:collapse; margin-bottom:14px; }' +
+          'table.items th { text-align:left; font-weight:500; color:#374151; font-size:11.5px; padding:8px 6px; border-top:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb; }' +
+          'table.items td { padding:10px 6px; border-bottom:1px solid #e5e7eb; vertical-align:top; font-size:12px; }' +
+          '.sub-right { text-align:right; margin-bottom:16px; }' +
+          '.summary-wrap { display:flex; justify-content:flex-end; margin-bottom:24px; }' +
+          '.summary-box { width:320px; background:#f5f5f5; padding:14px 18px; border-radius:4px; }' +
+          '.summary-box table { width:100%; border-collapse:collapse; font-size:12px; }' +
+          '.total-row td { padding-top:10px; border-top:1px solid #d1d5db; font-size:14.5px; font-weight:700; color:#111827; }' +
+          '.footer-note { display:flex; justify-content:flex-end; margin-top:-14px; margin-bottom:26px; }' +
+          '.footer-note p { width:320px; font-size:11px; color:#4b5563; margin:0; }' +
+          '.company-addr { font-size:11.5px; color:#1f2937; line-height:1.55; }' +
+        '</style></head><body>' +
+        '<div class="logo-top"><img src="' + logoAbsUrl + '" alt="UGM Gajah Madu" /></div>' +
+        '<h1 class="nota-title">Nota Pesanan</h1>' +
+        '<div class="buyer-box">' +
+          '<div class="buyer-top">' +
+            '<div><strong>Nama Pembeli:</strong> ' + esc(buyerClean) + '</div>' +
+            '<div><strong>Nama Penjual:</strong> UGM Gajah Madu</div>' +
+          '</div>' +
+          '<div style="margin-bottom:8px;"><strong>' + (isPickupOrCod ? 'Lokasi Pengambilan:' : 'Alamat Pembeli:') + '</strong><br/>' + esc(s.destination) + '</div>' +
+          (s.no_wa ? '<div><strong>No. Handphone Pembeli:</strong> ' + esc(s.no_wa) + '</div>' : '') +
+        '</div>' +
+        '<div class="meta-grid">' +
+          '<div><div class="meta-lbl">No. Pesanan</div><div class="meta-val" style="font-weight:700;">' + esc(invNo) + '</div>' + resiBlock + '</div>' +
+          '<div><div class="meta-lbl">Tanggal Transaksi</div><div class="meta-val">' + esc(tglClean) + '</div></div>' +
+          '<div><div class="meta-lbl">Metode Pembayaran</div><div class="meta-val">' + esc(metodeClean) + '</div></div>' +
+          '<div><div class="meta-lbl">Jasa Kirim</div><div class="meta-val">' + esc(jasaKirim) + '</div></div>' +
+        '</div>' +
+        '<div class="sec-title">Rincian Pesanan</div>' +
+        '<table class="items">' +
+          '<thead><tr>' +
+            '<th style="width:36px;">No.</th>' +
+            '<th>Produk</th>' +
+            '<th>Variasi</th>' +
+            '<th style="text-align:right;">Harga Produk</th>' +
+            '<th style="text-align:center;">Kuantitas</th>' +
+            '<th style="text-align:right;">Subtotal</th>' +
+          '</tr></thead>' +
+          '<tbody><tr>' +
+            '<td>1</td>' +
+            '<td>' + esc(s.varietyName) + '</td>' +
+            '<td>' + kg + ' Kg (' + crates + ' Peti)</td>' +
+            '<td style="text-align:right;">' + formatRupiah(Math.round(subProd / crates)) + '</td>' +
+            '<td style="text-align:center;">' + crates + '</td>' +
+            '<td style="text-align:right;">' + formatRupiah(subProd) + '</td>' +
+          '</tr></tbody>' +
+        '</table>' +
+        '<div class="sub-right">' +
+          '<div style="font-size:13.5px;font-weight:700;">Subtotal &nbsp;&nbsp;&nbsp;&nbsp; ' + formatRupiah(subProd) + '</div>' +
+          '<div style="font-size:11.5px;font-weight:700;color:#111827;margin-top:2px;">Total Kuantitas (Aktif) ' + crates + ' peti (' + kg + ' Kg)</div>' +
+        '</div>' +
+        '<div class="summary-wrap"><div class="summary-box"><table>' +
+          '<tr><td style="padding:4px 0;color:#374151;">Subtotal Pesanan</td><td style="padding:4px 0;text-align:right;">' + formatRupiah(subProd) + '</td></tr>' +
+          '<tr><td style="padding:4px 0;color:#374151;">Subtotal Pengiriman (' + esc(jasaKirim) + ')</td><td style="padding:4px 0;text-align:right;">' + (shipCost === 0 ? 'Gratis' : formatRupiah(shipCost)) + '</td></tr>' +
+          (svcFee > 0 ? '<tr><td style="padding:4px 0;color:#374151;">Biaya Layanan</td><td style="padding:4px 0;text-align:right;">' + formatRupiah(svcFee) + '</td></tr>' : '') +
+          '<tr class="total-row"><td>Total Pembayaran</td><td style="text-align:right;">' + formatRupiah(gross) + '</td></tr>' +
+          extraSummaryRows +
+        '</table></div></div>' +
+        '<div class="footer-note"><p>Nota pesanan resmi ini diterbitkan secara otomatis oleh sistem UGM Gajah Madu.</p></div>' +
+        '<div class="company-addr">' +
+          '<strong>UGM Gajah Madu</strong><br/>' +
+          'Desa Krasak, Kec. Jatibarang,<br/>' +
+          'Kabupaten Indramayu, Jawa Barat 45273' +
+        '</div>' +
+        '</body></html>';
+    }
+
+    function buildThermal58mmPrintHtml(paidVal, changeVal) {
+      var logoAbsUrl = new URL('../halaman-utama/gallery/logo-gajah-madu.png', window.location.href).href;
+      var buyerClean = String(s.mitra || 'Pelanggan').replace(/\s*\((ECERAN|GROSIR)\)\s*$/i, '');
+      var kurirRaw = String(s.kurir_company || s.fleet || '').toLowerCase();
+      var expShort = isPickupOrCod
+        ? 'Ambil di Mitra'
+        : (kurirRaw.indexOf('jnt') !== -1 ? 'J&T' : (kurirRaw.indexOf('jne') !== -1 ? 'JNE' : (kurirRaw.indexOf('sicepat') !== -1 ? 'SiCepat' : 'Kurir')));
+      var payRows = isPickupOrCod
+        ? ('<div class="row"><span>Tunai</span><span>' + formatRupiah(paidVal) + '</span></div>' +
+           '<div class="row"><span>Kembalian</span><span>' + formatRupiah(changeVal) + '</span></div>')
+        : ('<div class="row"><span>Via</span><span>' + esc(String(s.metode_bayar || 'Transfer Online').replace(/\s*Sandbox/gi, '')) + '</span></div>');
+      var resiRow = isPickupOrCod ? '' : ('<div class="row"><span>No. Resi</span><span>' + esc(s.resi || '-') + '</span></div>');
+      return '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Struk ' + esc(invNo) + '</title>' +
+        '<style>' +
+          '@page { size: 58mm auto; margin: 2mm; }' +
+          'body { width:54mm; margin:0 auto; font-family:"Courier New",monospace; font-size:10px; color:#000; line-height:1.35; }' +
+          '.c { text-align:center; } .b { font-weight:700; } .d1 { border-top:1px dashed #000; margin:5px 0; } .d2 { border-top:2px double #000; margin:5px 0; }' +
+          '.row { display:flex; justify-content:space-between; gap:4px; }' +
+          'img { height:32px; object-fit:contain; margin-bottom:2px; }' +
+        '</style></head><body>' +
+        '<div class="c"><img src="' + logoAbsUrl + '" alt="Logo" /><div class="b">UGM GAJAH MADU</div><div>PUSAT MANGGA SEGAR &amp; GROSIR</div></div>' +
+        '<div class="d2"></div>' +
+        '<div>No  : ' + esc(invNo) + '</div>' +
+        '<div>Tgl : ' + esc(s.updatedAt || 'Hari Ini') + '</div>' +
+        '<div>Plg : ' + esc(buyerClean) + '</div>' +
+        '<div>Sts : <span class="b">' + (isPaidNow || !isPickupOrCod ? 'LUNAS' : 'BAYAR DI MITRA') + '</span></div>' +
+        '<div class="d1"></div>' +
+        '<div class="b">' + esc(s.varietyName) + '</div>' +
+        '<div class="row"><span>' + crates + ' Peti (' + kg + ' Kg)</span><span>' + formatRupiah(gross) + '</span></div>' +
+        '<div class="d1"></div>' +
+        '<div class="row"><span>Ongkir (' + esc(expShort) + ')</span><span>' + (isPickupOrCod || !s.ongkir ? 'GRATIS' : formatRupiah(s.ongkir)) + '</span></div>' +
+        '<div class="row b"><span>TOTAL HARGA</span><span>' + formatRupiah(gross) + '</span></div>' +
+        payRows + resiRow +
+        '<div class="d2"></div>' +
+        '<div>' + (isPickupOrCod ? 'Ambil : Lokasi Mitra (Desa Krasak, Jatibarang)' : ('Kirim : ' + esc(s.destination))) + '</div>' +
+        '<div class="d1"></div>' +
+        '<div class="c b">TERIMA KASIH<br/>SELAMAT BELANJA KEMBALI</div>' +
+        '</body></html>';
+    }
+
+    document.getElementById('btnPrintAdminInvoicePdf').onclick = function () {
+      var paidForPrint = cashInp ? Math.max(0, Number(cashInp.value || 0)) : uangTunaiNow;
+      var changeForPrint = isPickupOrCod && paidForPrint >= gross ? (paidForPrint - gross) : uangKembalianNow;
+      printHtmlInCleanFrame(buildShopeeStyleA4InvoiceHtml(paidForPrint, changeForPrint), 'Nota-Pesanan-' + invNo);
+    };
+    function openAdminThermalReceiptPopup(paidForPrint, changeForPrint) {
+      var logoAbsUrl = new URL('../halaman-utama/gallery/logo-gajah-madu.png', window.location.href).href;
+      var buyerClean = String(s.mitra || 'Pelanggan').replace(/\s*\((ECERAN|GROSIR)\)\s*$/i, '');
+      var kurirRaw = String(s.kurir_company || s.fleet || '').toLowerCase();
+      var expShort = isPickupOrCod
+        ? 'Ambil di Mitra'
+        : (kurirRaw.indexOf('jnt') !== -1 || kurirRaw.indexOf('j&t') !== -1 ? 'J&T'
+          : (kurirRaw.indexOf('jne') !== -1 ? 'JNE'
+            : (kurirRaw.indexOf('sicepat') !== -1 ? 'SiCepat'
+              : (kurirRaw.indexOf('pos') !== -1 ? 'POS' : 'Kurir'))));
+      var shipCost = isPickupOrCod ? 0 : Number(s.ongkir || 0);
+      var subProd = Number(s.subtotal_produk || (gross - shipCost));
+      if (subProd <= 0 || subProd > gross) subProd = Math.max(0, gross - shipCost);
+      var svcFee = Math.max(0, gross - subProd - shipCost);
+      var statusLabel = (isPaidNow || !isPickupOrCod) ? 'LUNAS' : 'BAYAR DI MITRA';
+      var payRowsHtml = isPickupOrCod
+        ? ('<div style="display:flex;justify-content:space-between;"><span>Tunai</span><span>' + formatRupiah(paidForPrint) + '</span></div>' +
+           '<div style="display:flex;justify-content:space-between;font-weight:700;"><span>Kembalian</span><span>' + formatRupiah(changeForPrint) + '</span></div>')
+        : ('<div style="display:flex;justify-content:space-between;"><span>Via</span><span>' + esc(String(s.metode_bayar || 'Transfer Online').replace(/\s*Sandbox/gi, '').replace(/Midtrans\s*Snap/gi, 'Transfer Online')) + '</span></div>');
+      var resiRowHtml = isPickupOrCod
+        ? ''
+        : ('<div style="display:flex;justify-content:space-between;"><span>No. Resi</span><span>' + esc(s.resi || '-') + '</span></div>');
+
+      var pop = document.getElementById('adminThermalReceiptPopup');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'adminThermalReceiptPopup';
+        pop.className = 'modal-backdrop';
+        pop.style.zIndex = '10050';
+        document.body.appendChild(pop);
+      }
+
+      pop.innerHTML =
+        '<div class="modal-card" style="max-width:390px;width:100%;border-radius:18px;background:#f1f5f9;border:1px solid #cbd5e1;box-shadow:0 25px 50px rgba(15,23,42,0.28);overflow:hidden;padding:0;">' +
+          '<div style="padding:12px 18px;background:#ffffff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">' +
+            '<strong style="font-size:0.9rem;color:#0f172a;">🧾 Preview Struk 58mm</strong>' +
+            '<button type="button" id="closeThermalPopBtn" style="background:none;border:none;font-size:1.2rem;color:#64748b;cursor:pointer;line-height:1;">✕</button>' +
+          '</div>' +
+          '<div style="padding:16px;max-height:70vh;overflow-y:auto;">' +
+            '<div style="width:100%;max-width:300px;margin:0 auto;background:#ffffff;padding:16px 14px;border-radius:6px;box-shadow:0 4px 16px rgba(15,23,42,0.1);font-family:\'Courier New\',Courier,monospace;font-size:12px;color:#0f172a;line-height:1.45;border-bottom:4px dashed #cbd5e1;">' +
+              '<div style="text-align:center;margin-bottom:6px;">' +
+                '<img src="' + logoAbsUrl + '" alt="Logo Gajah Madu" style="height:40px;width:auto;object-fit:contain;margin-bottom:4px;" />' +
+                '<div style="font-weight:800;font-size:13.5px;letter-spacing:0.5px;">UGM GAJAH MADU</div>' +
+                '<div style="font-size:10.5px;">PUSAT MANGGA SEGAR &amp; GROSIR</div>' +
+              '</div>' +
+              '<div style="border-top:2px double #0f172a;margin:8px 0;"></div>' +
+              '<div>No  : ' + esc(invNo) + '</div>' +
+              '<div>Tgl : ' + esc(s.updatedAt || 'Hari Ini') + '</div>' +
+              '<div>Plg : ' + esc(buyerClean) + '</div>' +
+              '<div>Sts : <strong>' + statusLabel + '</strong></div>' +
+              '<div style="border-top:1px dashed #334155;margin:8px 0;"></div>' +
+              '<div style="font-weight:700;">' + esc(s.varietyName) + '</div>' +
+              '<div style="display:flex;justify-content:space-between;"><span>&nbsp;&nbsp;' + crates + ' Peti (' + kg + ' Kg)</span><span>' + formatRupiah(subProd) + '</span></div>' +
+              '<div style="border-top:1px dashed #334155;margin:8px 0;"></div>' +
+              '<div style="display:flex;justify-content:space-between;"><span>Subtotal (' + kg + ' Kg)</span><span>' + formatRupiah(subProd) + '</span></div>' +
+              '<div style="display:flex;justify-content:space-between;"><span>Ongkir (' + esc(expShort) + ')</span><span>' + (shipCost === 0 ? 'GRATIS' : formatRupiah(shipCost)) + '</span></div>' +
+              (svcFee > 0 ? '<div style="display:flex;justify-content:space-between;"><span>Layanan &amp; QC</span><span>' + formatRupiah(svcFee) + '</span></div>' : '') +
+              '<div style="border-top:1px dashed #334155;margin:8px 0;"></div>' +
+              '<div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;"><span>TOTAL HARGA</span><span>' + formatRupiah(gross) + '</span></div>' +
+              payRowsHtml +
+              resiRowHtml +
+              '<div style="border-top:2px double #0f172a;margin:8px 0;"></div>' +
+              '<div style="font-size:11px;">' + (isPickupOrCod ? 'Ambil : Lokasi Mitra — Desa Krasak, Kec. Jatibarang, Indramayu 45273' : ('Kirim : ' + esc(s.destination))) + '</div>' +
+              '<div style="border-top:1px dashed #334155;margin:8px 0;"></div>' +
+              '<div style="text-align:center;font-weight:700;font-size:11px;">TERIMA KASIH ATAS KUNJUNGAN<br/>SELAMAT BELANJA KEMBALI<br/>GARANSI MUTU MANGGA 100%</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="padding:12px 16px;background:#ffffff;border-top:1px solid #e2e8f0;display:grid;gap:8px;">' +
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">' +
+                '<span style="font-size:0.74rem;font-weight:700;color:#334155;">Status Printer</span>' +
+                '<span id="adminPrinterLiveBadge" style="font-size:0.71rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e;">Belum Terhubung</span>' +
+              '</div>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectUsb" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;">🔌 USB</button>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectBt" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;">📶 Bluetooth</button>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectSerial" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;">🔗 Serial/COM</button>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="btnDoUsbThermalPrint" style="background:#16a34a;width:100%;justify-content:center;">🖨️ Cetak ke Printer Thermal (58mm)</button>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn btn-outline btn-sm" id="btnDoBrowserStrukPrint" style="flex:1;justify-content:center;">Print / Simpan PDF 58mm</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" id="btnCancelThermalPop">Tutup</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      var closePop = function () { pop.classList.remove('is-open'); };
+      document.getElementById('closeThermalPopBtn').onclick = closePop;
+      document.getElementById('btnCancelThermalPop').onclick = closePop;
+      pop.onclick = function (ev) { if (ev.target === pop) closePop(); };
+
+      var liveBadge = document.getElementById('adminPrinterLiveBadge');
+      var syncAdminPrinterBadge = function (st) {
+        if (!liveBadge) return;
+        if (st && st.connected) {
+          liveBadge.style.background = '#dcfce7';
+          liveBadge.style.color = '#15803d';
+          liveBadge.textContent = 'Terhubung: ' + (st.name || st.transport.toUpperCase());
+        } else {
+          liveBadge.style.background = '#fef3c7';
+          liveBadge.style.color = '#92400e';
+          liveBadge.textContent = 'Belum Terhubung (Klik USB / BT)';
+        }
+      };
+      if (window.UGMThermalPrinter) {
+        syncAdminPrinterBadge(window.UGMThermalPrinter.getStatus());
+        window.UGMThermalPrinter.onStatusChange(syncAdminPrinterBadge);
+      }
+
+      var bindConnectBtn = function (id, methodName, label) {
+        var btn = document.getElementById(id);
+        if (!btn) return;
+        btn.onclick = function () {
+          if (!window.UGMThermalPrinter) {
+            showToast('Modul printer browser tidak termuat.');
+            return;
+          }
+          window.UGMThermalPrinter[methodName]()
+            .then(function (info) {
+              showToast('Printer ' + label + ' terhubung: <strong>' + esc(info.name || label) + '</strong>');
+            })
+            .catch(function (err) {
+              if (err && err.name === 'NotFoundError') return;
+              showToast((err && err.message) ? err.message : ('Gagal menghubungkan printer ' + label));
+            });
+        };
+      };
+      bindConnectBtn('btnAdminConnectUsb', 'connectUsb', 'USB');
+      bindConnectBtn('btnAdminConnectBt', 'connectBluetooth', 'Bluetooth');
+      bindConnectBtn('btnAdminConnectSerial', 'connectSerial', 'Serial/COM');
+
+      document.getElementById('btnDoBrowserStrukPrint').onclick = function () {
+        printHtmlInCleanFrame(buildThermal58mmPrintHtml(paidForPrint, changeForPrint), 'Struk-' + invNo);
+      };
+
+      document.getElementById('btnDoUsbThermalPrint').onclick = function () {
+        var payload = {
+          invoiceNo: invNo,
+          createdAt: s.updatedAt || 'Hari Ini',
+          buyerName: buyerClean,
+          buyerAddress: isPickupOrCod ? 'Lokasi Mitra — Desa Krasak, Kec. Jatibarang, Indramayu 45273' : s.destination,
+          buyerCity: '',
+          statusText: statusLabel,
+          courierShort: expShort,
+          paymentChannel: String(s.metode_bayar || 'Transfer Online').replace(/\s*Sandbox/gi, '').replace(/Midtrans\s*Snap/gi, 'Transfer Online'),
+          isPickupOrCash: isPickupOrCod,
+          cashPaid: isPickupOrCod ? paidForPrint : 0,
+          cashChange: changeForPrint,
+          resi: isPickupOrCod ? '' : (s.resi || '-'),
+          items: [{
+            name: s.varietyName,
+            packLabel: '10 Kg/Peti',
+            qty: crates,
+            unitPrice: unitPrice
+          }],
+          totalKg: kg,
+          subtotalProducts: subProd,
+          wholesaleDisc: 0,
+          shippingCost: shipCost,
+          serviceFee: svcFee,
+          grandTotal: gross
+        };
+
+        if (window.UGMThermalPrinter && window.UGMThermalPrinter.getStatus().connected) {
+          window.UGMThermalPrinter.printReceipt(payload)
+            .then(function (res) {
+              showToast('Struk <strong>' + esc(invNo) + '</strong> berhasil dicetak ke ' + esc(res.printer || 'Printer Thermal') + '!');
+            })
+            .catch(function (err) {
+              showToast((err && err.message) || 'Gagal cetak langsung, membuka dialog cetak...');
+              printHtmlInCleanFrame(buildThermal58mmPrintHtml(paidForPrint, changeForPrint), 'Struk-' + invNo);
+            });
+          return;
+        }
+
+        fetch(API_BASE + '/printers/print-thermal', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
         })
-        .catch(function () { window.print(); });
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok) {
+              showToast('Struk <strong>' + esc(invNo) + '</strong> berhasil dicetak ke ' + (res.printer || 'POS58 Printer') + '!');
+            } else {
+              printHtmlInCleanFrame(buildThermal58mmPrintHtml(paidForPrint, changeForPrint), 'Struk-' + invNo);
+            }
+          })
+          .catch(function () {
+            printHtmlInCleanFrame(buildThermal58mmPrintHtml(paidForPrint, changeForPrint), 'Struk-' + invNo);
+          });
+      };
+
+      pop.classList.add('is-open');
+    }
+
+    document.getElementById('btnPrintAdminThermalStruk').onclick = function () {
+      var paidForPrint = cashInp ? Math.max(gross, Number(cashInp.value || gross)) : (uangTunaiNow || gross);
+      var changeForPrint = isPickupOrCod ? Math.max(0, paidForPrint - gross) : 0;
+      openAdminThermalReceiptPopup(paidForPrint, changeForPrint);
     };
 
     modal.classList.add('is-open');
@@ -1152,9 +1309,198 @@
     }).join('');
   }
 
+  // ==========================================
+  // 0. RENDER KELOLA PRODUK MANGGA (CRUD MYSQL)
+  // ==========================================
+  function renderProductsTable() {
+    var tbody = document.getElementById('productsTableBody');
+    if (!tbody) return;
+
+    var qInput = document.getElementById('productSearchInput');
+    var prodQuery = (qInput ? qInput.value : '').toLowerCase().trim();
+    var globalQuery = (document.getElementById('globalSearchInput') ? document.getElementById('globalSearchInput').value : '').toLowerCase().trim();
+    var q = prodQuery || globalQuery;
+
+    var list = (state.varieties || []).filter(function (p) {
+      if (!q) return true;
+      return (p.name || '').toLowerCase().indexOf(q) !== -1 ||
+             (p.origin || '').toLowerCase().indexOf(q) !== -1 ||
+             (p.grade || '').toLowerCase().indexOf(q) !== -1;
+    });
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">Belum ada produk di database. Klik <strong>+ Tambah Produk</strong> untuk menambahkan produk mangga pertama Anda.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function (p) {
+      var rawImg = (p.gambar && String(p.gambar).trim() !== '') ? String(p.gambar).trim() : '';
+      var adminImg = rawImg;
+      if (rawImg.indexOf('/halaman-utama/gallery/') === 0) {
+        adminImg = '../halaman-utama/gallery/' + rawImg.slice('/halaman-utama/gallery/'.length);
+      } else if (rawImg.indexOf('../gallery/') === 0) {
+        adminImg = '../halaman-utama/gallery/' + rawImg.slice('../gallery/'.length);
+      } else if (rawImg.indexOf('/storage/uploads/') === 0 && window.location.port === '5500') {
+        adminImg = 'http://' + (window.location.hostname || 'localhost') + ':5000' + rawImg;
+      }
+      var imgHtml = adminImg
+        ? '<img src="' + adminImg + '" alt="' + p.name + '" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid #e2e8f0;flex-shrink:0;" />'
+        : '<div class="user-avatar" style="width:44px;height:44px;border-radius:8px;font-size:1.1rem;">🥭</div>';
+      var stokKg = Number(p.stok_kg || 0);
+      var beratPeti = Math.max(1, Number(p.berat_per_peti || 10));
+      var stokPeti = Math.floor(stokKg / beratPeti);
+      var stokBadge = stokKg <= 0
+        ? '<span class="badge badge-red">Habis</span>'
+        : (stokKg < 100 ? '<span class="badge badge-yellow">' + stokKg.toLocaleString('id-ID') + ' Kg</span>' : '<span class="badge badge-green">' + stokKg.toLocaleString('id-ID') + ' Kg</span>');
+
+      return (
+        '<tr>' +
+          '<td>' +
+            '<div class="user-cell">' +
+              imgHtml +
+              '<div>' +
+                '<div class="user-info-main">' + p.name + '</div>' +
+                '<div class="user-info-sub">' + (p.origin || '-') + ' • ' + (p.kategori || 'premium') + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="user-info-main">' + (p.grade || 'Grade A') + '</div>' +
+            '<div class="user-info-sub">' + (p.brix || '-') + '</div>' +
+          '</td>' +
+          '<td>' +
+            stokBadge +
+            '<div class="user-info-sub">' + stokPeti + ' Peti (' + beratPeti + ' Kg/peti)</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="user-info-main">Eceran: ' + formatRupiah(p.harga_eceran || 0) + '/kg</div>' +
+            '<div class="user-info-sub">Grosir: ' + formatRupiah(p.harga_grosir || 0) + '/kg</div>' +
+          '</td>' +
+          '<td><strong>' + formatRupiah(p.pricePerCrate || 0) + '</strong></td>' +
+          '<td>' + Number(p.cratesSold || 0).toLocaleString('id-ID') + ' Peti</td>' +
+          '<td>' +
+            '<div class="row-actions">' +
+              '<button class="btn btn-outline btn-xs" data-action="edit-product" data-id="' + p.id_produk + '">Edit</button>' +
+              '<button class="btn btn-soft-red btn-xs" data-action="delete-product" data-id="' + p.id_produk + '">Hapus</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  function populateOrderVarietyOptions() {
+    var selectEl = document.getElementById('orderVariety');
+    if (!selectEl) return;
+    var list = state.varieties || [];
+    if (!list.length) {
+      selectEl.innerHTML = '<option value="" data-price="0">-- Belum ada produk (Tambahkan di menu Produk) --</option>';
+      return;
+    }
+    var prevVal = selectEl.value;
+    selectEl.innerHTML = list.map(function (v) {
+      return '<option value="' + v.id_produk + '" data-price="' + (v.pricePerCrate || 0) + '" data-name="' + v.name + '">' +
+        v.name + ' (' + formatRupiah(v.pricePerCrate || 0) + '/peti • Stok ' + (v.stok_kg || 0) + ' Kg)</option>';
+    }).join('');
+    if (prevVal && selectEl.querySelector('option[value="' + prevVal + '"]')) {
+      selectEl.value = prevVal;
+    }
+  }
+
+  function openProductModal(produkId) {
+    var modal = document.getElementById('productModal');
+    var form = document.getElementById('productForm');
+    if (!modal || !form) return;
+    form.reset();
+    document.getElementById('prodEditId').value = '';
+    document.getElementById('productModalTitle').textContent = 'Tambah Produk Mangga Baru';
+    document.getElementById('submitProductBtn').textContent = 'Simpan Produk';
+
+    if (produkId) {
+      var prod = (state.varieties || []).find(function (p) { return String(p.id_produk) === String(produkId); });
+      if (prod) {
+        document.getElementById('prodEditId').value = prod.id_produk;
+        document.getElementById('productModalTitle').textContent = 'Edit Produk: ' + prod.name;
+        document.getElementById('submitProductBtn').textContent = 'Simpan Perubahan';
+        document.getElementById('prodName').value = prod.name || '';
+        document.getElementById('prodOrigin').value = prod.origin || '';
+        document.getElementById('prodGrade').value = prod.grade || 'Grade A';
+        document.getElementById('prodBrix').value = prod.brix || '16 - 18° Brix';
+        document.getElementById('prodKategori').value = prod.kategori || 'premium';
+        document.getElementById('prodStokKg').value = prod.stok_kg || 0;
+        document.getElementById('prodHargaEceran').value = prod.harga_eceran || 0;
+        document.getElementById('prodHargaGrosir').value = prod.harga_grosir || 0;
+        document.getElementById('prodHargaPeti').value = prod.pricePerCrate || 0;
+        document.getElementById('prodBeratPeti').value = prod.berat_per_peti || 10;
+        document.getElementById('prodDeskripsi').value = prod.deskripsi || '';
+        document.getElementById('prodGambarUrl').value = prod.gambar || '';
+      }
+    }
+    modal.classList.add('is-open');
+  }
+
+  function deleteProduct(produkId) {
+    if (!confirm('Hapus produk ini dari database? Produk juga akan hilang dari Katalog & Beranda.')) return;
+    callBackendApi('/produk/' + produkId, 'DELETE').then(function (res) {
+      if (res && res._error) {
+        showToast('Gagal menghapus produk: ' + res._error);
+      } else {
+        showToast('Produk berhasil dihapus dari database!');
+      }
+    });
+  }
+
+  function openUserModal(userId) {
+    var modal = document.getElementById('userModal');
+    var form = document.getElementById('userForm');
+    if (!modal || !form) return;
+    form.reset();
+    document.getElementById('userEditId').value = '';
+    document.getElementById('userModalTitle').textContent = 'Tambah Pengguna Baru';
+
+    if (userId) {
+      var usr = (state.recentUsers || []).find(function (u) { return String(u.id_pengguna) === String(userId); });
+      if (usr) {
+        document.getElementById('userEditId').value = usr.id_pengguna;
+        document.getElementById('userModalTitle').textContent = 'Edit User: ' + usr.name;
+        document.getElementById('userNama').value = usr.name || '';
+        document.getElementById('userEmail').value = usr.email || '';
+        document.getElementById('userNoWa').value = usr.no_wa || '';
+        document.getElementById('userKota').value = (usr.device || '').replace(/^MySQL Native Session •\s*/, '') || '';
+        document.getElementById('userRole').value = usr.role === 'mitra-grosir' ? 'mitra' : (usr.role === 'admin' ? 'admin' : 'user');
+        document.getElementById('userStatus').value = usr.status === 'online' ? 'aktif' : 'nonaktif';
+      }
+    }
+    modal.classList.add('is-open');
+  }
+
+  function deleteUser(userId) {
+    if (!confirm('Hapus akun pengguna ini dari database?')) return;
+    callBackendApi('/users/' + userId, 'DELETE').then(function (res) {
+      if (res && res._error) {
+        showToast('Gagal menghapus user: ' + res._error);
+      } else {
+        showToast('Pengguna berhasil dihapus!');
+      }
+    });
+  }
+
+  function deleteMitra(mitraId) {
+    if (!confirm('Hapus data mitra ini dari database?')) return;
+    callBackendApi('/mitra/' + mitraId, 'DELETE').then(function (res) {
+      if (res && res._error) {
+        showToast('Gagal menghapus mitra: ' + res._error);
+      } else {
+        showToast('Data mitra berhasil dihapus!');
+      }
+    });
+  }
+
   // Render seluruh komponen sekaligus
   function renderAll() {
     renderKPIs();
+    renderProductsTable();
+    populateOrderVarietyOptions();
     renderRevenueChart();
     renderVarietySales();
     renderRecentUsers();
@@ -1187,52 +1533,27 @@
   }
 
   function processNewOrderAndShipment(orderData) {
-    // 1. Update penjualan varietas mangga (otomatis menambah Total Pendapatan & Penjualan)
-    var targetVar = state.varieties.find(function (v) { return v.id === orderData.varietyId; }) || state.varieties[0];
-    targetVar.cratesSold += orderData.crates;
-    var totalValue = orderData.crates * targetVar.pricePerCrate;
-
-    // 2. Buat Surat Jalan & Masukkan ke daftar Barang yang Dikirim
-    var sjCode = 'SJ-UGM-' + Math.floor(261110 + Math.random() * 880);
-    var newShipment = {
-      id: sjCode,
+    if (!orderData.varietyId) {
+      showToast('Pilih varietas produk terlebih dahulu (tambahkan produk di menu Produk jika masih kosong).');
+      return;
+    }
+    callBackendApi('/orders', 'POST', {
+      produk_id: Number(orderData.varietyId),
+      varietyId: orderData.varietyId,
       mitra: orderData.mitra,
       destination: orderData.destination,
-      varietyName: targetVar.name,
+      alamat_tujuan: orderData.destination,
       crates: orderData.crates,
+      jumlah_kg: orderData.crates * 10,
       fleet: orderData.fleet,
-      totalValue: totalValue,
-      status: orderData.status,
-      updatedAt: formatTimestampNow()
-    };
-    state.shipments.unshift(newShipment);
-
-    // 3. Catat otomatis ke Jurnal Penjualan & Pendapatan
-    recordAutoLedger(
-      'penjualan',
-      'Pencatatan otomatis pesanan ' + orderData.crates + ' peti (' + (orderData.crates * 10) + ' Kg) ' + targetVar.name + ' oleh ' + orderData.mitra + ' (' + sjCode + ')',
-      '+ ' + formatRupiah(totalValue),
-      true,
-      'Auto-Billing & Kas Masuk'
-    );
-
-    // 4. Catat otomatis ke Jurnal Logistik Pengiriman
-    recordAutoLedger(
-      'pengiriman',
-      'Penerbitan otomatis Surat Jalan ' + sjCode + ' tujuan ' + orderData.destination + ' menggunakan ' + orderData.fleet,
-      orderData.crates + ' Peti (' + ((orderData.crates * 10) / 1000).toFixed(2).replace('.', ',') + ' Ton)',
-      false,
-      'Auto-Dispatch Logistik'
-    );
-
-    saveState();
-    renderAll();
-    callBackendApi('/orders', 'POST', orderData);
-
-    showToast(
-      '<strong>Pencatatan Otomatis Berhasil!</strong><br/>' +
-      'Pendapatan +' + formatRupiah(totalValue) + ', Surat Jalan <strong>' + sjCode + '</strong> & Jurnal telah diperbarui.'
-    );
+      status: orderData.status
+    }).then(function (res) {
+      if (res && res._error) {
+        showToast('Gagal menyimpan pesanan: ' + res._error);
+      } else {
+        showToast('<strong>Pesanan &amp; Surat Jalan Berhasil Disimpan ke Database!</strong>');
+      }
+    });
   }
 
   // ==========================================
@@ -1244,6 +1565,7 @@
     var sections = document.querySelectorAll('.view-section');
     var viewTitles = {
       all: 'Dashboard',
+      produk: 'Kelola Produk',
       revenue: 'Penjualan',
       users: 'Users',
       mitra: 'Verifikasi Mitra',
@@ -1381,10 +1703,11 @@
     });
 
     // Search Inputs
-    ['globalSearchInput', 'userSearchInput', 'shipmentSearchInput', 'ledgerSearchInput'].forEach(function (id) {
+    ['globalSearchInput', 'productSearchInput', 'userSearchInput', 'shipmentSearchInput', 'ledgerSearchInput'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', function () {
+          renderProductsTable();
           renderRecentUsers();
           renderMitraVerification();
           renderShipments();
@@ -1409,10 +1732,20 @@
         handleMitraAction(id, 'rejected');
       } else if (action === 'detail-mitra') {
         openMitraDetailModal(id);
+      } else if (action === 'delete-mitra') {
+        deleteMitra(id);
       } else if (action === 'advance-shipment') {
         advanceShipmentStatus(id);
       } else if (action === 'open-admin-invoice') {
         openAdminInvoiceModal(id);
+      } else if (action === 'edit-product') {
+        openProductModal(id);
+      } else if (action === 'delete-product') {
+        deleteProduct(id);
+      } else if (action === 'edit-user') {
+        openUserModal(id);
+      } else if (action === 'delete-user') {
+        deleteUser(id);
       }
     });
 
@@ -1499,278 +1832,157 @@
       });
     }
 
-    // Button: Simulasi Transaksi Otomatis (1-Click Demo)
-    var simOrderBtn = document.getElementById('simulateAutoOrderBtn');
-    if (simOrderBtn) {
-      simOrderBtn.addEventListener('click', function () {
-        var sampleMitras = [
-          { mitra: 'PT Hero Supermarket Tbk', dest: 'DC Cibitung, Bekasi', varId: 'gedong', crates: 40 },
-          { mitra: 'CV Agro Mangga Ekspor', dest: 'Pelabuhan Tanjung Perak, Surabaya', varId: 'harum', crates: 75 },
-          { mitra: 'Ranch Market Regional Barat', dest: 'Kembangan, Jakarta Barat', varId: 'manalagi', crates: 35 },
-          { mitra: 'PT Indofood Beverage Industri', dest: 'Tangerang, Banten', varId: 'cengkir', crates: 90 }
-        ];
-        var pick = sampleMitras[Math.floor(Math.random() * sampleMitras.length)];
-        processNewOrderAndShipment({
-          mitra: pick.mitra,
-          destination: pick.dest,
-          varietyId: pick.varId,
-          crates: pick.crates,
-          fleet: 'Truk Reefer Cold-Chain (12°C)',
-          status: 'transit'
+    // === MODAL PRODUK (CREATE / EDIT PRODUK MANGGA) ===
+    var productModal = document.getElementById('productModal');
+    ['openNewProductModalBtn', 'bannerAddProductBtn'].forEach(function (btnId) {
+      var b = document.getElementById(btnId);
+      if (b) {
+        b.addEventListener('click', function () {
+          openProductModal(null);
+        });
+      }
+    });
+    ['closeProductModalBtn', 'cancelProductModalBtn'].forEach(function (btnId) {
+      var b = document.getElementById(btnId);
+      if (b && productModal) {
+        b.addEventListener('click', function () {
+          productModal.classList.remove('is-open');
+        });
+      }
+    });
+    var productForm = document.getElementById('productForm');
+    if (productForm) {
+      productForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('prodEditId').value.trim();
+        var fd = new FormData();
+        fd.append('nama_varietas', document.getElementById('prodName').value.trim());
+        fd.append('asal', document.getElementById('prodOrigin').value.trim());
+        fd.append('grade', document.getElementById('prodGrade').value);
+        fd.append('brix', document.getElementById('prodBrix').value.trim());
+        fd.append('kategori', document.getElementById('prodKategori').value);
+        fd.append('stok_kg', document.getElementById('prodStokKg').value);
+        fd.append('harga_eceran', document.getElementById('prodHargaEceran').value);
+        fd.append('harga_grosir', document.getElementById('prodHargaGrosir').value);
+        fd.append('harga_per_peti', document.getElementById('prodHargaPeti').value);
+        fd.append('berat_per_peti', document.getElementById('prodBeratPeti').value);
+        fd.append('deskripsi', document.getElementById('prodDeskripsi').value.trim());
+        fd.append('gambar', document.getElementById('prodGambarUrl').value.trim());
+        var fileInput = document.getElementById('prodGambarFile');
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          fd.append('gambar', fileInput.files[0]);
+        }
+
+        var endpoint = editId ? ('/produk/' + editId) : '/produk';
+        callBackendApi(endpoint, 'POST', fd).then(function (res) {
+          if (res && res._error) {
+            showToast('Gagal menyimpan produk: ' + res._error);
+            return;
+          }
+          productModal.classList.remove('is-open');
+          showToast(editId ? 'Perubahan produk berhasil disimpan ke database!' : 'Produk baru berhasil ditambahkan & langsung tampil di Katalog!');
         });
       });
     }
 
-    // Button: Simulasi User Login Baru
-    var simUserBtn = document.getElementById('simulateUserLoginBtn');
-    if (simUserBtn) {
-      simUserBtn.addEventListener('click', function () {
-        var sampleUsers = [
-          { name: 'Rizky Pratama (Transmart Fresh)', id: 'rizky.buyer@transretail.co.id', role: 'mitra-grosir', dev: 'Chrome Windows • Jakarta' },
-          { name: 'Hj. Sulastri (UD Buah Segar)', id: '0813-2299-7788', role: 'mitra-grosir', dev: 'Chrome Android • Cirebon' },
-          { name: 'Aditya Nugraha', id: 'aditya.nugraha@ugm.ac.id', role: 'pelanggan', dev: 'Firefox Linux • Yogyakarta' },
-          { name: 'Lina Kusuma (Horeka Catering)', id: 'purchasing@linacatering.id', role: 'mitra-grosir', dev: 'Safari macOS • Semarang' }
-        ];
-        var pick = sampleUsers[Math.floor(Math.random() * sampleUsers.length)];
-        var newUser = {
-          id: 'USR-' + Math.floor(100 + Math.random() * 899),
-          name: pick.name,
-          identifier: pick.id,
-          role: pick.role,
-          loginTime: 'Baru saja (Detik ini)',
-          device: pick.dev,
-          status: 'online'
+    // === MODAL USER (CREATE / EDIT USER) ===
+    var userModal = document.getElementById('userModal');
+    var openNewUserBtn = document.getElementById('openNewUserModalBtn');
+    if (openNewUserBtn) {
+      openNewUserBtn.addEventListener('click', function () {
+        openUserModal(null);
+      });
+    }
+    ['closeUserModalBtn', 'cancelUserModalBtn'].forEach(function (btnId) {
+      var b = document.getElementById(btnId);
+      if (b && userModal) {
+        b.addEventListener('click', function () {
+          userModal.classList.remove('is-open');
+        });
+      }
+    });
+    var userForm = document.getElementById('userForm');
+    if (userForm) {
+      userForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('userEditId').value.trim();
+        var payload = {
+          nama: document.getElementById('userNama').value.trim(),
+          email: document.getElementById('userEmail').value.trim(),
+          no_hp: document.getElementById('userNoWa').value.trim(),
+          kota: document.getElementById('userKota').value.trim(),
+          role: document.getElementById('userRole').value,
+          status: document.getElementById('userStatus').value
         };
+        var pw = document.getElementById('userPassword').value;
+        if (pw) payload.password = pw;
 
-        state.recentUsers.unshift(newUser);
-        recordAutoLedger(
-          'login',
-          'Aktivitas login baru terdeteksi: ' + newUser.name + ' (' + newUser.identifier + ') via ' + newUser.device,
-          'Sesi Online',
-          false,
-          'Real-time Session Monitor'
-        );
-        saveState();
-        renderAll();
-        callBackendApi('/users/login-event', 'POST', {
-          name: pick.name,
-          identifier: pick.id,
-          role: pick.role,
-          device: pick.dev
+        var endpoint = editId ? ('/users/' + editId) : '/users';
+        var method = editId ? 'PUT' : 'POST';
+        callBackendApi(endpoint, method, payload).then(function (res) {
+          if (res && res._error) {
+            showToast('Gagal menyimpan user: ' + res._error);
+            return;
+          }
+          userModal.classList.remove('is-open');
+          showToast(editId ? 'Data user berhasil diperbarui!' : 'User baru berhasil ditambahkan!');
         });
-        showToast('User <strong>' + newUser.name + '</strong> baru saja login & tercatat otomatis!');
       });
     }
 
-    // Button: Simulasi Pengajuan Mitra Baru
-    var simMitraBtn = document.getElementById('simulateNewMitraBtn');
-    if (simMitraBtn) {
-      simMitraBtn.addEventListener('click', function () {
-        var sampleApplicants = [
-          { company: 'PT Mitra Buah Nusantara', pic: 'Doni Kusuma', contact: 'doni@mitrabuah.co.id • 0812-3344-5566', city: 'Malang', quota: '3,5 Ton / Minggu' },
-          { company: 'CV Segar Alam Priangan', pic: 'Asep Sunandar', contact: 'info@segarpriangan.id • 0821-8877-6655', city: 'Garut', quota: '2,2 Ton / Minggu' },
-          { company: 'PT Retail Pangan Modern', pic: 'Melisa Tan', contact: 'melisa@retailpangan.co.id', city: 'Tangerang Selatan', quota: '5,0 Ton / Minggu' }
-        ];
-        var pick = sampleApplicants[Math.floor(Math.random() * sampleApplicants.length)];
-        var newMitra = {
-          id: 'MTR-2026-' + Math.floor(10 + Math.random() * 89),
-          company: pick.company,
-          pic: pick.pic,
-          contact: pick.contact,
-          city: pick.city,
-          quota: pick.quota,
-          docs: ['NIB', 'NPWP', 'SIUP'],
-          submittedAt: formatTimestampNow(),
-          status: 'pending'
+    // === MODAL TAMBAH MITRA ===
+    var newMitraModal = document.getElementById('newMitraModal');
+    var openNewMitraBtn = document.getElementById('openNewMitraModalBtn');
+    if (openNewMitraBtn && newMitraModal) {
+      openNewMitraBtn.addEventListener('click', function () {
+        document.getElementById('newMitraForm').reset();
+        newMitraModal.classList.add('is-open');
+      });
+    }
+    ['closeNewMitraModalBtn', 'cancelNewMitraModalBtn'].forEach(function (btnId) {
+      var b = document.getElementById(btnId);
+      if (b && newMitraModal) {
+        b.addEventListener('click', function () {
+          newMitraModal.classList.remove('is-open');
+        });
+      }
+    });
+    var newMitraForm = document.getElementById('newMitraForm');
+    if (newMitraForm) {
+      newMitraForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var payload = {
+          company: document.getElementById('mitraCompany').value.trim(),
+          pic: document.getElementById('mitraPic').value.trim(),
+          contact: document.getElementById('mitraContact').value.trim(),
+          city: document.getElementById('mitraCity').value.trim(),
+          quota: document.getElementById('mitraQuota').value.trim() || '2,5 Ton / Minggu',
+          docs: document.getElementById('mitraDocs').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean)
         };
-
-        state.mitraList.unshift(newMitra);
-        recordAutoLedger(
-          'verifikasi',
-          'Pengajuan kemitraan B2B baru masuk: ' + newMitra.company + ' (' + newMitra.city + ') dengan estimasi kuota ' + newMitra.quota,
-          'Menunggu Verifikasi',
-          false,
-          'Portal Registrasi Mitra'
-        );
-        saveState();
-        renderAll();
-        callBackendApi('/mitra', 'POST', {
-          company: pick.company,
-          pic: pick.pic,
-          contact: pick.contact,
-          city: pick.city,
-          quota: pick.quota,
-          docs: ['NIB', 'NPWP', 'SIUP']
+        callBackendApi('/mitra', 'POST', payload).then(function (res) {
+          if (res && res._error) {
+            showToast('Gagal menambah mitra: ' + res._error);
+            return;
+          }
+          newMitraModal.classList.remove('is-open');
+          showToast('Mitra baru berhasil ditambahkan ke database!');
         });
-        showToast('Pengajuan mitra baru <strong>' + newMitra.company + '</strong> masuk daftar antrean verifikasi!');
       });
     }
 
-    // Export Rekap Penjualan ke Microsoft Excel (.xls) & Arahkan ke Halaman Spreadsheet Excel
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function formatNumber(num) {
-      return Number(num || 0).toLocaleString('id-ID');
-    }
-
-    function exportSalesRecapToExcel(ev) {
+    // Arahkan langsung ke halaman Spreadsheet Rekap Penjualan (tanpa auto-download .xls yang berantakan)
+    function openSalesSpreadsheetRecap(ev) {
       if (ev) {
         ev.preventDefault();
         ev.stopPropagation();
       }
-      var varieties = Array.isArray(state.varieties) ? state.varieties : [];
-      var shipments = Array.isArray(state.shipments) ? state.shipments : [];
-      var monthly = Array.isArray(state.monthlyHistory) ? state.monthlyHistory : [];
-
-      var totalRevenue = 0;
-      var totalCrates = 0;
-      varieties.forEach(function (v) {
-        var price = Number(v.pricePerCrate || (v.harga_grosir ? v.harga_grosir * 10 : 280000));
-        var crates = Number(v.cratesSold || v.terjual_peti || 0);
-        totalRevenue += price * crates;
-        totalCrates += crates;
-      });
-
-      var netRevenue = Math.round(totalRevenue * 0.885);
-      var totalKg = totalCrates * 10;
-      var totalTons = (totalKg / 1000).toFixed(2).replace('.', ',');
-      var avgOrder = shipments.length > 0 ? Math.round(totalRevenue / Math.max(1, shipments.length * 4)) : 12800000;
-      var nowStr = formatTimestampNow();
-
-      var varietyRowsHtml = varieties.map(function (v, idx) {
-        var name = v.name || v.nama_varietas || 'Mangga Grade A';
-        var origin = v.origin || v.asal || 'Indramayu';
-        var price = Number(v.pricePerCrate || (v.harga_grosir ? v.harga_grosir * 10 : 280000));
-        var crates = Number(v.cratesSold || v.terjual_peti || 0);
-        var kg = crates * 10;
-        var omzet = price * crates;
-        var share = totalRevenue > 0 ? ((omzet / totalRevenue) * 100).toFixed(1) + '%' : '0%';
-        return (
-          '<tr>' +
-            '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-            '<td><b>' + escapeHtml(name) + '</b></td>' +
-            '<td>' + escapeHtml(origin) + '</td>' +
-            '<td style="text-align:right;">' + formatRupiah(price) + '</td>' +
-            '<td style="text-align:right;">' + formatNumber(crates) + ' Peti</td>' +
-            '<td style="text-align:right;">' + formatNumber(kg) + ' Kg</td>' +
-            '<td style="text-align:right;"><b>' + formatRupiah(omzet) + '</b></td>' +
-            '<td style="text-align:center;">' + share + '</td>' +
-          '</tr>'
-        );
-      }).join('');
-
-      var monthlyRowsHtml = monthly.map(function (m, idx) {
-        var rev = Number(m.revenue || 0);
-        var cr = Number(m.crates || 0);
-        return (
-          '<tr>' +
-            '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-            '<td><b>Bulan ' + escapeHtml(m.label || '-') + ' 2026</b></td>' +
-            '<td style="text-align:right;">' + formatNumber(cr) + ' Peti</td>' +
-            '<td style="text-align:right;">' + formatNumber(cr * 10) + ' Kg</td>' +
-            '<td style="text-align:right;"><b>' + formatRupiah(rev) + '</b></td>' +
-          '</tr>'
-        );
-      }).join('');
-
-      var shipmentRowsHtml = shipments.map(function (s, idx) {
-        var sj = s.id || s.no_surat_jalan || ('SJ-UGM-' + (idx + 1));
-        var mitra = s.mitra || s.mitra_tujuan || 'Mitra Grosir UGM';
-        var dest = s.destination || s.kota_tujuan || 'Jakarta';
-        var varName = s.varietyName || s.varietas || 'Mangga Grade A';
-        var cr = Number(s.crates || s.jumlah_peti || 10);
-        var fleet = s.fleet || s.armada || 'Truk Reefer Cold-Chain (12°C)';
-        var val = Number(s.totalValue || s.nilai_barang || (cr * 280000));
-        var st = s.status || s.status_kirim || 'transit';
-        var stLabel = st === 'delivered' ? 'Tiba di Tujuan (Selesai)' : (st === 'packing' ? 'Siap Kirim / Sortir' : 'Dalam Perjalanan');
-        return (
-          '<tr>' +
-            '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-            '<td><b>' + escapeHtml(sj) + '</b></td>' +
-            '<td>' + escapeHtml(mitra) + '</td>' +
-            '<td>' + escapeHtml(dest) + '</td>' +
-            '<td>' + escapeHtml(varName) + '</td>' +
-            '<td style="text-align:right;">' + formatNumber(cr) + ' Peti (' + formatNumber(cr * 10) + ' Kg)</td>' +
-            '<td>' + escapeHtml(fleet) + '</td>' +
-            '<td style="text-align:center;"><b>' + escapeHtml(stLabel) + '</b></td>' +
-            '<td style="text-align:right;"><b>' + formatRupiah(val) + '</b></td>' +
-          '</tr>'
-        );
-      }).join('');
-
-      var excelHtml =
-        '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
-        '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" />' +
-        '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Rekap Penjualan UGM</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
-        '<style>' +
-          'body,table{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#0f172a;}' +
-          'table{border-collapse:collapse;width:100%;margin-bottom:20px;}' +
-          'th,td{border:1px solid #cbd5e1;padding:6px 10px;vertical-align:middle;}' +
-          '.banner{background:#15803d;color:#ffffff;font-size:14pt;font-weight:bold;padding:10px;}' +
-          '.sub{background:#dcfce7;color:#14532d;font-weight:bold;}' +
-          '.sec{background:#16a34a;color:#ffffff;font-weight:bold;font-size:11pt;}' +
-          '.th{background:#f0fdf4;color:#14532d;font-weight:bold;text-align:center;}' +
-          '.tot{background:#dcfce7;color:#14532d;font-weight:bold;}' +
-        '</style></head><body>' +
-        '<table>' +
-          '<tr><td colspan="9" class="banner">REKAPITULASI PENJUALAN &amp; PENDAPATAN — PT UGM GAJAH MADU INDONESIA</td></tr>' +
-          '<tr><td colspan="9" class="sub">Diekspor Otomatis dari Dashboard Admin Control Center • Waktu Cetak: ' + escapeHtml(nowStr) + '</td></tr>' +
-        '</table>' +
-        '<table>' +
-          '<tr><td colspan="4" class="sec">1. RINGKASAN EKSEKUTIF PENJUALAN &amp; PENDAPATAN</td></tr>' +
-          '<tr><th class="th">Indikator Performa (KPI)</th><th class="th">Nilai Tercatat</th><th class="th">Keterangan</th><th class="th">Status</th></tr>' +
-          '<tr><td><b>Total Pendapatan Kotor (Gross Revenue)</b></td><td style="text-align:right;"><b>' + formatRupiah(totalRevenue) + '</b></td><td>Akumulasi Penjualan Pasokan Mangga</td><td style="text-align:center;">Tercatat Otomatis</td></tr>' +
-          '<tr><td><b>Pendapatan Bersih (Setelah Logistik)</b></td><td style="text-align:right;"><b>' + formatRupiah(netRevenue) + '</b></td><td>Margin Rata-Rata 88,5%</td><td style="text-align:center;">Terverifikasi</td></tr>' +
-          '<tr><td><b>Total Volume Penjualan</b></td><td style="text-align:right;"><b>' + formatNumber(totalCrates) + ' Peti (' + totalTons + ' Ton)</b></td><td>Standar Kemasan 10 Kg / Peti</td><td style="text-align:center;">Rotasi FIFO</td></tr>' +
-          '<tr><td><b>Rata-Rata Nilai Pesanan (AOV)</b></td><td style="text-align:right;"><b>' + formatRupiah(avgOrder) + '</b></td><td>Order Grosir B2B &amp; Katalog</td><td style="text-align:center;">Aktif</td></tr>' +
-        '</table>' +
-        '<table>' +
-          '<tr><td colspan="8" class="sec">2. REKAPITULASI PENJUALAN PER VARIETAS MANGGA</td></tr>' +
-          '<tr><th class="th">No</th><th class="th">Nama Varietas Mangga</th><th class="th">Sentra Asal</th><th class="th">Harga Grosir / Peti</th><th class="th">Volume Terjual</th><th class="th">Total Tonase</th><th class="th">Total Pendapatan</th><th class="th">Kontribusi</th></tr>' +
-          varietyRowsHtml +
-          '<tr class="tot"><td colspan="4" style="text-align:right;">TOTAL AKUMULASI VARIETAS</td><td style="text-align:right;">' + formatNumber(totalCrates) + ' Peti</td><td style="text-align:right;">' + formatNumber(totalKg) + ' Kg</td><td style="text-align:right;">' + formatRupiah(totalRevenue) + '</td><td style="text-align:center;">100%</td></tr>' +
-        '</table>' +
-        '<table>' +
-          '<tr><td colspan="5" class="sec">3. REKAPITULASI TREN PENJUALAN BULANAN (2026)</td></tr>' +
-          '<tr><th class="th">No</th><th class="th">Periode Bulan</th><th class="th">Volume Peti Terjual</th><th class="th">Tonase (Kg)</th><th class="th">Total Pendapatan Bulanan</th></tr>' +
-          monthlyRowsHtml +
-        '</table>' +
-        '<table>' +
-          '<tr><td colspan="9" class="sec">4. DAFTAR RINCIAN TRANSAKSI PENJUALAN &amp; PENGIRIMAN PASOKAN</td></tr>' +
-          '<tr><th class="th">No</th><th class="th">No. Surat Jalan / Invoice</th><th class="th">Mitra / Pembeli</th><th class="th">Tujuan Pengiriman</th><th class="th">Varietas Mangga</th><th class="th">Volume</th><th class="th">Armada Cold-Chain</th><th class="th">Status</th><th class="th">Nilai Transaksi</th></tr>' +
-          shipmentRowsHtml +
-        '</table>' +
-        '</body></html>';
-
-      try {
-        var blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        var dateFile = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = 'Rekap-Penjualan-UGM-Gajah-Madu-' + dateFile + '.xls';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      } catch (e) {}
-
-      // Langsung arahkan ke tampilan Spreadsheet Excel Interaktif
-      setTimeout(function () {
-        window.location.href = 'rekap-excel.html';
-      }, 250);
+      window.location.href = 'rekap-excel.html';
     }
 
     document.addEventListener('click', function (ev) {
       var excelTrigger = ev.target.closest('.js-export-sales-excel');
       if (excelTrigger) {
-        exportSalesRecapToExcel(ev);
+        openSalesSpreadsheetRecap(ev);
       }
     });
 
@@ -1806,18 +2018,6 @@
     if (printBtn) {
       printBtn.addEventListener('click', function () {
         window.print();
-      });
-    }
-
-    // Reset Demo Data
-    var resetBtn = document.getElementById('resetDemoBtn');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        state = getInitialState();
-        saveState(state);
-        renderAll();
-        callBackendApi('/reset', 'POST');
-        showToast('Data simulasi Dashboard Admin berhasil direset ke kondisi awal.');
       });
     }
   }

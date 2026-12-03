@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rekap-Penjualan-UGM-Gajah-Madu-2026.xlsx — Microsoft Excel Viewer</title>
+  <title>Rekap-Penjualan-UGM-Gajah-Madu-2026 — Spreadsheet Viewer</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -275,17 +276,21 @@
         ← Dashboard Admin
       </a>
       <div class="excel-app-badge">
-        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
-        <span>Excel Rekap Penjualan</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
+        <span>Spreadsheet Rekap</span>
       </div>
-      <span class="excel-doc-title" id="excelFileNameTitle">Rekap-Penjualan-UGM-Gajah-Madu-2026.xls</span>
+      <span class="excel-doc-title" id="excelFileNameTitle">Rekap-Penjualan-UGM-Gajah-Madu-2026.xlsx</span>
       <span class="excel-saved-tag">✓ Tersinkron Otomatis</span>
     </div>
 
     <div class="excel-topbar-actions">
-      <button type="button" class="excel-btn excel-btn-white" id="btnDownloadXls">
+      <button type="button" class="excel-btn excel-btn-white" id="btnOpenGoogleSheets" title="Salin tabel rapi &amp; buka Google Sheets baru (tinggal Ctrl+V)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg>
+        Buka di Google Sheets
+      </button>
+      <button type="button" class="excel-btn excel-btn-ghost" id="btnDownloadXlsx" title="Unduh file Spreadsheet asli (.xlsx) multi-sheet &amp; auto-width">
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-        Unduh File Excel (.XLS)
+        Unduh (.XLSX)
       </button>
       <button type="button" class="excel-btn excel-btn-ghost" id="btnDownloadCsv">
         Unduh (.CSV)
@@ -300,7 +305,7 @@
   <div class="excel-formulabar">
     <div class="cell-name-box" id="activeCellRef">A1</div>
     <span class="fx-symbol">fx</span>
-    <input type="text" class="formula-input" id="activeCellFormula" value="REKAPITULASI PENJUALAN & PENDAPATAN — PT UGM GAJAH MADU INDONESIA" readonly />
+    <input type="text" class="formula-input" id="activeCellFormula" value="REKAPITULASI PENJUALAN & PENDAPATAN — UGM GAJAH MADU INDONESIA" readonly />
   </div>
 
   <!-- Main Spreadsheet Grid -->
@@ -336,47 +341,23 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = 'ugm_gajah_madu_admin_v1';
+      var API_BASE = (window.location.port === '5500')
+        ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
+        : '/api';
       var currentSheet = 'all';
+      var state = { varieties: [], monthlyHistory: [], shipments: [] };
 
-      function getFallbackState() {
-        return {
-          varieties: [
-            { id: 'gedong', name: 'Mangga Gedong Gincu Super Grade A', pricePerCrate: 320000, cratesSold: 680, origin: 'Indramayu & Majalengka' },
-            { id: 'harum', name: 'Mangga Harum Manis Probolinggo Super', pricePerCrate: 275000, cratesSold: 540, origin: 'Probolinggo' },
-            { id: 'manalagi', name: 'Mangga Manalagi Situbondo Grade AA', pricePerCrate: 240000, cratesSold: 390, origin: 'Situbondo' },
-            { id: 'cengkir', name: 'Mangga Cengkir Indramayu Pilihan', pricePerCrate: 210000, cratesSold: 265, origin: 'Indramayu' }
-          ],
-          monthlyHistory: [
-            { label: 'Jun', revenue: 312000000, crates: 1180 },
-            { label: 'Jul', revenue: 358000000, crates: 1340 },
-            { label: 'Agu', revenue: 394500000, crates: 1490 },
-            { label: 'Sep', revenue: 428000000, crates: 1610 },
-            { label: 'Okt', revenue: 465200000, crates: 1745 },
-            { label: 'Nov', revenue: 515750000, crates: 1875 }
-          ],
-          shipments: [
-            { id: 'SJ-UGM-261108', mitra: 'PT Segar Retailindo Utama', destination: 'Gudang Distribusi Cilandak, Jakarta Selatan', varietyName: 'Mangga Gedong Gincu Super Grade A', crates: 80, fleet: 'Truk Reefer Cold-Chain (12°C)', totalValue: 25600000, status: 'transit' },
-            { id: 'SJ-UGM-261107', mitra: 'CV Buah Nusantara Jaya', destination: 'Pasar Induk Osowilangun, Surabaya', varietyName: 'Mangga Harum Manis Probolinggo Super', crates: 60, fleet: 'Wingbox Pendingin Ekspor (10°C)', totalValue: 16500000, status: 'packing' },
-            { id: 'SJ-UGM-261106', mitra: 'Superindo Fresh Buyer (Regional DIY)', destination: 'DC Sleman, Yogyakarta', varietyName: 'Mangga Manalagi Situbondo Grade AA', crates: 45, fleet: 'Truk Reefer Cold-Chain (12°C)', totalValue: 10800000, status: 'transit' },
-            { id: 'SJ-UGM-261105', mitra: 'PT Kuliner Jus Nusantara', destination: 'Kawasan Industri Cikarang, Bekasi', varietyName: 'Mangga Cengkir Indramayu Pilihan', crates: 110, fleet: 'Wingbox Pendingin Ekspor (10°C)', totalValue: 23100000, status: 'delivered' },
-            { id: 'SJ-UGM-261104', mitra: 'Lotte Grosir Pasar Rebo', destination: 'Jakarta Timur', varietyName: 'Mangga Gedong Gincu Super Grade A', crates: 50, fleet: 'Truk Reefer Cold-Chain (12°C)', totalValue: 16000000, status: 'delivered' }
-          ]
-        };
+      function fetchAdminState() {
+        fetch(API_BASE + '/dashboard', { credentials: 'include' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (data && Array.isArray(data.varieties)) {
+              state = data;
+              renderSheet();
+            }
+          })
+          .catch(function () {});
       }
-
-      function loadAdminState() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.varieties)) return parsed;
-          }
-        } catch (e) {}
-        return getFallbackState();
-      }
-
-      var state = loadAdminState();
 
       function esc(str) {
         return String(str == null ? '' : str)
@@ -408,10 +389,10 @@
           totalCrates += crates;
         });
 
-        var netRevenue = Math.round(totalRevenue * 0.885);
+        var netRevenue = Math.round(totalRevenue * 0.90);
         var totalKg = totalCrates * 10;
         var totalTons = (totalKg / 1000).toFixed(2).replace('.', ',');
-        var avgOrder = shipments.length > 0 ? Math.round(totalRevenue / Math.max(1, shipments.length * 4)) : 12800000;
+        var avgOrder = shipments.length > 0 ? Math.round(totalRevenue / shipments.length) : 0;
 
         document.getElementById('excelStatusBarSummary').textContent =
           'Ready • Total Volume: ' + num(totalCrates) + ' Peti (' + totalTons + ' Ton) • Total Pendapatan: ' + rp(totalRevenue);
@@ -427,7 +408,7 @@
         var html = '';
 
         // Banner Row
-        html += tr('<td colspan="8" class="xl-title">REKAPITULASI PENJUALAN &amp; PENDAPATAN — PT UGM GAJAH MADU INDONESIA</td>');
+        html += tr('<td colspan="8" class="xl-title">REKAPITULASI PENJUALAN &amp; PENDAPATAN — UGM GAJAH MADU INDONESIA</td>');
         html += tr('<td colspan="8" class="xl-subtitle">Laporan Otomatis Admin Control Center • Tanggal Ekspor: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) + '</td>');
 
         if (currentSheet === 'all' || currentSheet === 'varietas') {
@@ -543,49 +524,358 @@
         });
       });
 
-      // Download .XLS button
-      document.getElementById('btnDownloadXls').addEventListener('click', function () {
-        var tableClone = document.getElementById('excelGridTable').outerHTML;
-        var docHtml =
-          '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
-          '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /></head><body>' +
-          tableClone +
-          '</body></html>';
-        var blob = new Blob([docHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        var d = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = 'Rekap-Penjualan-UGM-Gajah-Madu-' + d + '.xls';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      // Helper bangun data tabular bersih (tanpa colspan / nomor baris / header A-H)
+      function buildCleanDatasets() {
+        var varieties = Array.isArray(state.varieties) ? state.varieties : [];
+        var shipments = Array.isArray(state.shipments) ? state.shipments : [];
+        var monthly = Array.isArray(state.monthlyHistory) ? state.monthlyHistory : [];
+
+        var totalRevenue = 0;
+        var totalCrates = 0;
+        varieties.forEach(function (v) {
+          var price = Number(v.pricePerCrate || (v.harga_grosir ? v.harga_grosir * 10 : 280000));
+          var crates = Number(v.cratesSold || v.terjual_peti || 0);
+          totalRevenue += price * crates;
+          totalCrates += crates;
+        });
+        var netRevenue = Math.round(totalRevenue * 0.90);
+        var totalKg = totalCrates * 10;
+        var totalTons = Number((totalKg / 1000).toFixed(2));
+        var avgOrder = shipments.length > 0 ? Math.round(totalRevenue / shipments.length) : 0;
+
+        var kpiRows = [
+          ['Indikator Performa (KPI)', 'Nilai', 'Satuan', 'Keterangan', 'Status'],
+          ['Total Pendapatan Kotor (Gross)', totalRevenue, 'IDR', 'Akumulasi Penjualan Pasokan Mangga', 'Tercatat Otomatis'],
+          ['Pendapatan Bersih (Setelah Admin 10%)', netRevenue, 'IDR', 'Margin Bersih 90%', 'Terverifikasi'],
+          ['Total Volume Peti Terjual', totalCrates, 'Peti', 'Standar 10 Kg / Peti', 'Rotasi FIFO'],
+          ['Total Tonase Terjual', totalTons, 'Ton', totalKg + ' Kg', 'Rotasi FIFO'],
+          ['Rata-Rata Nilai Pesanan (AOV)', avgOrder, 'IDR', 'Order Grosir B2B & Katalog', 'Aktif']
+        ];
+
+        var varietasRows = [
+          ['No', 'Nama Varietas Mangga', 'Sentra Asal', 'Harga Grosir / Peti (Rp)', 'Volume (Peti)', 'Tonase (Kg)', 'Total Pendapatan (Rp)', 'Kontribusi (%)']
+        ];
+        varieties.forEach(function (v, idx) {
+          var name = v.name || v.nama_varietas || 'Mangga Grade A';
+          var origin = v.origin || v.asal || 'Indramayu';
+          var price = Number(v.pricePerCrate || (v.harga_grosir ? v.harga_grosir * 10 : 280000));
+          var crates = Number(v.cratesSold || v.terjual_peti || 0);
+          var kg = crates * 10;
+          var omzet = price * crates;
+          var share = totalRevenue > 0 ? Number(((omzet / totalRevenue) * 100).toFixed(1)) : 0;
+          varietasRows.push([idx + 1, name, origin, price, crates, kg, omzet, share + '%']);
+        });
+        varietasRows.push(['', 'TOTAL AKUMULASI', '', '', totalCrates, totalKg, totalRevenue, '100%']);
+
+        var bulananRows = [
+          ['No', 'Periode Bulan', 'Volume Terjual (Peti)', 'Tonase (Kg)', 'Total Pendapatan Bulanan (Rp)']
+        ];
+        monthly.forEach(function (m, idx) {
+          var rev = Number(m.revenue || 0);
+          var cr = Number(m.crates || 0);
+          bulananRows.push([idx + 1, 'Bulan ' + (m.label || '-') + ' 2026', cr, cr * 10, rev]);
+        });
+
+        var transaksiRows = [
+          ['No', 'No. Surat Jalan / Invoice', 'Mitra / Pembeli', 'Tujuan Pengiriman', 'Varietas Mangga', 'Volume (Peti)', 'Berat (Kg)', 'Armada / Kurir', 'Status', 'Nilai Transaksi (Rp)']
+        ];
+        shipments.forEach(function (s, idx) {
+          var sj = s.id || s.no_surat_jalan || ('SJ-UGM-' + (idx + 1));
+          var mitra = s.mitra || s.mitra_tujuan || 'Mitra Grosir UGM';
+          var dest = s.destination || s.kota_tujuan || 'Indramayu';
+          var varName = s.varietyName || s.varietas || 'Mangga Grade A';
+          var cr = Number(s.crates || s.jumlah_peti || 1);
+          var fleet = s.fleet || s.armada || '-';
+          var val = Number(s.totalValue || s.nilai_barang || (cr * 280000));
+          var st = s.status || s.status_kirim || 'transit';
+          var stLabel = st === 'delivered' ? 'Selesai' : (st === 'packing' ? 'Siap Kirim' : 'Dalam Perjalanan');
+          transaksiRows.push([idx + 1, sj, mitra, dest, varName, cr, cr * 10, fleet, stLabel, val]);
+        });
+
+        return {
+          kpi: kpiRows,
+          varietas: varietasRows,
+          bulanan: bulananRows,
+          transaksi: transaksiRows
+        };
+      }
+
+      function showSheetNotice(msg) {
+        var el = document.getElementById('sheetToastNotice');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'sheetToastNotice';
+          el.style.cssText = 'position:fixed;bottom:48px;right:18px;z-index:9999;background:#0f172a;color:#ffffff;padding:10px 16px;border-radius:10px;font-size:0.82rem;font-weight:600;box-shadow:0 10px 25px rgba(15,23,42,0.28);max-width:360px;line-height:1.45;';
+          document.body.appendChild(el);
+        }
+        el.innerHTML = msg;
+        el.style.display = 'block';
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.style.display = 'none'; }, 4500);
+      }
+
+      function autoFitSheetCols(aoa) {
+        var maxLens = [];
+        aoa.forEach(function (row) {
+          row.forEach(function (cell, idx) {
+            var len = String(cell == null ? '' : cell).length;
+            if (!maxLens[idx] || len > maxLens[idx]) maxLens[idx] = len;
+          });
+        });
+        return maxLens.map(function (l) { return { wch: Math.min(44, Math.max(10, l + 4)) }; });
+      }
+
+      function getActiveSheetAoa() {
+        var ds = buildCleanDatasets();
+        if (currentSheet === 'varietas') return ds.varietas;
+        if (currentSheet === 'bulanan') return ds.bulanan;
+        if (currentSheet === 'transaksi') return ds.transaksi;
+        // Gabungan rapi untuk Sheet1 (Semua Rekap)
+        return [].concat(
+          [['REKAPITULASI PENJUALAN & PENDAPATAN — UGM GAJAH MADU INDONESIA']],
+          [['Tanggal Ekspor: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })]],
+          [[]],
+          [['1. RINGKASAN EKSEKUTIF (KPI)']],
+          ds.kpi,
+          [[]],
+          [['2. PENJUALAN PER VARIETAS MANGGA']],
+          ds.varietas,
+          [[]],
+          [['3. TREN PENJUALAN BULANAN (2026)']],
+          ds.bulanan,
+          [[]],
+          [['4. RINCIAN TRANSAKSI PENJUALAN & PENGIRIMAN']],
+          ds.transaksi
+        );
+      }
+
+      // Buka di Google Sheets (Salin TSV rapi ke clipboard + buka sheets.new)
+      document.getElementById('btnOpenGoogleSheets').addEventListener('click', function () {
+        var aoa = getActiveSheetAoa();
+        var tsv = aoa.map(function (row) {
+          return row.map(function (cell) {
+            return String(cell == null ? '' : cell).replace(/\t/g, ' ').replace(/\r?\n/g, ' ');
+          }).join('\t');
+        }).join('\n');
+
+        var openNewSheet = function () {
+          window.open('https://sheets.new', '_blank', 'noopener');
+          showSheetNotice('✅ Data Spreadsheet sudah disalin!<br/>Di tab Google Sheets yang terbuka, cukup tekan <b>Ctrl + V</b> — semua kolom langsung rapi.');
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tsv).then(openNewSheet).catch(function () {
+            openNewSheet();
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = tsv;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          openNewSheet();
+        }
       });
 
-      // Download .CSV button
-      document.getElementById('btnDownloadCsv').addEventListener('click', function () {
-        var rows = [];
-        document.querySelectorAll('#excelSheetBody tr').forEach(function (trEl) {
-          var cols = [];
-          trEl.querySelectorAll('td:not(.row-num)').forEach(function (td) {
-            cols.push('"' + (td.textContent || '').trim().replace(/"/g, '""') + '"');
+      // Download .XLSX Asli dengan FULL STYLING (Warna Hijau, Banner, Border, Format Rp, Wrap Text & Auto-Width — Sama seperti Web!)
+      document.getElementById('btnDownloadXlsx').addEventListener('click', async function () {
+        var ds = buildCleanDatasets();
+        var d = new Date().toISOString().slice(0, 10);
+        var exportDateLabel = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+        if (!window.ExcelJS) {
+          showSheetNotice('⚠️ Library ExcelJS sedang offline, mengunduh versi .CSV...');
+          document.getElementById('btnDownloadCsv').click();
+          return;
+        }
+
+        try {
+          var wb = new window.ExcelJS.Workbook();
+          wb.creator = 'UGM Gajah Madu Admin';
+          wb.created = new Date();
+
+          var thinBorder = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+          };
+
+          function applyStyledSheet(sheetName, sectionTitle, aoa, colConfig) {
+            var ws = wb.addWorksheet(sheetName, { views: [{ showGridLines: true }] });
+            var totalCols = (aoa[0] && aoa[0].length) ? aoa[0].length : 5;
+
+            // Row 1: Banner Judul Hijau Tua
+            ws.mergeCells(1, 1, 1, totalCols);
+            var r1 = ws.getRow(1);
+            r1.height = 28;
+            var c1 = ws.getCell(1, 1);
+            c1.value = 'REKAPITULASI PENJUALAN & PENDAPATAN — UGM GAJAH MADU INDONESIA';
+            c1.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+            c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF15803D' } };
+            c1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+            // Row 2: Subtitle Hijau Muda
+            ws.mergeCells(2, 1, 2, totalCols);
+            var r2 = ws.getRow(2);
+            r2.height = 20;
+            var c2 = ws.getCell(2, 1);
+            c2.value = 'Laporan Otomatis Admin Control Center • Tanggal Ekspor: ' + exportDateLabel;
+            c2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF14532D' } };
+            c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+            c2.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+            // Row 3: Kosong spasi
+            ws.getRow(3).height = 8;
+
+            // Row 4: Judul Seksi Hijau
+            ws.mergeCells(4, 1, 4, totalCols);
+            var r4 = ws.getRow(4);
+            r4.height = 24;
+            var c4 = ws.getCell(4, 1);
+            c4.value = sectionTitle;
+            c4.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            c4.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16A34A' } };
+            c4.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+            // Row 5+: Header & Data
+            aoa.forEach(function (rowVals, rIdx) {
+              var excelRow = ws.getRow(5 + rIdx);
+              var isHeader = (rIdx === 0);
+              var isTotal = (!isHeader && String(rowVals[1] || '').indexOf('TOTAL') !== -1);
+              excelRow.height = isHeader ? 24 : (isTotal ? 22 : 20);
+
+              rowVals.forEach(function (val, cIdx) {
+                var cell = excelRow.getCell(cIdx + 1);
+                var cfg = colConfig[cIdx] || {};
+                cell.value = val;
+                cell.border = thinBorder;
+
+                if (isHeader) {
+                  cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF14532D' } };
+                  cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF4' } };
+                  cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                } else if (isTotal) {
+                  cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF14532D' } };
+                  cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+                  cell.alignment = { vertical: 'middle', horizontal: cfg.align || 'left' };
+                  if (cfg.currency && typeof val === 'number') cell.numFmt = '"Rp "#,##0';
+                  else if (cfg.number && typeof val === 'number') cell.numFmt = '#,##0';
+                } else {
+                  cell.font = { name: 'Calibri', size: 10, bold: !!cfg.bold, color: { argb: 'FF0F172A' } };
+                  if (rIdx % 2 === 0) {
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+                  }
+                  cell.alignment = { vertical: 'middle', horizontal: cfg.align || 'left', wrapText: !!cfg.wrap };
+                  if (cfg.currency && typeof val === 'number') cell.numFmt = '"Rp "#,##0';
+                  else if (cfg.number && typeof val === 'number') cell.numFmt = '#,##0';
+                }
+              });
+            });
+
+            // Atur lebar kolom agar tidak terpotong
+            for (var i = 0; i < totalCols; i++) {
+              var maxLen = 10;
+              aoa.forEach(function (row) {
+                var len = String(row[i] == null ? '' : row[i]).length;
+                if (len > maxLen) maxLen = len;
+              });
+              var cfgWidth = (colConfig[i] && colConfig[i].width) ? colConfig[i].width : Math.min(42, Math.max(12, maxLen + 4));
+              ws.getColumn(i + 1).width = cfgWidth;
+            }
+          }
+
+          // Sheet 1: Ringkasan KPI
+          applyStyledSheet('Ringkasan KPI', '1. RINGKASAN EKSEKUTIF PENJUALAN (KPI)', ds.kpi, [
+            { width: 38, bold: true },
+            { width: 22, align: 'right', bold: true, number: true },
+            { width: 12, align: 'center' },
+            { width: 36, wrap: true },
+            { width: 20, align: 'center' }
+          ]);
+          // Format Rp khusus baris IDR di Sheet KPI
+          var wsKpi = wb.getWorksheet('Ringkasan KPI');
+          [6, 7, 10].forEach(function (rowNum) {
+            var cell = wsKpi.getCell(rowNum, 2);
+            if (typeof cell.value === 'number') cell.numFmt = '"Rp "#,##0';
           });
-          if (cols.length) rows.push(cols.join(','));
+
+          // Sheet 2: Per Varietas
+          applyStyledSheet('Per Varietas', '2. REKAPITULASI PENJUALAN PER VARIETAS MANGGA', ds.varietas, [
+            { width: 6, align: 'center' },
+            { width: 32, bold: true, wrap: true },
+            { width: 18 },
+            { width: 22, align: 'right', currency: true },
+            { width: 15, align: 'right', number: true },
+            { width: 15, align: 'right', number: true },
+            { width: 24, align: 'right', bold: true, currency: true },
+            { width: 14, align: 'center', bold: true }
+          ]);
+
+          // Sheet 3: Tren Bulanan
+          applyStyledSheet('Tren Bulanan', '3. REKAPITULASI TREN PENJUALAN BULANAN (2026)', ds.bulanan, [
+            { width: 6, align: 'center' },
+            { width: 24, bold: true },
+            { width: 22, align: 'right', number: true },
+            { width: 16, align: 'right', number: true },
+            { width: 26, align: 'right', bold: true, currency: true }
+          ]);
+
+          // Sheet 4: Rincian Transaksi
+          applyStyledSheet('Rincian Transaksi', '4. DAFTAR RINCIAN TRANSAKSI PENJUALAN & PENGIRIMAN', ds.transaksi, [
+            { width: 6, align: 'center' },
+            { width: 22, bold: true },
+            { width: 28, wrap: true },
+            { width: 42, wrap: true },
+            { width: 32, wrap: true },
+            { width: 14, align: 'right', number: true },
+            { width: 13, align: 'right', number: true },
+            { width: 24, wrap: true },
+            { width: 18, align: 'center', bold: true },
+            { width: 22, align: 'right', bold: true, currency: true }
+          ]);
+
+          var buffer = await wb.xlsx.writeBuffer();
+          var blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'Rekap-Penjualan-UGM-Gajah-Madu-' + d + '.xlsx';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          showSheetNotice('✅ File <b>.XLSX Berwarna &amp; Rapi (4 Sheet)</b> berhasil diunduh! Warna hijau, border, format Rp, dan lebar kolom otomatis tampil di Google Sheets &amp; Excel.');
+        } catch (err) {
+          showSheetNotice('⚠️ Gagal membuat .XLSX (' + (err && err.message ? err.message : 'error') + '), mengunduh .CSV...');
+          document.getElementById('btnDownloadCsv').click();
+        }
+      });
+
+      // Download .CSV Rapi (sejajar kolom, tanpa colspan berantakan)
+      document.getElementById('btnDownloadCsv').addEventListener('click', function () {
+        var aoa = getActiveSheetAoa();
+        var rows = aoa.map(function (row) {
+          return row.map(function (cell) {
+            return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
+          }).join(',');
         });
         var blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         var d = new Date().toISOString().slice(0, 10);
         a.href = url;
-        a.download = 'Rekap-Penjualan-UGM-Gajah-Madu-' + d + '.csv';
+        a.download = 'Rekap-Penjualan-UGM-' + currentSheet + '-' + d + '.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        showSheetNotice('✅ File <b>.CSV rapi</b> berhasil diunduh!');
       });
 
       renderSheet();
+      fetchAdminState();
     })();
   </script>
 </body>
