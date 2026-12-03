@@ -918,7 +918,7 @@
       if (st && st.connected) {
         badge.style.background = '#dcfce7';
         badge.style.color = '#15803d';
-        badge.textContent = '🖨️ ' + (st.name || st.transport.toUpperCase()) + ' (Siap)';
+        badge.textContent = '' + (st.name || st.transport.toUpperCase()) + ' (Siap)';
         return true;
       }
       return false;
@@ -1196,7 +1196,7 @@
               '<div style="font-weight:800;font-size:0.9rem;color:#0f172a;">' + escapeHtmlSafe(st.title) + '</div>' +
               '<span style="font-size:0.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:' + (done ? '#dcfce7' : '#e2e8f0') + ';color:' + (done ? '#15803d' : '#64748b') + ';">' + escapeHtmlSafe(st.time) + '</span>' +
             '</div>' +
-            '<div style="font-size:0.78rem;font-weight:700;color:#1d4ed8;margin-top:3px;">📍 ' + escapeHtmlSafe(st.loc) + '</div>' +
+            '<div style="font-size:0.78rem;font-weight:700;color:#1d4ed8;margin-top:3px;"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' + escapeHtmlSafe(st.loc) + '</div>' +
             '<div style="font-size:0.82rem;color:#475569;margin-top:4px;line-height:1.45;">' + escapeHtmlSafe(st.desc) + '</div>' +
           '</div>' +
         '</div>'

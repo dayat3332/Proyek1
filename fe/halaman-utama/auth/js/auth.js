@@ -108,7 +108,7 @@
       mitraDocState.scanning = false;
       mitraDocState.errorMsg = 'Format file tidak sesuai! Harus berupa gambar JPG, PNG, atau WEBP.';
       if (previewWrap) previewWrap.style.display = 'block';
-      setDocVerifyStatus('error', '❌ ' + mitraDocState.errorMsg);
+      setDocVerifyStatus('error', '' + mitraDocState.errorMsg);
       return;
     }
 
@@ -116,7 +116,7 @@
       mitraDocState.scanning = false;
       mitraDocState.errorMsg = 'Ukuran foto tidak sesuai (wajib antara 15 KB – 5 MB agar dokumen terbaca jelas).';
       if (previewWrap) previewWrap.style.display = 'block';
-      setDocVerifyStatus('error', '❌ ' + mitraDocState.errorMsg);
+      setDocVerifyStatus('error', '' + mitraDocState.errorMsg);
       return;
     }
 
@@ -126,7 +126,7 @@
       if (previewImg) previewImg.src = dataUrl;
       if (fileNameEl) fileNameEl.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
       if (previewWrap) previewWrap.style.display = 'block';
-      setDocVerifyStatus('loading', '🔍 Memeriksa dimensi & memindai teks dokumen ' + docType + '...');
+      setDocVerifyStatus('loading', 'Memeriksa dimensi & memindai teks dokumen ' + docType + '...');
 
       var imgObj = new Image();
       imgObj.onload = function () {
@@ -141,7 +141,7 @@
             ocrText: '',
             errorMsg: 'Resolusi foto terlalu kecil (' + w + 'x' + h + 'px). Unggah foto ' + docType + ' yang jelas (minimal 400x250px).'
           };
-          setDocVerifyStatus('error', '❌ Foto tidak sesuai! ' + mitraDocState.errorMsg);
+          setDocVerifyStatus('error', 'Foto tidak sesuai! ' + mitraDocState.errorMsg);
           return;
         }
 
@@ -152,7 +152,7 @@
             ocrText: '',
             errorMsg: 'Foto tidak sesuai! Foto KTP wajib berbentuk kartu horizontal (landscape), bukan foto portrait/selfie.'
           };
-          setDocVerifyStatus('error', '❌ ' + mitraDocState.errorMsg);
+          setDocVerifyStatus('error', '' + mitraDocState.errorMsg);
           return;
         }
 
@@ -163,14 +163,14 @@
             ocrText: '',
             errorMsg: 'Pemindai OCR belum termuat. Periksa koneksi internet lalu muat ulang halaman.'
           };
-          setDocVerifyStatus('error', '❌ ' + mitraDocState.errorMsg);
+          setDocVerifyStatus('error', '' + mitraDocState.errorMsg);
           return;
         }
 
         window.Tesseract.recognize(dataUrl, 'ind+eng', {
           logger: function (m) {
             if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-              setDocVerifyStatus('loading', '🔍 Memindai keaslian ' + docType + '... ' + Math.round(m.progress * 100) + '%');
+              setDocVerifyStatus('loading', 'Memindai keaslian ' + docType + '... ' + Math.round(m.progress * 100) + '%');
             }
           }
         })
@@ -184,7 +184,7 @@
                 ocrText: text,
                 errorMsg: 'Foto tidak sesuai! Gambar yang diunggah bukan foto ' + docType + ' asli/valid. Pendaftaran Mitra ditolak.'
               };
-              setDocVerifyStatus('error', '❌ ' + mitraDocState.errorMsg);
+              setDocVerifyStatus('error', '' + mitraDocState.errorMsg);
             } else {
               mitraDocState = {
                 verified: true,
@@ -192,7 +192,7 @@
                 ocrText: text,
                 errorMsg: ''
               };
-              setDocVerifyStatus('valid', '✅ Foto terverifikasi sebagai dokumen ' + docType + ' yang sesuai (' + check.matched.length + ' penanda cocok).');
+              setDocVerifyStatus('valid', 'Foto terverifikasi sebagai dokumen ' + docType + ' yang sesuai (' + check.matched.length + ' penanda cocok).');
             }
           })
           .catch(function () {
@@ -202,12 +202,12 @@
               ocrText: '',
               errorMsg: 'Gagal memindai foto ' + docType + '. Pastikan foto tidak buram/rusak dan coba lagi.'
             };
-            setDocVerifyStatus('error', '❌ ' + mitraDocState.errorMsg);
+            setDocVerifyStatus('error', '' + mitraDocState.errorMsg);
           });
       };
       imgObj.onerror = function () {
         mitraDocState = { verified: false, scanning: false, ocrText: '', errorMsg: 'File bukan gambar yang valid.' };
-        setDocVerifyStatus('error', '❌ Foto tidak sesuai! File gambar rusak.');
+        setDocVerifyStatus('error', 'Foto tidak sesuai! File gambar rusak.');
       };
       imgObj.src = dataUrl;
     };

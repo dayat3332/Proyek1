@@ -769,7 +769,7 @@
         '<div style="background:#ffffff; width:100%; max-width:440px; border-radius:1rem; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.28); border:1px solid #fde68a;">' +
           '<div style="background:linear-gradient(135deg,#b45309,#d97706); color:#ffffff; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between;">' +
             '<div style="display:flex; align-items:center; gap:0.55rem; font-weight:800; font-size:0.96rem;">' +
-              '<span>⚠️ Melebihi Batas Pesanan (Maks. 19 Kg)</span>' +
+              '<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>Melebihi Batas Pesanan (Maks. 19 Kg)</span>' +
             '</div>' +
             '<button type="button" id="closeMaxWeightModalBtn" style="background:none; border:none; color:#ffffff; font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>' +
           '</div>' +
@@ -979,16 +979,16 @@
 
         var msg =
           '/po\n' +
-          '🛒 *PENGAJUAN PRE-ORDER (PO) MANGGA* 🛒\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>*PENGAJUAN PRE-ORDER (PO) MANGGA* 🛒\n' +
           '*UGM UMKM Gajah Madu* 🍯\n\n' +
           'Halo Bot CS Gajah Madu! Saya ingin mengajukan *Pre-Order (PO)* dari Katalog Website:\n\n' +
-          '🥭 *Produk*: ' + prodNames.join(', ') + '\n' +
+          '*Produk*: ' + prodNames.join(', ') + '\n' +
           '⭐ *Klasifikasi*: ' + (firstItem.grade || 'Grade A') + '\n' +
-          '📦 *Kemasan*: ' + (firstItem.packLabel || 'Peti Kayu Kokoh (10 Kg)') + '\n' +
-          '⚖️ *Jumlah PO*: *' + totalCrates + ' Peti (' + totalKg + ' Kg)*\n' +
-          '💰 *Harga Satuan*: ' + formatRupiah(firstItem.unitPrice || 320000) + '/Peti\n' +
-          '💵 *Estimasi Total*: *' + formatRupiah(grandTotal) + '*\n' +
-          '📍 *Asal Sentra*: ' + (firstItem.origin || 'Sentra Kebun Binaan UGM') + '\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>*Kemasan*: ' + (firstItem.packLabel || 'Peti Kayu Kokoh (10 Kg)') + '\n' +
+          '*Jumlah PO*: *' + totalCrates + ' Peti (' + totalKg + ' Kg)*\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>*Harga Satuan*: ' + formatRupiah(firstItem.unitPrice || 320000) + '/Peti\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>*Estimasi Total*: *' + formatRupiah(grandTotal) + '*\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>*Asal Sentra*: ' + (firstItem.origin || 'Sentra Kebun Binaan UGM') + '\n' +
           '👤 *Pemesan*: ' + buyerName + ' (' + buyerRole + ')\n\n' +
           'Mohon diproses pencatatan Pre-Order (PO) dan informasi jadwal panen/pengirimannya ya. Terima kasih! 🙏✨';
 
@@ -1479,16 +1479,16 @@
 
         var msg =
           '/po\n' +
-          '🛒 *PENGAJUAN PRE-ORDER (PO) MANGGA* 🛒\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>*PENGAJUAN PRE-ORDER (PO) MANGGA* 🛒\n' +
           '*UGM UMKM Gajah Madu* 🍯\n\n' +
           'Halo Bot CS Gajah Madu! Saya ingin mengajukan *Pre-Order (PO)* dari Katalog Website:\n\n' +
-          '🥭 *Produk*: ' + product.name + '\n' +
+          '*Produk*: ' + product.name + '\n' +
           '⭐ *Klasifikasi*: ' + product.grade + '\n' +
-          '📦 *Kemasan*: ' + selectedPack.label + '\n' +
-          '⚖️ *Jumlah PO*: *' + currentQty + ' Peti (' + totalWeight + ' Kg)*\n' +
-          '💰 *Harga Satuan*: ' + formatRupiah(unitPrice) + '/Peti\n' +
-          '💵 *Estimasi Total*: *' + formatRupiah(subtotal) + '*\n' +
-          '📍 *Asal Sentra*: ' + product.origin + '\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>*Kemasan*: ' + selectedPack.label + '\n' +
+          '*Jumlah PO*: *' + currentQty + ' Peti (' + totalWeight + ' Kg)*\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>*Harga Satuan*: ' + formatRupiah(unitPrice) + '/Peti\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>*Estimasi Total*: *' + formatRupiah(subtotal) + '*\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>*Asal Sentra*: ' + product.origin + '\n' +
           '👤 *Pemesan*: ' + buyerName + ' (' + buyerRole + ')\n\n' +
           'Mohon diproses pencatatan Pre-Order (PO) dan informasi jadwal panen/pengirimannya ya. Terima kasih! 🙏✨';
 
@@ -2021,7 +2021,7 @@
         if (postalInputEl) postalInputEl.value = kp;
         if (cityInputEl && ct) cityInputEl.value = ct;
         loadBiteshipLiveRates();
-        showToast('📍 Kode pos testing diubah ke ' + kp + ' (' + ct + ')');
+        showToast('<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Kode pos testing diubah ke ' + kp + ' (' + ct + ')');
       });
     });
 
@@ -2700,11 +2700,11 @@
                 '<span id="printerDetectBadge" style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#dcfce7; color:#15803d;">Mendeteksi USB...</span>' +
               '</div>' +
               '<select id="receiptPrinterSelect" style="width:100%; height:2.45rem; padding:0 0.75rem; border-radius:0.55rem; border:1.5px solid #94a3b8; background:#ffffff; font-size:0.83rem; font-weight:600; color:#0f172a; outline:none; cursor:pointer;">' +
-                '<option value="webusb">🔌 Printer USB Thermal via Browser (WebUSB — Win/Linux)</option>' +
-                '<option value="webbluetooth">📶 Printer Bluetooth BLE (Web Bluetooth — Win/Linux)</option>' +
-                '<option value="webserial">🔗 Printer Bluetooth Classic / Serial COM Port</option>' +
-                '<option value="auto-usb">🖥️ POS58 Printer USB (Driver Server Lokal)</option>' +
-                '<option value="browser-print">📄 Save as PDF / Dialog Printer Sistem</option>' +
+                '<option value="webusb">Printer USB Thermal via Browser (WebUSB — Win/Linux)</option>' +
+                '<option value="webbluetooth">Printer Bluetooth BLE (Web Bluetooth — Win/Linux)</option>' +
+                '<option value="webserial">Printer Bluetooth Classic / Serial COM Port</option>' +
+                '<option value="auto-usb">POS58 Printer USB (Driver Server Lokal)</option>' +
+                '<option value="browser-print">Save as PDF / Dialog Printer Sistem</option>' +
               '</select>' +
             '</div>' +
 
@@ -2763,10 +2763,10 @@
                 var optsHtml = list.map(function (p) {
                   return '<option value="' + escapeHtmlSafe(p.id) + '">' + escapeHtmlSafe(p.name) + ' — USB Server [Terhubung]</option>';
                 }).join('');
-                optsHtml += '<option value="webusb">🔌 Printer USB Thermal via Browser (WebUSB — Win/Linux)</option>';
-                optsHtml += '<option value="webbluetooth">📶 Printer Bluetooth BLE (Web Bluetooth — Win/Linux)</option>';
-                optsHtml += '<option value="webserial">🔗 Printer Bluetooth Classic / Serial COM Port</option>';
-                optsHtml += '<option value="browser-print">📄 Save as PDF / Dialog Printer Sistem</option>';
+                optsHtml += '<option value="webusb">Printer USB Thermal via Browser (WebUSB — Win/Linux)</option>';
+                optsHtml += '<option value="webbluetooth">Printer Bluetooth BLE (Web Bluetooth — Win/Linux)</option>';
+                optsHtml += '<option value="webserial">Printer Bluetooth Classic / Serial COM Port</option>';
+                optsHtml += '<option value="browser-print">Save as PDF / Dialog Printer Sistem</option>';
                 printerSelect.innerHTML = optsHtml;
                 if (!browserConnected && printerBadge) {
                   printerBadge.textContent = list[0].name + ' Terhubung';

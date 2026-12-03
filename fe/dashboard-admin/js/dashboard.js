@@ -633,7 +633,7 @@
             '<div class="user-info-sub"><strong>' + s.crates + ' Peti</strong> (' + kg.toLocaleString('id-ID') + ' Kg)</div>' +
           '</td>' +
           '<td>' +
-            '<span class="cold-chain-tag">❄ ' + s.fleet + '</span>' +
+            '<span class="cold-chain-tag"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>' + s.fleet + '</span>' +
           '</td>' +
           '<td>' +
             '<div class="amount-positive">' + formatRupiah(totalGross) + '</div>' +
@@ -727,7 +727,7 @@
     var cashSectionHtml =
       '<div id="adminCashControlBox" style="margin-top:16px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:14px;padding:14px 16px;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
-          '<strong style="font-size:0.86rem;color:#92400e;">💵 Kasir Tunai &amp; Uang Kembalian (Ambil di Mitra / COD)</strong>' +
+          '<strong style="font-size:0.86rem;color:#92400e;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>Kasir Tunai &amp; Uang Kembalian (Ambil di Mitra / COD)</strong>' +
           '<span id="adminCashBadge" style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:' + (isPaidNow ? '#dcfce7;color:#15803d;' : '#fef3c7;color:#b45309;') + '">' + (isPaidNow ? 'LUNAS' : 'BELUM LUNAS') + '</span>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;">' +
@@ -1088,7 +1088,7 @@
       pop.innerHTML =
         '<div class="modal-card" style="max-width:390px;width:100%;border-radius:18px;background:#f1f5f9;border:1px solid #cbd5e1;box-shadow:0 25px 50px rgba(15,23,42,0.28);overflow:hidden;padding:0;">' +
           '<div style="padding:12px 18px;background:#ffffff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">' +
-            '<strong style="font-size:0.9rem;color:#0f172a;">🧾 Preview Struk 58mm</strong>' +
+            '<strong style="font-size:0.9rem;color:#0f172a;display:inline-flex;align-items:center;gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>Preview Struk 58mm</strong>' +
             '<button type="button" id="closeThermalPopBtn" style="background:none;border:none;font-size:1.2rem;color:#64748b;cursor:pointer;line-height:1;">✕</button>' +
           '</div>' +
           '<div style="padding:16px;max-height:70vh;overflow-y:auto;">' +
@@ -1127,12 +1127,12 @@
                 '<span id="adminPrinterLiveBadge" style="font-size:0.71rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e;">Belum Terhubung</span>' +
               '</div>' +
               '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectUsb" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;">🔌 USB</button>' +
-                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectBt" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;">📶 Bluetooth</button>' +
-                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectSerial" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;">🔗 Serial/COM</button>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectUsb" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;display:inline-flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>USB</button>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectBt" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;display:inline-flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Bluetooth</button>' +
+                '<button type="button" class="btn btn-outline btn-xs" id="btnAdminConnectSerial" style="flex:1;justify-content:center;font-size:0.72rem;padding:4px 6px;display:inline-flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Serial/COM</button>' +
               '</div>' +
             '</div>' +
-            '<button type="button" class="btn btn-primary btn-sm" id="btnDoUsbThermalPrint" style="background:#16a34a;width:100%;justify-content:center;">🖨️ Cetak ke Printer Thermal (58mm)</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="btnDoUsbThermalPrint" style="background:#16a34a;width:100%;justify-content:center;display:inline-flex;align-items:center;gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>Cetak ke Printer Thermal (58mm)</button>' +
             '<div style="display:flex;gap:8px;">' +
               '<button type="button" class="btn btn-outline btn-sm" id="btnDoBrowserStrukPrint" style="flex:1;justify-content:center;">Print / Simpan PDF 58mm</button>' +
               '<button type="button" class="btn btn-outline btn-sm" id="btnCancelThermalPop">Tutup</button>' +
@@ -1303,7 +1303,7 @@
           '<td>' + badge + '</td>' +
           '<td style="max-width:440px;">' + item.description + '</td>' +
           '<td style="white-space:nowrap;"><span class="' + amountClass + '">' + item.amountText + '</span></td>' +
-          '<td><span class="doc-tag verified">⚡ ' + item.trigger + '</span></td>' +
+          '<td><span class="doc-tag verified"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' + item.trigger + '</span></td>' +
         '</tr>'
       );
     }).join('');
@@ -1345,7 +1345,7 @@
       }
       var imgHtml = adminImg
         ? '<img src="' + adminImg + '" alt="' + p.name + '" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid #e2e8f0;flex-shrink:0;" />'
-        : '<div class="user-avatar" style="width:44px;height:44px;border-radius:8px;font-size:1.1rem;">🥭</div>';
+        : '<div class="user-avatar" style="width:44px;height:44px;border-radius:8px;font-size:1.1rem;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>';
       var stokKg = Number(p.stok_kg || 0);
       var beratPeti = Math.max(1, Number(p.berat_per_peti || 10));
       var stokPeti = Math.floor(stokKg / beratPeti);

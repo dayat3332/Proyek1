@@ -593,7 +593,7 @@
               '<div style="font-weight:800;font-size:0.9rem;color:#0f172a;">' + escapeHtmlUser(st.title) + '</div>' +
               '<span style="font-size:0.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:' + (done ? '#dcfce7' : '#e2e8f0') + ';color:' + (done ? '#15803d' : '#64748b') + ';">' + escapeHtmlUser(st.time) + '</span>' +
             '</div>' +
-            '<div style="font-size:0.78rem;font-weight:700;color:#1d4ed8;margin-top:3px;">📍 ' + escapeHtmlUser(st.loc) + '</div>' +
+            '<div style="font-size:0.78rem;font-weight:700;color:#1d4ed8;margin-top:3px;"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' + escapeHtmlUser(st.loc) + '</div>' +
             '<div style="font-size:0.82rem;color:#475569;margin-top:4px;line-height:1.45;">' + escapeHtmlUser(st.desc) + '</div>' +
           '</div>' +
         '</div>'
@@ -742,7 +742,7 @@
         m.innerHTML =
           '<div style="background:#ffffff; width:100%; max-width:440px; border-radius:1rem; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.28); border:1px solid #fde68a;">' +
             '<div style="background:linear-gradient(135deg,#b45309,#d97706); color:#ffffff; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between;">' +
-              '<strong style="font-size:0.95rem;">⚠️ Melebihi Batas Pesanan User (Maks. 19 Kg)</strong>' +
+              '<strong style="font-size:0.95rem;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>Melebihi Batas Pesanan User (Maks. 19 Kg)</strong>' +
               '<button type="button" id="closeUserLimitModalBtn" style="background:none; border:none; color:#ffffff; font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>' +
             '</div>' +
             '<div style="padding:1.25rem;">' +
