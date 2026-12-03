@@ -13,7 +13,7 @@
   'use strict';
 
   var STORAGE_KEY = 'ugm_gajah_madu_admin_v1';
-  var API_BASE = (window.location.port === '5500')
+  var API_BASE = (window.UGM_CONFIG && window.UGM_CONFIG.API_BASE) ? String(window.UGM_CONFIG.API_BASE).replace(/\/+$/, '') : (window.location.port === '5500')
     ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
     : '/api';
 

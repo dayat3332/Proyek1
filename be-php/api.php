@@ -17,26 +17,6 @@ set_exception_handler(function (\Throwable $e) {
     exit;
 });
 
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$host_now = $_SERVER['HTTP_HOST'] ?? '';
-if (
-    $origin !== '' && (
-        preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $origin) ||
-        ($host_now !== '' && preg_match('#^https?://' . preg_quote($host_now, '#') . '$#i', $origin))
-    )
-) {
-    header("Access-Control-Allow-Origin: $origin");
-    header('Access-Control-Allow-Credentials: true');
-    header('Vary: Origin');
-}
-header('Access-Control-Allow-Methods: GET, POST, PATCH, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, X-HTTP-Method-Override');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
-
 require_once __DIR__ . "/koneksi.php";
 
 // Ambil method & path endpoint

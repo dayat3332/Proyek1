@@ -13,12 +13,47 @@ muat_env(dirname(__DIR__) . '/.env');   // PROYEK/.env
 muat_env(__DIR__ . '/.env');
 
 // =========================================================
-// KONEKSI KE DATABASE MYSQL (Support Docker & Lokal)
-// Gunakan IP "127.0.0.1" (TCP) atau nama service Docker "mysql"
-// agar tidak error socket saat MySQL berjalan di Docker.
+// CORS GLOBAL (Mendukung Panel FE & BE Terpisah / Cross-Origin)
+// Atur CORS_ALLOWED_ORIGINS di .env (misal: http://bcs1.bandrewstore.com:19157)
+// atau biarkan '*' agar semua domain/port FE diizinkan dengan cookie session.
+// =========================================================
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    $req_origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowed_raw = trim((string) (getenv('CORS_ALLOWED_ORIGINS') ?: '*'));
+    $allow_origin = '';
+    if ($req_origin !== '') {
+        if ($allowed_raw === '*') {
+            $allow_origin = $req_origin;
+        } else {
+            $allowed_list = array_map('trim', explode(',', $allowed_raw));
+            foreach ($allowed_list as $item) {
+                if ($item !== '' && strcasecmp($item, $req_origin) === 0) {
+                    $allow_origin = $req_origin;
+                    break;
+                }
+            }
+        }
+    }
+    if ($allow_origin !== '') {
+        header("Access-Control-Allow-Origin: $allow_origin");
+        header('Access-Control-Allow-Credentials: true');
+        header('Vary: Origin');
+    }
+    header('Access-Control-Allow-Methods: GET, POST, PATCH, PUT, DELETE, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-HTTP-Method-Override, X-Requested-With');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        http_response_code(204);
+        exit;
+    }
+}
+
+// =========================================================
+// KONEKSI KE DATABASE MYSQL (Support Pterodactyl, Docker & Lokal)
 // =========================================================
 
 $database = getenv("DB_DATABASE") ?: "db_gajah_madu";
+$db_port  = (int) (getenv("DB_PORT") ?: 3306);
 
 // Cek apakah ekstensi mysqli sudah aktif di PHP
 if (!function_exists("mysqli_connect")) {
@@ -59,13 +94,13 @@ foreach ($kandidat_host as $h) {
     foreach ($kandidat_akun as $akun) {
         $u = $akun[0];
         $p = $akun[1];
-        $c = @mysqli_connect($h, $u, $p, $database);
+        $c = @mysqli_connect($h, $u, $p, $database, $db_port);
         if ($c) {
             $koneksi = $c;
             break 2;
         }
-        // Jika server MySQL konek tapi database db_gajah_madu belum di-import, buat otomatis
-        $c_tanpa_db = @mysqli_connect($h, $u, $p);
+        // Jika server MySQL konek tapi database belum di-import, buat otomatis
+        $c_tanpa_db = @mysqli_connect($h, $u, $p, '', $db_port);
         if ($c_tanpa_db) {
             @mysqli_query($c_tanpa_db, "CREATE DATABASE IF NOT EXISTS `$database` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
             mysqli_select_db($c_tanpa_db, $database);

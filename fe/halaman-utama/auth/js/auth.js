@@ -15,7 +15,7 @@
     ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
       window.location.port !== '' && window.location.port !== '5000' && window.location.port !== '80' && window.location.port !== '443')
   );
-  var API_BASE = isLocalDevOtherPort
+  var API_BASE = (window.UGM_CONFIG && window.UGM_CONFIG.API_BASE) ? String(window.UGM_CONFIG.API_BASE).replace(/\/+$/, '') : isLocalDevOtherPort
     ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
     : '/api';
 
