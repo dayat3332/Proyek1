@@ -13,24 +13,35 @@ muat_env(dirname(__DIR__) . '/.env');   // PROYEK/.env
 muat_env(__DIR__ . '/.env');
 
 // =========================================================
-// CORS GLOBAL (Mendukung Panel FE & BE Terpisah / Cross-Origin)
-// Atur CORS_ALLOWED_ORIGINS di .env (misal: http://bcs1.bandrewstore.com:19157)
-// atau biarkan '*' agar semua domain/port FE diizinkan dengan cookie session.
+// KONFIGURASI URL DEPLOYMENT & GOOGLE OAUTH REDIRECT URI
+// Disimpan di satu tempat agar tidak ditulis berulang.
+// =========================================================
+if (!defined("APP_FRONTEND_URL")) {
+    define("APP_FRONTEND_URL", rtrim((string) (getenv("APP_FRONTEND_URL") ?: "https://dngserver.my.id"), "/"));
+}
+if (!defined("APP_API_URL")) {
+    define("APP_API_URL", rtrim((string) (getenv("APP_API_URL") ?: "https://api.dngserver.my.id"), "/"));
+}
+if (!defined("GOOGLE_REDIRECT_URI")) {
+    define("GOOGLE_REDIRECT_URI", (string) (getenv("GOOGLE_REDIRECT_URI") ?: (APP_API_URL . "/login.php")));
+}
+
+// =========================================================
+// CORS GLOBAL (Hanya mengizinkan origin frontend resmi, bukan '*')
 // =========================================================
 if (PHP_SAPI !== 'cli' && !headers_sent()) {
-    $req_origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-    $allowed_raw = trim((string) (getenv('CORS_ALLOWED_ORIGINS') ?: '*'));
+    $req_origin  = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowed_raw = trim((string) (getenv('CORS_ALLOWED_ORIGINS') ?: APP_FRONTEND_URL));
+    if ($allowed_raw === '' || $allowed_raw === '*') {
+        $allowed_raw = APP_FRONTEND_URL;
+    }
+    $allowed_list = array_map('trim', explode(',', $allowed_raw));
     $allow_origin = '';
     if ($req_origin !== '') {
-        if ($allowed_raw === '*') {
-            $allow_origin = $req_origin;
-        } else {
-            $allowed_list = array_map('trim', explode(',', $allowed_raw));
-            foreach ($allowed_list as $item) {
-                if ($item !== '' && strcasecmp($item, $req_origin) === 0) {
-                    $allow_origin = $req_origin;
-                    break;
-                }
+        foreach ($allowed_list as $item) {
+            if ($item !== '' && $item !== '*' && strcasecmp($item, $req_origin) === 0) {
+                $allow_origin = $req_origin;
+                break;
             }
         }
     }

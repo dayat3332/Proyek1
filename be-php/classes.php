@@ -945,7 +945,7 @@ class MidtransAPI
                    . "💵 *TOTAL BAYAR*\n*Rp {$total_fmt}*\n"
                    . "━━━━━━━━━━━━━━\n\n"
                    . "📦 *Nomor Resi*\n*{$resi_kode}*\n\n"
-                   . "📄 *Struk Digital:*\nhttp://localhost:5000/be-php/struk.php?id={$pesanan_id}&token={$token_acak}\n"
+                   . "📄 *Struk Digital:*\n" . APP_API_URL . "/struk.php?id={$pesanan_id}&token={$token_acak}\n"
                    . "_(Link bersifat pribadi, mohon tidak dibagikan ke orang lain)_\n\n"
                    . "🛡️ *Ketentuan Komplain*\n"
                    . "Mangga adalah produk segar. Jika ada kerusakan, mohon lapor maksimal 1×24 jam setelah paket diterima, dengan menyertakan *video unboxing* ya Kak 🙏\n\n"

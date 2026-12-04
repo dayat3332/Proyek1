@@ -8,9 +8,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = (window.UGM_CONFIG && window.UGM_CONFIG.API_BASE) ? String(window.UGM_CONFIG.API_BASE).replace(/\/+$/, '') : (window.location.port === '5500')
-    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
-    : '/api';
+  var API_BASE = API + '/api';
 
   // Diisi dari API. Jika API gagal, nomorCs tetap null → link wa.me lama tidak diubah
   var nomorCs = null;

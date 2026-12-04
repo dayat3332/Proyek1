@@ -156,9 +156,7 @@
   // 6. Dynamic Public Testimonials (Rating User & Mitra)
   // ==========================================
 
-  var API_BASE = (window.UGM_CONFIG && window.UGM_CONFIG.API_BASE) ? String(window.UGM_CONFIG.API_BASE).replace(/\/+$/, '') : (window.location.port === '5500')
-    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
-    : '/api';
+  var API_BASE = API + '/api';
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -291,8 +289,8 @@
           var img = rawImg;
           if (rawImg.indexOf('/halaman-utama/gallery/') === 0) {
             img = '../gallery/' + rawImg.slice('/halaman-utama/gallery/'.length);
-          } else if (rawImg.indexOf('/storage/uploads/') === 0 && window.location.port === '5500') {
-            img = 'http://' + (window.location.hostname || 'localhost') + ':5000' + rawImg;
+          } else if (rawImg.indexOf('/storage/uploads/') === 0) {
+            img = API + rawImg;
           }
           var stokKg = Number(p.stok_kg || 0);
           var badgeClass = stokKg > 0 ? 'badge-green' : 'badge-yellow';

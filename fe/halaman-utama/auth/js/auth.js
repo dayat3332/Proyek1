@@ -10,14 +10,7 @@
 (function () {
   'use strict';
 
-  var isLocalDevOtherPort = (
-    window.location.protocol === 'file:' ||
-    ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
-      window.location.port !== '' && window.location.port !== '5000' && window.location.port !== '80' && window.location.port !== '443')
-  );
-  var API_BASE = (window.UGM_CONFIG && window.UGM_CONFIG.API_BASE) ? String(window.UGM_CONFIG.API_BASE).replace(/\/+$/, '') : isLocalDevOtherPort
-    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
-    : '/api';
+  var API_BASE = API + '/api';
 
   // Jika user membuka halaman login setelah klik Logout (localStorage kosong),
   // otomatis bersihkan juga session aktif di backend (ugm_active_session.json)
@@ -603,10 +596,9 @@
 
   function redirectGoogleViaRedirectUri() {
     var originToReturn = window.location.origin;
-    var isLocal = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-    var redirectUri = isLocal
-      ? ('http://' + window.location.hostname + ':5000/login.php')
-      : (originToReturn + '/be-php/login.php');
+    var redirectUri = (typeof GOOGLE_REDIRECT_URI !== 'undefined')
+      ? GOOGLE_REDIRECT_URI
+      : (API + '/login.php');
     var authUrl = 'https://accounts.google.com/o/oauth2/v2/auth'
       + '?client_id=' + encodeURIComponent(GOOGLE_CLIENT_ID)
       + '&redirect_uri=' + encodeURIComponent(redirectUri)
@@ -626,15 +618,7 @@
 
       btn.addEventListener('click', function () {
         if (window.location.protocol === 'file:') {
-          showAlert('Google Sign-In harus dijalankan lewat server HTTP (misal http://127.0.0.1:5000), tidak bisa dari file://.', 'error');
-          return;
-        }
-
-        // Sesuai konfigurasi Google Cloud Console:
-        // Authorized JavaScript origins hanya http://127.0.0.1:5000,
-        // sedangkan Authorized redirect URIs mendukung http://127.0.0.1:5000/login.php & http://localhost:5000/login.php.
-        if (window.location.origin !== 'http://127.0.0.1:5000') {
-          redirectGoogleViaRedirectUri();
+          showAlert('Google Sign-In harus dijalankan lewat server HTTPS/HTTP, tidak bisa dari file://.', 'error');
           return;
         }
 
@@ -720,11 +704,13 @@
 
                       var urlParams = new URLSearchParams(window.location.search);
                       var returnToUrl = urlParams.get('return_to');
-                      var target = returnToUrl
-                        ? returnToUrl
-                        : (userRole === 'admin'
-                          ? '../../dashboard-admin/index.html'
-                          : '../beranda/index.html');
+                      var feOrigin = window.location.origin;
+                      var roleTarget = (userRole === 'admin')
+                        ? (feOrigin + '/dashboard-admin/')
+                        : (userRole === 'mitra'
+                          ? (feOrigin + '/dashboard-mitra/')
+                          : (feOrigin + '/dashboard-user/'));
+                      var target = returnToUrl ? returnToUrl : roleTarget;
 
                       showAlert('Berhasil login dengan Google: ' + (data.user.nama || name) + '. Mengalihkan ke Web Utama...', 'success');
                       setTimeout(function () {

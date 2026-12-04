@@ -13,9 +13,7 @@
   var DIRECT_CHECKOUT_KEY = 'ugm_ecom_direct_item_v1';
   var CHECKOUT_MODE_KEY = 'ugm_ecom_checkout_mode_v1';
 
-  var API_BASE = (window.UGM_CONFIG && window.UGM_CONFIG.API_BASE) ? String(window.UGM_CONFIG.API_BASE).replace(/\/+$/, '') : (window.location.port === '5500')
-    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
-    : '/api';
+  var API_BASE = API + '/api';
 
   function isUserLoggedIn() {
     var logged = localStorage.getItem('ugm_logged_user') || localStorage.getItem('ugm_logged_profile') || localStorage.getItem('ugm_registered_user');
@@ -231,8 +229,8 @@
           var imgSrc = rawImg;
           if (rawImg.indexOf('/halaman-utama/gallery/') === 0) {
             imgSrc = '../gallery/' + rawImg.slice('/halaman-utama/gallery/'.length);
-          } else if (rawImg.indexOf('/storage/uploads/') === 0 && window.location.port === '5500') {
-            imgSrc = 'http://' + (window.location.hostname || 'localhost') + ':5000' + rawImg;
+          } else if (rawImg.indexOf('/storage/uploads/') === 0) {
+            imgSrc = API + rawImg;
           }
           var gradeLabel = v.grade || 'Grade A';
           var catLower = String(v.kategori || 'premium').toLowerCase();
@@ -578,7 +576,7 @@
     var prof = getLoggedProfile();
     var qEmail = (prof && prof.email) ? ('?email=' + encodeURIComponent(prof.email)) : '';
 
-    fetch(API_BASE + '/orders/history' + qEmail, { credentials: 'same-origin' })
+    fetch(API_BASE + '/orders/history' + qEmail, { credentials: 'include' })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         var list = (res && Array.isArray(res.orders)) ? res.orders : [];
@@ -635,7 +633,7 @@
                   '</div>' +
                 '</div>' +
                 '<div style="display:flex; flex-direction:column; gap:0.4rem;">' +
-                  '<a href="/be-php/struk.php?id=' + encodeURIComponent(o.id) + '" target="_blank" class="btn btn-outline" style="font-size:0.75rem; padding:0.35rem 0.7rem; height:auto; text-align:center; display:inline-flex; align-items:center; gap:0.35rem;">' + SVG_ICONS.receipt + ' <span>Lihat Struk Digital</span></a>' +
+                  '<a href="' + API + '/struk.php?id=' + encodeURIComponent(o.id) + '" target="_blank" class="btn btn-outline" style="font-size:0.75rem; padding:0.35rem 0.7rem; height:auto; text-align:center; display:inline-flex; align-items:center; gap:0.35rem;">' + SVG_ICONS.receipt + ' <span>Lihat Struk Digital</span></a>' +
                   (o.status_pesanan !== 'Selesai'
                     ? '<button type="button" class="btn btn-primary js-complete-order-btn" data-order-id="' + o.id + '" style="font-size:0.75rem; padding:0.38rem 0.7rem; height:auto; display:inline-flex; align-items:center; gap:0.35rem;">' + SVG_ICONS.check + ' <span>Pesanan Diterima / Selesai</span></button>'
                     : '') +
@@ -679,7 +677,7 @@
             btn.textContent = 'Memproses...';
             fetch(API_BASE + '/orders/complete', {
               method: 'POST',
-              credentials: 'same-origin',
+              credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ pesanan_id: oid })
             })
@@ -709,7 +707,7 @@
             btn.textContent = 'Mengirim...';
             fetch(API_BASE + '/reviews', {
               method: 'POST',
-              credentials: 'same-origin',
+              credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 pesanan_id: oid,
@@ -1687,7 +1685,7 @@
           submitBtn.textContent = 'Menyimpan...';
           fetch(API_BASE + '/reviews', {
             method: 'POST',
-            credentials: 'same-origin',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               produk_id: product.produk_id || 1,
@@ -1958,6 +1956,7 @@
 
       fetch(API_BASE + '/biteship/rates', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           destination_postal_code: kodePos,

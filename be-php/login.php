@@ -7,24 +7,12 @@ $pengguna = new Pengguna($koneksi);
 if (isset($_POST['google_login'])) {
     $credential = (string) ($_POST['credential'] ?? $_POST['id_token'] ?? $_POST['access_token'] ?? '');
     $hasil      = $pengguna->loginGoogle($credential, '', '', false);
-    $oauthNext  = (string) ($_POST['oauth_next'] ?? '');
-    $feOrigin   = '';
-    if ($oauthNext !== '' && strpos($oauthNext, 'fe|') === 0) {
-        $cand = substr($oauthNext, 3);
-        if (preg_match('#^https?://[a-zA-Z0-9.\-:]+$#', $cand)) {
-            $feOrigin = rtrim($cand, '/');
-        }
-    }
-    if ($feOrigin === '') {
-        $scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        $feOrigin = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost:5000');
-    }
-    $prefix = (strpos($feOrigin, ':5500') !== false) ? '/fe' : '';
+    $feOrigin   = APP_FRONTEND_URL;
 
     if (!empty($hasil['belum_terdaftar'])) {
         $em = (string) ($hasil['email'] ?? '');
         $nm = (string) ($hasil['nama'] ?? '');
-        $regUrl = $feOrigin . $prefix . '/halaman-utama/auth/register.html?from_google=1&email=' . urlencode($em) . '&name=' . urlencode($nm);
+        $regUrl = $feOrigin . '/halaman-utama/auth/register.html?from_google=1&email=' . urlencode($em) . '&name=' . urlencode($nm);
         $pesanPopup = 'Akun Google (' . $em . ') belum terdaftar! Silakan daftar akun terlebih dahulu.';
         echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Akun Belum Terdaftar</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;">'
            . '<script>'
@@ -36,21 +24,20 @@ if (isset($_POST['google_login'])) {
     }
 
     if ($hasil['sukses']) {
-        $role      = $hasil['user']['role'] ?? 'user';
-        $destPath  = ($role === 'admin') ? '/dashboard-admin/index.html' : '/halaman-utama/beranda/index.html';
-        $targetUrl = $feOrigin . $prefix . $destPath;
-        $userEmail = (string) ($hasil['user']['email'] ?? '');
-        echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><script>'
-           . 'try{'
-           . 'localStorage.setItem("ugm_logged_user",' . json_encode($userEmail) . ');'
-           . 'localStorage.setItem("ugm_logged_profile",' . json_encode($hasil['user']) . ');'
-           . '}catch(e){}'
-           . 'window.location.replace(' . json_encode($targetUrl) . ');'
-           . '</script></head><body></body></html>';
+        $role = $hasil['user']['role'] ?? 'user';
+        if ($role === 'admin') {
+            $destPath = '/dashboard-admin/';
+        } elseif ($role === 'mitra') {
+            $destPath = '/dashboard-mitra/';
+        } else {
+            $destPath = '/dashboard-user/';
+        }
+        $targetUrl = $feOrigin . $destPath;
+        header('Location: ' . $targetUrl);
         exit;
     } else {
         $errMsg   = (string) ($hasil['pesan'] ?? 'Login Google gagal.');
-        $loginUrl = $feOrigin . $prefix . '/halaman-utama/auth/login.html';
+        $loginUrl = $feOrigin . '/halaman-utama/auth/login.html';
         echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><script>'
            . 'alert(' . json_encode($errMsg) . ');'
            . 'window.location.replace(' . json_encode($loginUrl) . ');'
@@ -67,8 +54,15 @@ if (isset($_POST['login'])) {
     $hasil = $pengguna->login($email, $password);
 
     if ($hasil['sukses']) {
-        $role = $hasil['user']['role'];
-        header("Location: " . ($role === 'admin' ? "/dashboard-admin/index.html" : "/halaman-utama/beranda/index.html"));
+        $role = $hasil['user']['role'] ?? 'user';
+        if ($role === 'admin') {
+            $destPath = '/dashboard-admin/';
+        } elseif ($role === 'mitra') {
+            $destPath = '/dashboard-mitra/';
+        } else {
+            $destPath = '/dashboard-user/';
+        }
+        header('Location: ' . APP_FRONTEND_URL . $destPath);
         exit;
     } else {
         $error = $hasil['pesan'];
@@ -140,7 +134,7 @@ if (isset($_POST['login'])) {
         document.getElementById('ghOauthNext').value = state;
         document.getElementById('googleHashForm').submit();
     } else {
-        window.location.replace('/halaman-utama/auth/login.html');
+        window.location.replace(<?php echo json_encode(APP_FRONTEND_URL . '/halaman-utama/auth/login.html'); ?>);
     }
 })();
 </script>

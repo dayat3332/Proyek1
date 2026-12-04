@@ -13,9 +13,7 @@
   'use strict';
 
   var STORAGE_KEY = 'ugm_gajah_madu_admin_v1';
-  var API_BASE = (window.UGM_CONFIG && window.UGM_CONFIG.API_BASE) ? String(window.UGM_CONFIG.API_BASE).replace(/\/+$/, '') : (window.location.port === '5500')
-    ? ('http://' + (window.location.hostname || 'localhost') + ':5000/api')
-    : '/api';
+  var API_BASE = API + '/api';
 
   function callBackendApi(endpoint, method, payload) {
     var isFormData = (typeof FormData !== 'undefined' && payload instanceof FormData);
@@ -1340,8 +1338,8 @@
         adminImg = '../halaman-utama/gallery/' + rawImg.slice('/halaman-utama/gallery/'.length);
       } else if (rawImg.indexOf('../gallery/') === 0) {
         adminImg = '../halaman-utama/gallery/' + rawImg.slice('../gallery/'.length);
-      } else if (rawImg.indexOf('/storage/uploads/') === 0 && window.location.port === '5500') {
-        adminImg = 'http://' + (window.location.hostname || 'localhost') + ':5000' + rawImg;
+      } else if (rawImg.indexOf('/storage/uploads/') === 0) {
+        adminImg = API + rawImg;
       }
       var imgHtml = adminImg
         ? '<img src="' + adminImg + '" alt="' + p.name + '" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid #e2e8f0;flex-shrink:0;" />'
