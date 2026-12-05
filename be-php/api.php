@@ -959,6 +959,27 @@ if ($method === 'GET' && $path === '/pricing') {
 }
 
 // 11. GET /reviews & POST /reviews (UlasanProduk — Fitur Rating Bintang 1-5 & Ulasan)
+// PENJAGA PESANAN
+if (in_array($path, ['/orders/history', '/orders/complete', '/orders/sync', '/orders/cod'], true)
+    || ($path === '/reviews' && $method === 'POST')) {
+    $u = $_SESSION['user'] ?? null;
+    if (empty($u['id_pengguna'])) {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'error' => 'Silakan login']);
+        exit;
+    }
+    if ($path === '/orders/complete' && ($u['role'] ?? '') !== 'admin') {
+        $pid = (int) ($body['pesanan_id'] ?? 0);
+        $uid = (int) $u['id_pengguna'];
+        $q = mysqli_query($koneksi, "SELECT id FROM pesanan WHERE id = $pid AND user_id = $uid");
+        if (!$q || mysqli_num_rows($q) === 0) {
+            http_response_code(403);
+            echo json_encode(['ok' => false, 'error' => 'Bukan pesanan Anda']);
+            exit;
+        }
+    }
+}
+
 if ($method === 'GET' && $path === '/reviews') {
     $state = ambilStateMySQL($koneksi);
     $revs  = array_map(function ($r) {
@@ -1112,6 +1133,12 @@ if ($method === 'POST' && $path === '/orders/complete') {
 
 // 11b. POST /orders/sync (Sinkronisasi Pesanan Baru dari Dashboard User & Kontrak PO dari Dashboard Mitra ke Database Utama & Admin)
 if ($method === 'POST' && $path === '/orders/sync') {
+    // SYNC KHUSUS ADMIN
+    if (($_SESSION['user']['role'] ?? '') !== 'admin') {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Akses ditolak']);
+        exit;
+    }
     $u_sess   = $_SESSION['user'] ?? [];
     $user_id  = (int) ($u_sess['id_pengguna'] ?? ($body['user_id'] ?? 0));
     $email_in = mysqli_real_escape_string($koneksi, trim((string) ($body['email'] ?? ($u_sess['email'] ?? ''))));
@@ -1340,6 +1367,30 @@ if ($method === 'POST' && $path === '/midtrans/snap') {
 }
 
 // 15. POST /midtrans/simulate-settlement (Simulasi Lunas Midtrans Sandbox + Buat Order & Resi Biteship Testing)
+// PENJAGA ENDPOINT SENSITIF
+$aturan = [
+    '/midtrans/simulate-settlement' => ['admin'],
+    '/biteship/simulate-status'     => ['admin'],
+    '/print-queue'                  => ['admin', 'mitra'],
+    '/print-queue/mark-printed'     => ['admin', 'mitra'],
+    '/printers'                     => ['admin', 'mitra'],
+    '/printers/print-thermal'       => ['admin', 'mitra'],
+    '/wa/send-po'                   => ['admin', 'mitra', 'user'],
+];
+if (isset($aturan[$path])) {
+    $u = $_SESSION['user'] ?? null;
+    if (empty($u['id_pengguna'])) {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'error' => 'Silakan login']);
+        exit;
+    }
+    if (!in_array($u['role'] ?? '', $aturan[$path], true)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Akses ditolak']);
+        exit;
+    }
+}
+
 if ($method === 'POST' && $path === '/midtrans/simulate-settlement') {
     $pembayaran_id = (int) ($body['pembayaran_id'] ?? 0);
     $order_id      = trim((string) ($body['order_id'] ?? ''));
