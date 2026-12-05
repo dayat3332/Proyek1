@@ -82,10 +82,54 @@
   }, true);
 
   function sinkronProfilNavbarGlobal() {
-    if (document.getElementById('navProfileDropdownMenu')) return;
     var navActions = document.querySelector('.navbar-actions');
     var navCta = document.querySelector('.navbar-actions .navbar-cta');
-    if (!navActions || !navCta) return;
+    var navMobile = document.querySelector('.navbar-mobile');
+    if ((!navActions || !navCta) && !navMobile) return;
+
+    function renderMobileProfile(prof, fullName, dashUrl, dashLabel) {
+      if (!navMobile || document.getElementById('navMobileProfileBox')) return;
+
+      navMobile.querySelectorAll('.navbar-cta, .navbar-cta-daftar, .navbar-btn-register').forEach(function (el) {
+        el.style.display = 'none';
+      });
+
+      var safeName = String(fullName || 'Profil').replace(/[&<>"']/g, '');
+      var safeEmail = (prof && prof.email) ? String(prof.email).replace(/[&<>"']/g, '') : '';
+
+      var mobileBox = document.createElement('div');
+      mobileBox.id = 'navMobileProfileBox';
+      mobileBox.style.cssText = 'margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:0.5rem;';
+      mobileBox.innerHTML =
+        '<div style="padding:0.5rem 0.65rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:0.6rem;">' +
+          '<div style="font-size:0.84rem; font-weight:800; color:#0f172a; line-height:1.3;">' + safeName + '</div>' +
+          (safeEmail ? '<div style="font-size:0.74rem; color:#64748b; word-break:break-all;">' + safeEmail + '</div>' : '') +
+        '</div>' +
+        '<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">' +
+          '<a href="' + dashUrl + '" class="btn btn-primary" style="flex:1 1 auto; min-width:140px; height:2.5rem; justify-content:center; text-decoration:none; gap:0.4rem;">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' +
+            '<span>' + dashLabel + '</span>' +
+          '</a>' +
+          '<button type="button" id="btnNavMobileLogout" style="flex:0 0 auto; height:2.5rem; padding:0 0.95rem; display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; border-radius:0.5rem; border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:0.85rem; font-weight:700; cursor:pointer; font-family:inherit;">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>' +
+            '<span>Keluar</span>' +
+          '</button>' +
+        '</div>';
+
+      navMobile.appendChild(mobileBox);
+
+      var mobileLogoutBtn = mobileBox.querySelector('#btnNavMobileLogout');
+      if (mobileLogoutBtn) {
+        mobileLogoutBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          localStorage.removeItem('ugm_logged_user');
+          localStorage.removeItem('ugm_logged_profile');
+          localStorage.removeItem('ugm_registered_user');
+          fetch(API_BASE + '/auth/logout', { method: 'POST', credentials: 'include' }).catch(function () {});
+          window.location.reload();
+        });
+      }
+    }
 
     fetch(API_BASE + '/auth/me', { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -97,7 +141,6 @@
       })
       .catch(function () {})
       .finally(function () {
-        if (document.getElementById('navProfileDropdownMenu')) return;
         var logged = localStorage.getItem('ugm_logged_user') || localStorage.getItem('ugm_logged_profile');
         if (!logged) return;
         var prof = null;
@@ -111,6 +154,10 @@
         document.querySelectorAll('.navbar-cta-daftar, .navbar-btn-register').forEach(function (el) {
           el.style.display = 'none';
         });
+
+        renderMobileProfile(prof, fullName, dashUrl, dashLabel);
+
+        if (!navActions || !navCta || document.getElementById('navProfileDropdownMenu')) return;
 
         navActions.style.position = 'relative';
         navCta.innerHTML =

@@ -81,52 +81,23 @@ if (!function_exists("mysqli_connect")) {
 // Matikan mode exception mysqli agar bisa dicek manual
 mysqli_report(MYSQLI_REPORT_OFF);
 
-// Daftar kandidat koneksi (otomatis mendeteksi Docker container / port 3306)
-$kandidat_host = array_unique(array_filter([
-    getenv("DB_HOST") ?: null,
-    "127.0.0.1",
-    "mysql",
-    "db",
-    "localhost"
-]));
-
-$kandidat_akun = [
-    [getenv("DB_USERNAME") ?: "root", getenv("DB_PASSWORD") !== false ? getenv("DB_PASSWORD") : ""],
-    ["root", "rootpass"],
-    ["root", "ganti_ini"],
-    ["root", "password"],
-    ["root", "root"],
-    ["sail", "password"]
-];
-
-$koneksi = false;
-
-foreach ($kandidat_host as $h) {
-    foreach ($kandidat_akun as $akun) {
-        $u = $akun[0];
-        $p = $akun[1];
-        $c = @mysqli_connect($h, $u, $p, $database, $db_port);
-        if ($c) {
-            $koneksi = $c;
-            break 2;
-        }
-        // Jika server MySQL konek tapi database belum di-import, buat otomatis
-        $c_tanpa_db = @mysqli_connect($h, $u, $p, '', $db_port);
-        if ($c_tanpa_db) {
-            @mysqli_query($c_tanpa_db, "CREATE DATABASE IF NOT EXISTS `$database` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
-            mysqli_select_db($c_tanpa_db, $database);
-            $koneksi = $c_tanpa_db;
-            break 2;
-        }
-    }
-}
+// Koneksi hanya memakai konfigurasi dari .env
+$koneksi = @mysqli_connect(
+    getenv("DB_HOST") ?: "127.0.0.1",
+    getenv("DB_USERNAME") ?: "root",
+    (string) getenv("DB_PASSWORD"),
+    $database,
+    $db_port
+);
 
 if (!$koneksi) {
+    // Detail error hanya masuk log server, tidak ditampilkan ke pengunjung
+    error_log("Koneksi database gagal: " . mysqli_connect_error());
     $is_api_req = (strpos($_SERVER['REQUEST_URI'] ?? '', '/api') === 0)
         || (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'api.php');
-    $msg = "Koneksi ke database MySQL gagal. Pastikan container/service MySQL menyala dan konfigurasi .env benar. Detail: " . mysqli_connect_error();
+    $msg = "Koneksi ke database gagal. Silakan coba lagi nanti.";
+    http_response_code(500);
     if ($is_api_req) {
-        http_response_code(500);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['error' => $msg]);
         exit;

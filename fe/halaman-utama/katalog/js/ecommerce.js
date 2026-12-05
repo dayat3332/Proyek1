@@ -116,6 +116,64 @@
 
     var navActions = document.querySelector('.navbar-actions');
     var navCta = document.querySelector('.navbar-actions .navbar-cta');
+    var navMobile = document.querySelector('.navbar-mobile');
+
+    if (navMobile) {
+      var oldMobileBox = document.getElementById('navMobileProfileBox');
+      if (oldMobileBox && oldMobileBox.parentNode) oldMobileBox.parentNode.removeChild(oldMobileBox);
+
+      if (loggedIn) {
+        var mProf = getLoggedProfile();
+        var mFullName = (mProf && (mProf.nama || mProf.name)) ? (mProf.nama || mProf.name) : 'Profil';
+        var mEmail = (mProf && mProf.email) ? mProf.email : '';
+        var mDashUrl = role === 'mitra'
+          ? '../../dashboard-mitra/index.html'
+          : (role === 'admin' ? '../../dashboard-admin/index.html' : '../../dashboard-user/index.html');
+        var mDashLabel = role === 'mitra' ? 'Dashboard Mitra' : (role === 'admin' ? 'Dashboard Admin' : 'Dashboard User');
+
+        navMobile.querySelectorAll('.navbar-cta, .navbar-cta-daftar, .navbar-btn-register').forEach(function (el) {
+          el.style.display = 'none';
+        });
+
+        var mobileBox = document.createElement('div');
+        mobileBox.id = 'navMobileProfileBox';
+        mobileBox.style.cssText = 'margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:0.5rem;';
+        mobileBox.innerHTML =
+          '<div style="padding:0.5rem 0.65rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:0.6rem;">' +
+            '<div style="font-size:0.84rem; font-weight:800; color:#0f172a; line-height:1.3;">' + escapeHtmlSafe(mFullName) + '</div>' +
+            (mEmail ? '<div style="font-size:0.74rem; color:#64748b; word-break:break-all;">' + escapeHtmlSafe(mEmail) + '</div>' : '') +
+          '</div>' +
+          '<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">' +
+            '<a href="' + mDashUrl + '" class="btn btn-primary" style="flex:1 1 auto; min-width:140px; height:2.5rem; justify-content:center; text-decoration:none; gap:0.4rem;">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' +
+              '<span>' + mDashLabel + '</span>' +
+            '</a>' +
+            '<button type="button" id="btnNavMobileLogout" style="flex:0 0 auto; height:2.5rem; padding:0 0.95rem; display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; border-radius:0.5rem; border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:0.85rem; font-weight:700; cursor:pointer; font-family:inherit;">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>' +
+              '<span>Keluar</span>' +
+            '</button>' +
+          '</div>';
+        navMobile.appendChild(mobileBox);
+
+        var mLogoutBtn = mobileBox.querySelector('#btnNavMobileLogout');
+        if (mLogoutBtn) {
+          mLogoutBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            localStorage.removeItem('ugm_logged_user');
+            localStorage.removeItem('ugm_logged_profile');
+            localStorage.removeItem('ugm_registered_user');
+            fetch(API_BASE + '/auth/logout', { method: 'POST', credentials: 'include' }).catch(function () {});
+            window.location.reload();
+          });
+        }
+      } else {
+        navMobile.querySelectorAll('.navbar-cta').forEach(function (el) {
+          el.style.display = '';
+          el.textContent = 'Masuk';
+          el.href = '../auth/login.html?return_to=' + encodeURIComponent(window.location.pathname + window.location.search);
+        });
+      }
+    }
 
     if (navCta && navActions) {
       var oldDrop = document.getElementById('navProfileDropdownMenu');

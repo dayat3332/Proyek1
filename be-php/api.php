@@ -1256,14 +1256,7 @@ if ($method === 'POST' && $path === '/midtrans/snap') {
     $no_wa     = (string) ($body['phone'] ?? '');
     $em_input  = trim((string) ($body['email'] ?? ''));
 
-    if ($uid <= 0 && $em_input !== '') {
-        $em_s = mysqli_real_escape_string($koneksi, $em_input);
-        $qu   = mysqli_query($koneksi, "SELECT id, role FROM users WHERE email = '$em_s' LIMIT 1");
-        if ($qu && ($ru = mysqli_fetch_assoc($qu))) {
-            $uid       = (int) $ru['id'];
-            $role_sess = (string) $ru['role'];
-        }
-    }
+    // Pemesan hanya dikenali dari sesi login, bukan dari email kiriman browser
     if ($uid > 0 && $no_wa !== '') {
         // Sinkronkan nomor WA terbaru ke tabel users utama agar Bot WA langsung mengenali nama pelanggan
         $wa_clean_s = mysqli_real_escape_string($koneksi, $no_wa);

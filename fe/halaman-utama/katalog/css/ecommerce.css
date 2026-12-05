@@ -121,40 +121,56 @@
    ======================================================== */
 
 .ecom-product-section {
-  padding: 2.5rem 0 4rem;
+  padding: 1.25rem 0 3rem;
   background-color: var(--bg);
 }
 
 .ecom-product-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2.5rem;
+  gap: 1.5rem;
   align-items: start;
 }
 
+/* Left: Product Gallery (normal flow on mobile, sticky only on desktop 2-col) */
+.ecom-gallery-card {
+  position: static;
+  min-width: 0;
+}
+
 @media (min-width: 960px) {
+  .ecom-product-section {
+    padding: 2.5rem 0 4rem;
+  }
+
   .ecom-product-grid {
     grid-template-columns: 460px 1fr;
     gap: 3rem;
   }
-}
 
-/* Left: Product Gallery */
-.ecom-gallery-card {
-  position: sticky;
-  top: 5.5rem;
+  .ecom-gallery-card {
+    position: sticky;
+    top: 5.5rem;
+  }
 }
 
 .ecom-main-img-wrap {
   position: relative;
   width: 100%;
-  height: 390px;
+  height: 290px;
   border-radius: var(--radius-xl);
   overflow: hidden;
   border: 1px solid var(--border);
   background-color: var(--gray-100);
-  margin-bottom: 0.875rem;
+  margin-bottom: 0.75rem;
   box-shadow: var(--shadow-md);
+}
+
+@media (min-width: 640px) {
+  .ecom-main-img-wrap {
+    height: 390px;
+    margin-bottom: 0.875rem;
+  }
 }
 
 .ecom-main-img-wrap img {
@@ -170,27 +186,44 @@
 
 .ecom-img-badges {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
-  right: 1rem;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   pointer-events: none;
   z-index: 2;
+}
+
+@media (min-width: 640px) {
+  .ecom-img-badges {
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+  }
 }
 
 .ecom-badge-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.75rem;
+  padding: 0.3rem 0.65rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   background-color: rgba(255, 255, 255, 0.95);
   color: var(--gray-900);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+@media (min-width: 640px) {
+  .ecom-badge-pill {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+  }
 }
 
 .ecom-badge-pill.verified {
@@ -201,11 +234,11 @@
 .ecom-thumbs-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .ecom-thumb-btn {
-  height: 82px;
+  height: 66px;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 2px solid var(--border);
@@ -213,6 +246,16 @@
   padding: 0;
   background: var(--gray-100);
   transition: all 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .ecom-thumbs-row {
+    gap: 0.75rem;
+  }
+
+  .ecom-thumb-btn {
+    height: 82px;
+  }
 }
 
 .ecom-thumb-btn img {
@@ -229,21 +272,38 @@
 
 /* Seller / Kebun Mitra Info Strip under Gallery */
 .ecom-seller-box {
-  margin-top: 1.25rem;
-  padding: 1rem 1.15rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background-color: var(--gray-50);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .ecom-seller-box {
+    margin-top: 1.25rem;
+    padding: 1rem 1.15rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+.ecom-seller-box .badge {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ecom-seller-left {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .ecom-seller-avatar {
@@ -266,18 +326,27 @@
   color: var(--text);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.35rem;
+  line-height: 1.3;
+}
+
+.ecom-seller-name svg {
+  flex-shrink: 0;
 }
 
 .ecom-seller-meta {
   font-size: 0.75rem;
   color: var(--text-muted);
+  margin-top: 0.15rem;
+  line-height: 1.4;
 }
 
 /* Right: Product Info & Order Controls */
 .ecom-info-col {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .ecom-category-tag {
@@ -296,7 +365,7 @@
 }
 
 .ecom-title {
-  font-size: 1.65rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: var(--text);
   line-height: 1.25;
@@ -314,12 +383,19 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.85rem;
-  font-size: 0.85rem;
+  gap: 0.45rem 0.65rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
   margin-bottom: 1.25rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 640px) {
+  .ecom-stats-row {
+    gap: 0.85rem;
+    font-size: 0.85rem;
+  }
 }
 
 .ecom-rating-badge {
@@ -352,7 +428,7 @@
   background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
   border: 1px solid var(--green-200);
   border-radius: var(--radius-xl);
-  padding: 1.25rem 1.5rem;
+  padding: 1rem 1.1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -360,21 +436,35 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
+  gap: 0.4rem 0.5rem;
+  margin-bottom: 0.45rem;
 }
 
 .ecom-price-value {
-  font-size: 1.85rem;
+  font-size: 1.55rem;
   font-weight: 800;
   color: var(--green-700);
   letter-spacing: -0.02em;
 }
 
 .ecom-price-unit {
-  font-size: 0.9rem;
+  font-size: 0.825rem;
   font-weight: 600;
   color: var(--text-secondary);
+}
+
+@media (min-width: 640px) {
+  .ecom-price-box {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .ecom-price-value {
+    font-size: 1.85rem;
+  }
+
+  .ecom-price-unit {
+    font-size: 0.9rem;
+  }
 }
 
 .ecom-price-strike {
@@ -386,11 +476,17 @@
 
 .ecom-wholesale-note {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.45rem;
   font-size: 0.8rem;
   color: var(--green-800);
   font-weight: 600;
+  line-height: 1.4;
+}
+
+.ecom-wholesale-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* Spec Highlights Grid (4 mini cards) */
@@ -480,18 +576,25 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
+  gap: 0.85rem 1rem;
+  padding: 0.95rem 1rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background-color: var(--white);
   margin-bottom: 1.5rem;
 }
 
+@media (min-width: 640px) {
+  .ecom-qty-row {
+    padding: 1rem 1.25rem;
+  }
+}
+
 .ecom-qty-left {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
 }
 
 .qty-stepper {
@@ -542,6 +645,18 @@
 
 .ecom-subtotal-wrap {
   text-align: right;
+}
+
+@media (max-width: 480px) {
+  .ecom-subtotal-wrap {
+    width: 100%;
+    text-align: left;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
 .ecom-subtotal-label {
@@ -624,17 +739,23 @@
 /* Guarantee Mini Strip inside Product Detail */
 .ecom-trust-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   gap: 0.75rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--border);
+}
+
+@media (min-width: 640px) {
+  .ecom-trust-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .ecom-trust-item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.775rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
@@ -646,7 +767,7 @@
 
 /* Product Description & Tabs Card */
 .ecom-detail-tabs-card {
-  margin-top: 3rem;
+  margin-top: 2rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background-color: var(--white);
@@ -658,13 +779,14 @@
   border-bottom: 1px solid var(--border);
   background-color: var(--gray-50);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .ecom-tab-btn {
-  padding: 1rem 1.5rem;
+  padding: 0.85rem 1.1rem;
   border: none;
   background: none;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text-muted);
   cursor: pointer;
@@ -680,7 +802,7 @@
 }
 
 .ecom-tab-content {
-  padding: 1.75rem;
+  padding: 1.15rem;
   display: none;
 }
 
@@ -696,17 +818,42 @@
 
 .ecom-spec-table th,
 .ecom-spec-table td {
-  padding: 0.75rem 1rem;
+  padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
-  font-size: 0.875rem;
+  font-size: 0.825rem;
 }
 
 .ecom-spec-table th {
-  width: 35%;
+  width: 40%;
   color: var(--text-muted);
   font-weight: 600;
   background-color: var(--gray-50);
+}
+
+@media (min-width: 640px) {
+  .ecom-detail-tabs-card {
+    margin-top: 3rem;
+  }
+
+  .ecom-tab-btn {
+    padding: 1rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .ecom-tab-content {
+    padding: 1.75rem;
+  }
+
+  .ecom-spec-table th,
+  .ecom-spec-table td {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .ecom-spec-table th {
+    width: 35%;
+  }
 }
 
 .ecom-spec-table td {
@@ -793,9 +940,16 @@
   background-color: var(--white);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
+  padding: 1.15rem;
+  margin-bottom: 1.25rem;
   box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .checkout-card {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
 }
 
 .checkout-card-header {
@@ -893,8 +1047,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.95rem 1.15rem;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.9rem 1rem;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--white);
@@ -949,8 +1104,14 @@
 
 /* Right Column: Product Description & Order Summary */
 .checkout-summary-sticky {
-  position: sticky;
-  top: 5.5rem;
+  position: static;
+}
+
+@media (min-width: 992px) {
+  .checkout-summary-sticky {
+    position: sticky;
+    top: 5.5rem;
+  }
 }
 
 .checkout-product-list {
@@ -1083,8 +1244,14 @@
 .checkout-cost-row {
   display: flex;
   justify-content: space-between;
+  gap: 0.75rem;
   font-size: 0.875rem;
   color: var(--text-secondary);
+}
+
+.checkout-cost-row span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .checkout-cost-row.discount {
@@ -1294,6 +1461,14 @@
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@media (max-width: 640px) {
+  .ecom-toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
 .ecom-toast.show {
   transform: translateY(0);
   opacity: 1;
@@ -1454,6 +1629,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
   cursor: pointer;
   user-select: none;
 }
